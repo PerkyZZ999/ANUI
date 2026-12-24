@@ -82,7 +82,7 @@
           "default": false
         },
         "compose": {
-          "description": "Specification to compose, as a path in the project.",
+          "description": "Specification to compose: a *.json path in the project, or the name of a recipe to copy.",
           "type": [
             "string",
             "null"

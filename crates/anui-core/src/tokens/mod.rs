@@ -52,7 +52,7 @@ pub struct ContrastPair {
 }
 
 /// Measured contrast of one pair in one theme.
-#[derive(Clone, Debug, serde::Serialize)]
+#[derive(Clone, Debug, serde::Serialize, schemars::JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ContrastResult {
     pub theme: String,

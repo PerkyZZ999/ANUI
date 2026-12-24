@@ -64,7 +64,7 @@ fn verify_target(target: Target) {
 
     let mut inert = scenario("button");
     inert.id = "button-inert".into();
-    inert.fixture = "button-inert".into();
+    inert.fixture = Some("button-inert".into());
     let report = verify::play(&project, &app, &inert, false).unwrap();
     let first = report.steps.iter().find(|s| s.status != Status::Pass).expect("an inert button must fail");
     assert_eq!((report.status, first.status), (Status::Fail, Status::Fail));

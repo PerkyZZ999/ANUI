@@ -4,6 +4,20 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### S10: Serve agents through MCP and skills (2026-12-24)
+
+**Added**
+- `anui mcp` serves three tools over stdio: `search`, `execute` and `apply`. It speaks the MCP revisions from 2024-11-05 to 2026-07-28.
+- `execute` runs a short JavaScript program against 12 SDK functions, so many steps cost one call. Programs can read, plan and verify, but not change the project's files.
+- Programs run in a separate process without files, network, environment or the right to start anything, with limits on time, memory, calls and output. On Linux, seccomp and Landlock enforce this.
+- Five skills for agents, `llms.txt`, and TypeScript declarations in `schemas/anui-sdk.d.ts`, generated from the Rust types.
+- `"mcp": { "verify": true }` in `anui.json` lets programs build and start the project. It is off by default.
+- A composition plan says how to show the generated view.
+
+**Changed**
+- Scenarios no longer need a `fixture`, so an ordinary application can be verified as it is.
+- `anui compose <recipe>` copies the recipe as part of the plan. Before, it wrote the file at once.
+
 ### S9: Deliver reviewable evidence (2026-12-24)
 
 **Added**

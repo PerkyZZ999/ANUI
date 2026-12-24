@@ -21,11 +21,20 @@ pub struct ProjectConfig {
     pub tokens: Option<String>,
     #[serde(default, skip_serializing_if = "AppConfig::is_empty")]
     pub app: AppConfig,
+    #[serde(default, skip_serializing_if = "McpConfig::is_default")]
+    pub mcp: McpConfig,
 }
 
 impl ProjectConfig {
     pub fn new(target: Target) -> Self {
-        ProjectConfig { schema_version: SCHEMA_VERSION, target, dir: None, tokens: None, app: AppConfig::default() }
+        ProjectConfig {
+            schema_version: SCHEMA_VERSION,
+            target,
+            dir: None,
+            tokens: None,
+            app: AppConfig::default(),
+            mcp: McpConfig::default(),
+        }
     }
 
     pub fn dir(&self) -> &str {
@@ -48,6 +57,21 @@ pub struct AppConfig {
 impl AppConfig {
     fn is_empty(&self) -> bool {
         self.entry.is_none() && self.bin.is_none()
+    }
+}
+
+/// What agents may do through the MCP server.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct McpConfig {
+    /// Let programs build and start this project's own code to verify it.
+    #[serde(default)]
+    pub verify: bool,
+}
+
+impl McpConfig {
+    fn is_default(&self) -> bool {
+        *self == Self::default()
     }
 }
 

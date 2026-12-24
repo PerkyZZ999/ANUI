@@ -63,7 +63,12 @@ pub fn generate(spec: &Spec, dir: &str) -> Composition {
         "}}\n\nexport function {name}() {{\n  const [state, setState] = useState(initialState)\n  const update = useCallback((change: Partial<{name}State>) => setState((s) => ({{ ...s, ...change }})), [])\n  return <{name}View state={{state}} update={{update}} handlers={{handlers}} />\n}}\n"
     );
     let parent = dir.rsplit_once('/').map(|(p, _)| format!("{p}/")).unwrap_or_default();
-    Composition { view: (format!("{}-view.tsx", spec.id), out), handlers: (format!("{parent}{}.tsx", spec.id), own) }
+    let setup = format!("render `<{name} />` from `{parent}{}.tsx`", spec.id);
+    Composition {
+        view: (format!("{}-view.tsx", spec.id), out),
+        handlers: (format!("{parent}{}.tsx", spec.id), own),
+        setup,
+    }
 }
 
 fn value(v: &StateValue) -> String {

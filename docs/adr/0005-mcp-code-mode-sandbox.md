@@ -28,7 +28,11 @@ Verification output goes to `.anui/runs/`. Verification builds and starts the us
 **Parity.** Both the CLI and the SDK call the same `anui-core` functions, and tests compare their results.
 
 ## Evidence
-The spike stopped an endless loop, a memory bomb, deep recursion and a slow regular expression, and found no host globals. It ran in-process: the child process and Landlock are design, not tested. The human's ExileForge project uses this same runner structure.
+The spike stopped an endless loop, a memory bomb, deep recursion and a slow regular expression, and found no host globals. The human's ExileForge project uses this same runner structure.
+
+Since S10, tests cover the real runner on Linux: nine runaway programs are stopped and the server keeps working; a process with the runner's restrictions cannot read, list, write, connect, start a process or start a thread; plans change no file; and the CLI and programs return equal results on three targets.
+
+Differences from the plan: seccomp uses a list of 19 allowed system calls instead of a list of forbidden ones. A cancelled program stops at once, but a build or scenario it has already started runs to its own time limit.
 
 ## Alternatives
 - **In-process QuickJS.** Simpler, but QuickJS is C code; a memory bug would hit the process holding workspace access.

@@ -170,8 +170,9 @@ impl std::str::FromStr for Target {
 pub struct Scenario {
     pub schema_version: u32,
     pub id: String,
-    /// Name the application uses to choose what to show.
-    pub fixture: String,
+    /// What an application with several fixtures should show. Omit it for an ordinary application.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fixture: Option<String>,
     #[serde(default)]
     pub theme: ThemeMode,
     #[serde(default)]

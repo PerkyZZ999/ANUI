@@ -1,0 +1,35 @@
+# ANUI
+
+> Verified UI components for React, QML and RUNE, built for coding agents and reviewed by people. Components are installed as source into the project, and every view can be checked without a display.
+
+Use the `anui` command, or `anui mcp` as an MCP server. Only the status `pass` means success.
+
+## Documentation
+
+- [README](README.md): installation and commands
+- [SDK types](schemas/anui-sdk.d.ts): functions for programs that run through the MCP tool `execute`
+- [Capabilities](docs/project/CAPABILITIES.md): what each target can and cannot do
+
+## Skills
+
+- [anui-discover](skills/anui-discover/SKILL.md): Find the right ANUI component for a React, QML or RUNE interface and read only as much about it as needed. Use before writing a button, form control, dialog, menu, card, navigation or message by hand, or when asked which components exist.
+- [anui-implement](skills/anui-implement/SKILL.md): Install ANUI components and build a view with them in a React, QML or RUNE project, by hand or from one specification. Use when adding ANUI to a project, adding or updating its components, or generating a settings screen.
+- [anui-review](skills/anui-review/SKILL.md): Hand finished UI work to a person with images, faults, gaps and the source diff on one page, and act on their decision. Use when a view is verified and needs approval, or to read what a reviewer asked for.
+- [anui-theme](skills/anui-theme/SKILL.md): Change the colors, spacing, corners, text styles or density of ANUI components through design tokens for React, QML and RUNE. Use for a brand color, a dark or light theme, a compact layout, or when a contrast check fails.
+- [anui-verify](skills/anui-verify/SKILL.md): Prove that a React, QML or RUNE interface works by clicking, typing and tabbing through it without a display, find layout, contrast, focus and naming faults, and repair them. Use after any change to a view, when a UI looks broken, or before saying that UI work is done.
+
+## Components
+
+- [button](registry/components/button/component.json): Start an action, such as saving or opening a dialog.
+- [card](registry/components/card/component.json): Group related content under a title.
+- [checkbox](registry/components/checkbox/component.json): Turn one option on or off, or pick several from a list, applied when a form is saved.
+- [dialog](registry/components/dialog/component.json): Ask for a decision, or for a few inputs, before anything else can continue.
+- [icon](registry/components/icon/component.json): Draw one symbol next to text or inside a control.
+- [icon-button](registry/components/icon-button/component.json): Start a well-known action where space is tight, such as closing a panel.
+- [label](registry/components/label/component.json): Name a form control with visible text.
+- [select](registry/components/select/component.json): Pick one option from a short list, such as a language or a time zone.
+- [separator](registry/components/separator/component.json): Divide groups of content with a thin line.
+- [sidebar](registry/components/sidebar/component.json): Switch between the main sections of a view.
+- [switch](registry/components/switch/component.json): Turn a setting on or off with immediate effect.
+- [text-input](registry/components/text-input/component.json): Let a person type a short text, such as a name or address.
+- [toast](registry/components/toast/component.json): Confirm that something happened, without interrupting.

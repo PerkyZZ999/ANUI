@@ -406,6 +406,8 @@ pub struct Composition {
     pub view: (String, String),
     /// Path in the project, and first content. Owned by the person.
     pub handlers: (String, String),
+    /// How to show the view, for the project's main file.
+    pub setup: String,
 }
 
 pub fn generate(spec: &Spec, target: Target, dir: &str) -> Composition {

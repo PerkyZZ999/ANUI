@@ -138,7 +138,8 @@ pub fn generate(spec: &Spec, dir: &str) -> Composition {
         spec.title
     );
     let parent = dir.rsplit_once('/').map(|(p, _)| format!("{p}/")).unwrap_or_default();
-    Composition { view: (format!("{view}.rs"), out), handlers: (format!("{parent}{}.rs", snake(&spec.id)), own) }
+    let setup = format!("add `mod {0};` to main.rs and call `{0}::run()`", snake(&spec.id));
+    Composition { view: (format!("{view}.rs"), out), handlers: (format!("{parent}{}.rs", snake(&spec.id)), own), setup }
 }
 
 /// How a text value is stored, which depends on what shows it.

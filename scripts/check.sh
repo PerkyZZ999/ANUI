@@ -10,7 +10,7 @@ core() {
     cargo test --workspace --locked && cargo run -q --locked -- schema --check && cargo deny check
 }
 react() {
-  (cd adapters/react && bun run typecheck) && (cd examples/react && bun run typecheck) &&
+  (cd adapters/react && bun run typecheck && bunx tsc --noEmit --ignoreConfig ../../schemas/anui-sdk.d.ts) && (cd examples/react && bun run typecheck) &&
     cargo test --locked -p anui --test targets -- --ignored react
 }
 qml() {

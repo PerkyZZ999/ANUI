@@ -80,7 +80,7 @@ S6 can run beside S4 and S5. Everything else is sequential.
 - Acceptance: a recorded run per target; sandbox tests pass; CLI and MCP agree.
 - Requirements: R-012, R-013, R-015
 - Main risk: confinement on kernels without Landlock.
-- Status: todo
+- Status: done
 
 ## S11 Measure against ordinary workflows
 - Outcome: published numbers show whether ANUI helps.

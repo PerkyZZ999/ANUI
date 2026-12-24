@@ -50,7 +50,7 @@ pub struct Request {
     pub update: bool,
     #[serde(default)]
     pub allow_deps: bool,
-    /// Specification to compose, as a path in the project.
+    /// Specification to compose: a *.json path in the project, or the name of a recipe to copy.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub compose: Option<String>,
 }
@@ -164,22 +164,15 @@ fn detect(root: &Path) -> Option<Target> {
     found.next().filter(|_| found.next().is_none())
 }
 
-/// Copy a bundled recipe into the project as a starting point. Returns its path there.
-pub fn copy_recipe(project: &Project, name: &str) -> Result<String> {
+/// Text of a bundled recipe.
+fn recipe(name: &str) -> Result<String> {
     crate::project::check_slug(name)?;
-    let source = anui_home()?.join(format!("registry/recipes/{name}.ui.json"));
-    let text = std::fs::read_to_string(&source).map_err(|_| {
+    std::fs::read_to_string(anui_home()?.join(format!("registry/recipes/{name}.ui.json"))).map_err(|_| {
         Diagnostic::new("compose.missing", format!("`{name}` is neither a file nor a recipe"))
             .subject(name)
             .fix("pass a path to a *.ui.json file, or the recipe `settings`")
-    })?;
-    let path = format!("{name}.ui.json");
-    if txn::resolve(&project.root, &path)?.exists() {
-        return Ok(path);
-    }
-    let change = Change { path: path.clone(), content: Some(text) };
-    txn::commit(&project.root, &txn::open(&project.root)?, &[change])?;
-    Ok(path)
+            .into()
+    })
 }
 
 /// Copy ANUI's tokens into the project, so it can change them. `anui update` then rebuilds the theme.
@@ -285,14 +278,29 @@ fn compute(project: &Project, registry: &Registry, request: &Request) -> Result<
         crate::project::check_slug(id)?;
     }
 
-    let mut specs: BTreeSet<String> = request.compose.iter().cloned().collect();
+    let mut files = vec![];
+    let mut changes: Vec<Change> = vec![];
+    let mut specs = BTreeSet::new();
+    // A recipe becomes a file of the project, which the person may change afterwards.
+    let mut copied = None;
+    if let Some(name) = &request.compose {
+        let path = if name.ends_with(".json") { name.clone() } else { format!("{name}.ui.json") };
+        if path != *name && read_text(&txn::resolve(root, &path)?)?.is_none() {
+            let text = recipe(name)?;
+            files.push(PlannedFile { path: path.clone(), action: Action::Create, diff: diff(&path, "", &text) });
+            changes.push(Change { path: path.clone(), content: Some(text.clone()) });
+            copied = Some(text);
+        }
+        specs.insert(path);
+    }
     if request.update {
         specs.extend(lock.compositions.iter().cloned());
     }
     let mut seen = vec![]; // Digest input: the state of every file the plan looked at.
     let mut views = vec![];
     for path in &specs {
-        let text = read_text(&txn::resolve(root, path)?)?.ok_or_else(|| {
+        let copy = copied.take_if(|_| files.iter().any(|f| f.path == *path));
+        let text = read_text(&txn::resolve(root, path)?)?.or(copy).ok_or_else(|| {
             Error::from(
                 Diagnostic::new("compose.missing", "the specification does not exist")
                     .subject(path)
@@ -357,7 +365,7 @@ fn compute(project: &Project, registry: &Registry, request: &Request) -> Result<
             .subject(path)
             .into());
         }
-        handlers.push(c.handlers);
+        handlers.push((c.handlers, c.setup));
     }
 
     // Generated files follow the same rules as components, so an edited one is never lost.
@@ -372,12 +380,12 @@ fn compute(project: &Project, registry: &Registry, request: &Request) -> Result<
         desired.insert(format!("{prefix}{name}"), text);
     }
 
-    let mut files = vec![];
-    let mut changes: Vec<Change> = vec![];
-    for (path, text) in handlers {
+    let mut setup = if lock.files.is_empty() { setup(config) } else { vec![] };
+    for ((path, text), show) in handlers {
         let local = read_text(&txn::resolve(root, &path)?)?;
         seen.push((path.clone(), local.as_ref().map(sha256)));
         if local.is_none() {
+            setup.push(show);
             files.push(PlannedFile { path: path.clone(), action: Action::Create, diff: diff(&path, "", &text) });
             changes.push(Change { path, content: Some(text) });
         }
@@ -459,7 +467,7 @@ fn compute(project: &Project, registry: &Registry, request: &Request) -> Result<
             .filter(|_| !missing.is_empty())
             .map(String::from),
         dependencies: missing,
-        setup: if lock.files.is_empty() { setup(config) } else { vec![] },
+        setup,
     };
     let input = serde_json::to_string(&(&plan, registry.digest(), config, &lock, &seen)).expect("plans serialize");
     plan.digest = sha256(input);

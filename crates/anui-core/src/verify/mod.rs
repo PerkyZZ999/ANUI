@@ -98,7 +98,7 @@ pub fn load_scenario(path: &Path) -> Result<Scenario> {
 fn check_scenario(s: &Scenario) -> Result<()> {
     check_version(s.schema_version, &s.id)?;
     check_slug(&s.id)?;
-    check_slug(&s.fixture)?;
+    s.fixture.as_deref().map_or(Ok(()), check_slug)?;
     for (i, step) in s.steps.iter().enumerate() {
         let fail = |m: String| Err(Diagnostic::new("scenario.invalid", m).subject(format!("steps[{i}]")).into());
         match step {

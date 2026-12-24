@@ -98,3 +98,9 @@
 - The page was opened in Chromium in light and dark, and at 390 px width: no scripts, no requests, no sideways scrolling.
 - Measured differently per target: React reports script memory only, QML and RUNE the peak memory of the process, and RUNE reports no startup time. The numbers are not comparable between targets.
 - Not tested: the terminal prompt of `anui review approve`. Only a person should answer it, so only the logic behind it has tests.
+
+### 2026-12-24 Slice S10
+- Result: pass locally
+- Evidence: 7 tests talk to the built server over the real protocol, in the oldest and the newest supported style. They passed four times in a row. All five skills pass `agentskills validate`. The TypeScript declarations compile. The settings task was completed from clean projects on three targets: [AGENT_RUNS](AGENT_RUNS.md).
+- Found by tests: `anui schema` refused to run after a component was edited, because it read the old index first.
+- Not tested: confinement on macOS and Windows, where there is none beyond QuickJS; ARM processors; a real MCP client application; an agent that did not build ANUI.

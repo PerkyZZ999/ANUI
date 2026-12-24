@@ -15,7 +15,7 @@ interface Request {
   out: string
   /** Run axe-core at each snapshot. */
   rules: boolean
-  scenario: { fixture: string; theme: 'dark' | 'light'; viewport: { width: number; height: number }; steps: Step[] }
+  scenario: { fixture?: string; theme: 'dark' | 'light'; viewport: { width: number; height: number }; steps: Step[] }
 }
 
 const MIME: Record<string, string> = {
@@ -66,7 +66,7 @@ try {
   // The clock keeps running; `wait` moves it ahead at once, so long timeouts cost no time.
   await page.clock.install()
   const started = performance.now()
-  await page.goto(`${ORIGIN}/?fixture=${scenario.fixture}&theme=${scenario.theme}`)
+  await page.goto(`${ORIGIN}/?theme=${scenario.theme}${scenario.fixture ? `&fixture=${scenario.fixture}` : ''}`)
   await page.waitForFunction(() => document.querySelector('[data-anui-id]'), undefined, { timeout: 10_000 }).catch(() => {
     throw new Error(`the application rendered no element with data-anui-id. ${errors.join('; ')}`)
   })

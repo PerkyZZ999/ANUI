@@ -124,7 +124,7 @@ fn play(
                 "--script",
             ])
             .args([&script_path])
-            .env("ANUI_FIXTURE", scenario.fixture.clone())
+            .env("ANUI_FIXTURE", scenario.fixture.clone().unwrap_or_default())
             .env("ANUI_THEME", scenario.theme.name())
     };
 

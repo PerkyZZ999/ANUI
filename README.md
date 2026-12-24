@@ -6,7 +6,7 @@ ANUI helps coding agents build interfaces they can prove work. It renders an app
 
 It runs locally. It needs no AI service, adds no runtime to your application, and leaves plain source in your project.
 
-> **Status: early development.** Verification, design tokens and safe installation work on all three targets. All twelve planned components are ready and can be found by what they are for, and one specification generates a working settings application for all three, and faults in layout, contrast, names, focus and token use are found automatically, and the evidence is packed into one page for a person to approve. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
+> **Status: early development.** On all three targets, agents can find and install twelve components, generate a settings application from one specification, verify it, and hand the evidence to a person. An MCP server and skills are included. The benchmark is still to come. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
 
 ## Try it
 
@@ -70,6 +70,20 @@ anui review request "save: use the primary button" "theme@light: the border is t
 ```
 
 `anui review status` shows the decision. It becomes `stale` as soon as the source or the evidence changes. An approval is a record, not a signature: another program running as you could write the same file.
+
+## Use it from an agent
+
+Add the server to your MCP client, with the path to your project:
+
+```json
+{ "mcpServers": { "anui": { "command": "anui", "args": ["mcp", "--workspace", "/path/to/project"] } } }
+```
+
+It has three tools. `search` finds components, `execute` runs a short program that reads, plans and verifies, and `apply` writes one plan. Programs may start your project's code only after you put `"mcp": { "verify": true }` into `anui.json`. Every call is logged in `.anui/mcp.jsonl`.
+
+Without MCP, the command line does the same. [Skills](skills) teach an agent the workflow, and [`llms.txt`](llms.txt) lists everything.
+
+Programs are confined by the operating system on Linux only. Elsewhere they run in a separate process inside QuickJS, without further protection.
 
 ## Exit codes
 

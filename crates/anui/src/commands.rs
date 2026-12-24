@@ -10,51 +10,49 @@ use anui_core::registry;
 use anui_core::review::{self, ChangeRequest, Decision, ReviewStatus, Severity, State};
 use anui_core::{Diagnostic, Result, Status, schema, tokens, validate, verify};
 use clap::{Args, Subcommand};
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::fmt::Write;
 use std::path::{Path, PathBuf};
 
-#[derive(Args)]
+#[derive(Args, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct DoctorArgs {
     /// Targets to check. All of them when omitted.
     #[arg(long)]
+    #[serde(default)]
     target: Vec<Target>,
 }
 
-#[derive(Args)]
+#[derive(Args, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct RunArgs {
     /// Scenario files.
     #[arg(required = true)]
     scenarios: Vec<PathBuf>,
     /// Print the commands that would run, and stop.
     #[arg(long)]
+    #[serde(skip)]
     dry_run: bool,
 }
 
-#[derive(Args)]
+#[derive(Args, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct ValidateArgs {
     /// Scenario files.
     #[arg(required = true)]
     scenarios: Vec<PathBuf>,
     /// Accept the new images as the ones to compare with from now on.
     #[arg(long)]
+    #[serde(skip)]
     accept_baseline: bool,
 }
 
 #[derive(Subcommand)]
 pub enum ReviewCommand {
     /// Validate, then write one offline page with images, faults, gaps and the source diff.
-    Create {
-        /// What was asked for, in the person's words.
-        #[arg(long)]
-        intent: String,
-        /// Scenario files.
-        #[arg(required = true)]
-        scenarios: Vec<PathBuf>,
-        /// Git revision to compare with. Defaults to the last approved one, else the last commit.
-        #[arg(long)]
-        since: Option<String>,
-    },
+    Create(ReviewArgs),
     /// Is the newest bundle approved, and does the approval still count?
     Status,
     /// Approve the newest bundle. Asks a person at a terminal.
@@ -72,6 +70,79 @@ pub enum ReviewCommand {
     },
 }
 
+#[derive(Args, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ReviewArgs {
+    /// What was asked for, in the person's words.
+    #[arg(long)]
+    intent: String,
+    /// Scenario files.
+    #[arg(required = true)]
+    scenarios: Vec<PathBuf>,
+    /// Git revision to compare with. Defaults to the last approved one, else the last commit.
+    #[arg(long)]
+    since: Option<String>,
+}
+
+/// For SDK functions without arguments.
+#[derive(Deserialize, JsonSchema)]
+pub struct Nothing {}
+
+fn limit() -> usize {
+    5
+}
+
+fn level() -> Level {
+    Level::L2
+}
+
+fn budget() -> usize {
+    16_000
+}
+
+/// The CLI gets a query as separate words, a program passes one text.
+fn one<'de, D: serde::Deserializer<'de>>(d: D) -> std::result::Result<Vec<String>, D::Error> {
+    String::deserialize(d).map(|s| vec![s])
+}
+
+#[derive(Serialize, JsonSchema)]
+pub struct SearchResult {
+    hits: Vec<discover::Hit>,
+    target: Option<Target>,
+    /// More components match than `limit` allows.
+    truncated: bool,
+}
+
+#[derive(Serialize, JsonSchema)]
+pub struct DiffResult {
+    edits: Vec<install::PlannedFile>,
+}
+
+#[derive(Serialize, JsonSchema)]
+pub struct DoctorResult {
+    checks: Vec<verify::doctor::ToolCheck>,
+}
+
+#[derive(Serialize, JsonSchema)]
+pub struct RunResult {
+    runs: Vec<verify::RunReport>,
+}
+
+#[derive(Serialize, JsonSchema)]
+pub struct ReviewResult {
+    id: String,
+    /// Offline HTML page for the person.
+    page: String,
+    findings: Vec<validate::Finding>,
+    checks: Vec<validate::CheckReport>,
+}
+
+#[derive(Serialize, JsonSchema)]
+pub struct ThemeResult {
+    tokens: usize,
+    contrast: Vec<tokens::ContrastResult>,
+}
+
 #[derive(Args)]
 pub struct SchemaArgs {
     /// Fail when the files differ, without writing.
@@ -82,7 +153,7 @@ pub struct SchemaArgs {
     out: Option<PathBuf>,
 }
 
-#[derive(Args)]
+#[derive(Args, Default)]
 pub struct ThemeArgs {
     /// Copy ANUI's tokens to `anui-tokens/`, so the project can change them.
     #[arg(long)]
@@ -96,73 +167,90 @@ pub struct InitArgs {
     target: Option<Target>,
 }
 
-#[derive(Args)]
+#[derive(Args, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct SearchArgs {
     /// What the interface needs, in your own words. Lists everything when omitted.
+    #[serde(default, deserialize_with = "one")]
+    #[schemars(with = "String")]
     query: Vec<String>,
     /// Only components that work on this target. Taken from anui.json when there is one.
     #[arg(long)]
     target: Option<Target>,
-    #[arg(long, default_value_t = 5)]
+    #[arg(long, default_value_t = limit())]
+    #[serde(default = "limit")]
     limit: usize,
 }
 
-#[derive(Args)]
+#[derive(Args, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct ContextArgs {
     /// Component IDs.
     #[arg(required = true)]
     components: Vec<String>,
     /// L0 purpose and rules, L1 contract, L2 native usage, L3 behavior, L4 source.
     #[arg(long, default_value = "L2")]
+    #[serde(default = "level")]
     level: Level,
     /// Most bytes to return. Four bytes are roughly one token of English.
-    #[arg(long, default_value_t = 16_000)]
+    #[arg(long, default_value_t = budget())]
+    #[serde(default = "budget")]
     budget: usize,
     /// Continue from the `next` value of an earlier result.
     #[arg(long, default_value_t = 0)]
+    #[serde(default)]
     start: usize,
     /// Taken from anui.json when omitted.
     #[arg(long)]
     target: Option<Target>,
 }
 
-#[derive(Args)]
+#[derive(Args, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct AddArgs {
     /// Component IDs.
     #[arg(required = true)]
     components: Vec<String>,
     #[command(flatten)]
+    #[serde(flatten)]
     plan: PlanArgs,
 }
 
-#[derive(Args)]
+#[derive(Args, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct UpdateArgs {
     #[command(flatten)]
+    #[serde(flatten)]
     plan: PlanArgs,
 }
 
-#[derive(Args)]
+#[derive(Args, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct ComposeArgs {
     /// A *.ui.json file in the project, or the name of a recipe, such as `settings`, to copy and start from.
     spec: String,
     #[command(flatten)]
+    #[serde(flatten)]
     plan: PlanArgs,
 }
 
-#[derive(Args)]
+#[derive(Args, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 struct PlanArgs {
     /// Also edit package.json or Cargo.toml. Packages are never installed by ANUI.
     #[arg(long)]
+    #[serde(default)]
     allow_deps: bool,
     /// Apply at once instead of printing a plan to review.
     #[arg(long)]
+    #[serde(skip)]
     apply: bool,
 }
 
 #[derive(Args)]
 pub struct ApplyArgs {
-    /// Digest printed by `add` or `update`.
-    digest: String,
+    /// Digest printed by `add`, `update` or `compose`.
+    pub digest: String,
 }
 
 pub fn dispatch(command: Command, workspace: &Path) -> Result<Outcome> {
@@ -172,11 +260,7 @@ pub fn dispatch(command: Command, workspace: &Path) -> Result<Outcome> {
         Command::Context(a) => context(a, workspace),
         Command::Add(a) => plan(Request { add: a.components, ..Default::default() }, a.plan, workspace),
         Command::Update(a) => plan(Request { update: true, ..Default::default() }, a.plan, workspace),
-        Command::Compose(a) => {
-            let project = Project::open(workspace)?;
-            let spec = if a.spec.ends_with(".json") { a.spec } else { install::copy_recipe(&project, &a.spec)? };
-            plan(Request { compose: Some(spec), ..Default::default() }, a.plan, workspace)
-        }
+        Command::Compose(a) => plan(Request { compose: Some(a.spec), ..Default::default() }, a.plan, workspace),
         Command::Apply(a) => {
             let project = Project::open(workspace)?;
             Ok(describe(&install::apply(&project, &install::open_registry()?, &a.digest)?, true))
@@ -193,6 +277,7 @@ pub fn dispatch(command: Command, workspace: &Path) -> Result<Outcome> {
         Command::Validate(a) => validate(a, workspace),
         Command::Review(a) => review(a, workspace),
         Command::Theme(a) => theme(a, workspace),
+        Command::Mcp => crate::mcp::serve(workspace),
     }
 }
 
@@ -230,8 +315,9 @@ fn search(a: SearchArgs, workspace: &Path) -> Result<Outcome> {
             let _ = writeln!(text, "  or {} {}", o.id, o.when);
         }
     }
-    let mut out = Outcome::new(Status::Pass, json!({ "hits": hits, "target": target, "truncated": truncated }), text);
-    if hits.is_empty() {
+    let empty = hits.is_empty();
+    let mut out = Outcome::new(Status::Pass, SearchResult { hits, target, truncated }, text);
+    if empty {
         out.diagnostics.push(
             Diagnostic::new("search.empty", "no component matches")
                 .fix("use other words, or list everything with `anui search --limit 50`"),
@@ -311,7 +397,7 @@ fn diff(workspace: &Path) -> Result<Outcome> {
     for e in &edits {
         let _ = writeln!(text, "{}", if e.diff.is_empty() { format!("deleted {}", e.path) } else { e.diff.clone() });
     }
-    Ok(Outcome::new(Status::Pass, json!({ "edits": edits }), text))
+    Ok(Outcome::new(Status::Pass, DiffResult { edits }, text))
 }
 
 fn doctor(a: DoctorArgs) -> Result<Outcome> {
@@ -324,7 +410,8 @@ fn doctor(a: DoctorArgs) -> Result<Outcome> {
             let _ = writeln!(text, "       fix: {fix}");
         }
     }
-    Ok(Outcome::new(Status::combine(checks.iter().map(|c| c.status)), json!({ "checks": checks }), text))
+    let status = Status::combine(checks.iter().map(|c| c.status));
+    Ok(Outcome::new(status, DoctorResult { checks }, text))
 }
 
 fn run(a: RunArgs, workspace: &Path) -> Result<Outcome> {
@@ -345,7 +432,8 @@ fn run(a: RunArgs, workspace: &Path) -> Result<Outcome> {
         artifacts.push(format!(".anui/runs/{}/report.json", r.scenario));
         reports.push(r);
     }
-    let mut out = Outcome::new(Status::combine(reports.iter().map(|r| r.status)), json!({ "runs": reports }), text);
+    let status = Status::combine(reports.iter().map(|r| r.status));
+    let mut out = Outcome::new(status, RunResult { runs: reports }, text);
     out.diagnostics = diagnostics;
     out.artifacts = artifacts;
     Ok(out)
@@ -381,16 +469,16 @@ fn validate(a: ValidateArgs, workspace: &Path) -> Result<Outcome> {
 fn review(a: ReviewCommand, workspace: &Path) -> Result<Outcome> {
     let project = Project::open(workspace)?;
     match a {
-        ReviewCommand::Create { intent, scenarios, since } => {
+        ReviewCommand::Create(ReviewArgs { intent, scenarios, since }) => {
             let scenarios = scenarios.iter().map(|p| verify::load_scenario(p)).collect::<Result<Vec<_>>>()?;
             let (id, b) = review::create(&project, &intent, &scenarios, since.as_deref())?;
             let page = format!(".anui/reviews/{id}/index.html");
             let text =
                 format!("{page}\n{} faults, {} files changed", b.validation.findings.len(), b.changed_files.len());
-            let result =
-                json!({ "id": id, "page": page, "findings": b.validation.findings, "checks": b.validation.checks });
+            let artifacts = vec![page.clone(), format!(".anui/reviews/{id}/bundle.json")];
+            let result = ReviewResult { id, page, findings: b.validation.findings, checks: b.validation.checks };
             let mut out = Outcome::new(b.validation.status, result, text);
-            out.artifacts = vec![page, format!(".anui/reviews/{id}/bundle.json")];
+            out.artifacts = artifacts;
             Ok(out)
         }
         ReviewCommand::Status => Ok(describe_review(&review::status(&project)?)),
@@ -453,14 +541,19 @@ fn step_problems(r: &verify::RunReport) -> Vec<Diagnostic> {
 fn schema(a: SchemaArgs) -> Result<Outcome> {
     let home = anui_home()?;
     let dir = a.out.clone().unwrap_or(home.join("schemas"));
-    let index_path = home.join("registry/index.json");
-    let index = serde_json::to_string_pretty(&registry::build_index(&home.join("registry"))?)
-        .expect("the index serializes")
-        + "\n";
+    let index = registry::build_index(&home.join("registry"))?;
+    let index_text = serde_json::to_string_pretty(&index).expect("the index serializes") + "\n";
+    let mut files = vec![(dir.join("anui-sdk.d.ts"), crate::sdk::declarations())];
+    if a.out.is_none() {
+        files.push((home.join("llms.txt"), llms(&home, &index)?));
+        files.push((home.join("registry/index.json"), index_text));
+    }
     if a.check {
         let mut stale = schema::stale(&dir);
-        if std::fs::read_to_string(&index_path).ok().as_ref() != Some(&index) {
-            stale.push("registry/index.json".into());
+        for (path, text) in &files {
+            if std::fs::read_to_string(path).ok().as_ref() != Some(text) {
+                stale.push(path.strip_prefix(&home).unwrap_or(path).display().to_string());
+            }
         }
         let status = if stale.is_empty() { Status::Pass } else { Status::Fail };
         let mut out = Outcome::new(status, json!({ "stale": stale }), stale.join("\n"));
@@ -472,12 +565,47 @@ fn schema(a: SchemaArgs) -> Result<Outcome> {
         return Ok(out);
     }
     let mut paths = schema::write(&dir)?;
-    if a.out.is_none() {
-        std::fs::write(&index_path, index).context("io.write", index_path.display())?;
-        paths.push(index_path.display().to_string());
+    for (path, text) in files {
+        std::fs::write(&path, text).context("io.write", path.display())?;
+        paths.push(path.display().to_string());
     }
     let mut out = Outcome::new(Status::Pass, json!({ "written": paths.len() }), paths.join("\n"));
     out.artifacts = paths;
+    Ok(out)
+}
+
+/// Entry point for language models, after llmstxt.org.
+fn llms(home: &Path, index: &registry::Index) -> Result<String> {
+    let mut out = String::from(
+        "# ANUI\n\n> Verified UI components for React, QML and RUNE, built for coding agents and reviewed by people. \
+         Components are installed as source into the project, and every view can be checked without a display.\n\n\
+         Use the `anui` command, or `anui mcp` as an MCP server. Only the status `pass` means success.\n\n\
+         ## Documentation\n\n\
+         - [README](README.md): installation and commands\n\
+         - [SDK types](schemas/anui-sdk.d.ts): functions for programs that run through the MCP tool `execute`\n\
+         - [Capabilities](docs/project/CAPABILITIES.md): what each target can and cannot do\n\n\
+         ## Skills\n\n",
+    );
+    let mut skills: Vec<_> = std::fs::read_dir(home.join("skills"))
+        .context("skills.missing", "skills")?
+        .flatten()
+        .map(|e| e.path())
+        .collect();
+    skills.sort();
+    for dir in skills {
+        let name = dir.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        let text = std::fs::read_to_string(dir.join("SKILL.md")).context("skills.missing", &name)?;
+        let about = text.lines().find_map(|l| l.strip_prefix("description: ")).unwrap_or_default();
+        let _ = writeln!(out, "- [{name}](skills/{name}/SKILL.md): {about}");
+    }
+    out.push_str("\n## Components\n\n");
+    // Not through `open_registry`, which refuses components that changed since the last index.
+    for id in index.components.keys() {
+        let path = home.join(format!("registry/components/{id}/component.json"));
+        let text = std::fs::read_to_string(&path).context("registry.missing", id)?;
+        let m: registry::Manifest = serde_json::from_str(&text).context("registry.invalid", id)?;
+        let _ = writeln!(out, "- [{id}](registry/components/{id}/component.json): {}", m.intent);
+    }
     Ok(out)
 }
 
@@ -497,10 +625,10 @@ fn theme(a: ThemeArgs, workspace: &Path) -> Result<Outcome> {
     };
     let set = tokens::load(&source)?;
     let pairs = set.check_contrast()?;
-    let failed: Vec<_> = pairs.iter().filter(|p| !p.pass).collect();
+    let failed: Vec<_> = pairs.iter().filter(|p| !p.pass).cloned().collect();
     let status = if failed.is_empty() { Status::Pass } else { Status::Fail };
     let text = format!("{} tokens, {} contrast checks, {} failed", set.base.len(), pairs.len(), failed.len());
-    let mut out = Outcome::new(status, json!({ "tokens": set.base.len(), "contrast": pairs }), text);
+    let mut out = Outcome::new(status, ThemeResult { tokens: set.base.len(), contrast: pairs }, text);
     for p in failed {
         let message = format!("{} on {} is {}:1, below {}:1", p.text, p.on, p.ratio, p.min);
         out.diagnostics

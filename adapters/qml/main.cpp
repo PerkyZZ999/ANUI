@@ -2,7 +2,7 @@
 // Usage: anui-qml-harness <request.json>   writes session.json and images next to it
 //        anui-qml-harness --version        prints the Qt version
 //
-// The application's root item must have the properties `fixture` and `theme`, both strings.
+// The application's root item may have the properties `fixture` and `theme`, both strings.
 #include <QAccessible>
 #include <QFontDatabase>
 #include <QtQuick/QtQuick>
@@ -204,14 +204,20 @@ int main(int argc, char **argv)
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     const auto size = scenario[u"viewport"_s].toObject();
     view.resize(size[u"width"_s].toInt(), size[u"height"_s].toInt());
-    view.setInitialProperties({{u"fixture"_s, scenario[u"fixture"_s].toString()}, {u"theme"_s, scenario[u"theme"_s].toString()}});
-    view.setSource(QUrl::fromLocalFile(request[u"app"_s].toString()));
-    if (view.status() != QQuickView::Ready) {
-        QStringList messages;
-        for (const auto &e : view.errors())
-            messages << e.toString();
-        return fail(messages.join(u'\n'));
+    const auto source = QUrl::fromLocalFile(request[u"app"_s].toString());
+    QQmlComponent component(view.engine(), source);
+    auto *root = component.beginCreate(view.rootContext());
+    if (root) {
+        // An ordinary application knows nothing about fixtures or ANUI's theme choice.
+        for (const auto &name : {u"fixture"_s, u"theme"_s}) {
+            if (scenario.contains(name) && root->metaObject()->indexOfProperty(name.toLatin1()) >= 0)
+                component.setInitialProperties(root, {{name, scenario[name].toString()}});
+        }
+        component.completeCreate();
     }
+    if (component.isError() || !qobject_cast<QQuickItem *>(root))
+        return fail(component.isError() ? component.errorString() : u"the root of the QML file must be an Item, not a Window"_s);
+    view.setContent(source, &component, root);
     view.show();
     view.requestActivate();
     if (!QTest::qWaitForWindowActive(&view))

@@ -28,6 +28,9 @@
     },
     "app": {
       "$ref": "#/$defs/AppConfig"
+    },
+    "mcp": {
+      "$ref": "#/$defs/McpConfig"
     }
   },
   "additionalProperties": false,
@@ -61,6 +64,18 @@
             "string",
             "null"
           ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "McpConfig": {
+      "description": "What agents may do through the MCP server.",
+      "type": "object",
+      "properties": {
+        "verify": {
+          "description": "Let programs build and start this project's own code to verify it.",
+          "type": "boolean",
+          "default": false
         }
       },
       "additionalProperties": false

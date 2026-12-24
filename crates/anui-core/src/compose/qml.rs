@@ -57,7 +57,8 @@ pub fn generate(spec: &Spec, dir: &str) -> Composition {
         "import QtQuick\nimport {} as Anui\n\n// This file is yours: ANUI created it once and never changes it.\nAnui.{name}View {{\n{own}}}\n",
         js(dir)
     );
-    Composition { view: (format!("{name}View.qml"), text), handlers: (format!("{name}.qml"), own) }
+    let setup = format!("put `{name} {{ anchors.fill: parent }}` into the main window");
+    Composition { view: (format!("{name}View.qml"), text), handlers: (format!("{name}.qml"), own), setup }
 }
 
 /// What the item sits in, because that decides how it gets its size.

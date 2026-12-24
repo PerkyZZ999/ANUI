@@ -1,9 +1,13 @@
 //! `anui`: parses input, calls one core function, prints the result.
 
 mod commands;
+mod execute;
+mod mcp;
+mod runner;
+mod sdk;
 
 use anui_core::contract::SCHEMA_VERSION;
-use anui_core::{Diagnostic, Envelope, Error, Status};
+use anui_core::{Diagnostic, Envelope, Status};
 use clap::{Args, Parser, Subcommand};
 use serde_json::Value;
 use std::path::PathBuf;
@@ -62,6 +66,8 @@ pub enum Command {
     /// Pack evidence for a person, and record or read their decision.
     #[command(subcommand)]
     Review(commands::ReviewCommand),
+    /// Serve agents over the Model Context Protocol on stdin and stdout.
+    Mcp,
     /// Write the JSON Schemas and the registry index, or check that they are current.
     Schema(commands::SchemaArgs),
 }
@@ -84,6 +90,7 @@ impl Command {
             Command::Validate(_) => "validate",
             Command::Review(_) => "review",
             Command::Theme(_) => "theme",
+            Command::Mcp => "mcp",
         }
     }
 }
@@ -103,30 +110,35 @@ impl Outcome {
         let result = serde_json::to_value(result).expect("results serialize");
         Outcome { status, result, diagnostics: vec![], artifacts: vec![], text }
     }
+
+    pub fn envelope(self, command: &str) -> Envelope {
+        Envelope {
+            schema_version: SCHEMA_VERSION,
+            request_id: request_id(),
+            command: command.into(),
+            status: self.status,
+            result: self.result,
+            diagnostics: self.diagnostics,
+            artifacts: self.artifacts,
+        }
+    }
 }
 
 fn main() -> ExitCode {
+    if std::env::args().nth(1).as_deref() == Some(runner::ARGUMENT) {
+        return runner::main();
+    }
     let cli = Cli::parse();
     let name = cli.command.name();
-    let outcome = commands::dispatch(cli.command, &cli.global.workspace).unwrap_or_else(|Error(diagnostics)| Outcome {
-        status: Status::Error,
-        result: Value::Null,
-        diagnostics,
-        artifacts: vec![],
-        text: String::new(),
-    });
+    let serves = matches!(cli.command, Command::Mcp);
+    let outcome = commands::dispatch(cli.command, &cli.global.workspace).unwrap_or_else(Outcome::from_error);
     let code = outcome.status.exit_code();
+    if serves && outcome.status == Status::Pass {
+        // Stdout belongs to the protocol.
+        return ExitCode::SUCCESS;
+    }
     if cli.global.json {
-        let envelope = Envelope {
-            schema_version: SCHEMA_VERSION,
-            request_id: request_id(),
-            command: name.into(),
-            status: outcome.status,
-            result: outcome.result,
-            diagnostics: outcome.diagnostics,
-            artifacts: outcome.artifacts,
-        };
-        println!("{}", serde_json::to_string(&envelope).expect("envelopes serialize"));
+        println!("{}", serde_json::to_string(&outcome.envelope(name)).expect("envelopes serialize"));
     } else {
         if !outcome.text.is_empty() {
             println!("{}", outcome.text.trim_end());

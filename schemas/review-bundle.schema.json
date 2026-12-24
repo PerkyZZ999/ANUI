@@ -124,8 +124,11 @@
           "type": "string"
         },
         "fixture": {
-          "description": "Name the application uses to choose what to show.",
-          "type": "string"
+          "description": "What an application with several fixtures should show. Omit it for an ordinary application.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "theme": {
           "$ref": "#/$defs/ThemeMode",
@@ -149,7 +152,6 @@
       "required": [
         "schemaVersion",
         "id",
-        "fixture",
         "steps"
       ]
     },

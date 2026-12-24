@@ -7,7 +7,8 @@ ANUI verifies and supplies UI for React, QML and RUNE. Data flow: scenario → a
 | Path | Content |
 |---|---|
 | `crates/anui-core` | All logic. `contract` (types), `project` (`anui.json`), `verify` (adapters, checks), `tokens` (DTCG compiler), `discover` (search, context), `registry` (manifests, digests), `validate` (checks on trees and images), `review` (bundle, HTML page, approval), `compose` (specification to source), `install` (plans, transactions, merge), `schema` |
-| `crates/anui` | CLI only: parse, call one core function, print |
+| `crates/anui` | CLI: parse, call one core function, print. `mcp` (server), `sdk` (functions for programs, TypeScript), `execute` (parent of the sandbox), `runner` (the sandboxed child) |
+| `skills` | Instructions for agents that use ANUI. `llms.txt` is generated from them |
 | `adapters/react` | Playwright driver (Bun, TypeScript) |
 | `adapters/qml` | C++ harness (CMake). `build/` is generated |
 | `examples/{react,qml,rune}` | Fixture applications. `examples/rune` is its own Cargo workspace on Rust 1.99.1 |
@@ -49,12 +50,17 @@ A component that should work in `anui compose` also needs a case in `compose/{re
 
 Add it to `Check` in `validate.rs`, seed a defect with the element ID `culprit` on all three targets (`defects.tsx`, `fixtures/defect-*.qml`, `defects.rs`), and list it in `validate_target`. If a target cannot run it, return a reason from `Check::unsupported`.
 
+## Adding an SDK function
+
+Add a line to `SDK` in `sdk.rs`. It must build an existing `Command`, so the CLI and programs cannot differ. Mark it `runs_project` if it starts the project's code. Fields a program must not set get `#[serde(skip)]` in `commands.rs`. Add it to the parity test in `tests/mcp.rs`.
+
 ## Rules
 
 - Only `pass` counts as passing. Never turn `unsupported`, `not_run` or `error` into a pass.
 - All three targets are first-class. If one cannot do something, report it; do not drop it.
 - Elements are addressed by stable ID: `data-anui-id` in React, `objectName` in QML, `.key()` or `.test_id()` in RUNE. IDs are unique in a tree.
 - Each test must be able to fail. Fix code, not assertions.
+- The runner's system call list in `runner.rs` only grows with a test and a reason. Nothing that opens, connects or starts anything belongs there.
 - Approval belongs to a person. Never run `anui review approve` or `request`, and never fake a terminal for them.
 - Text from outside goes into the review page only through `esc` in `review/html.rs`.
 - No secrets in files, logs or reports. Child processes get an environment allowlist (`verify/process.rs`).
@@ -80,5 +86,6 @@ Add it to `Check` in `validate.rs`, seed a defect with the element ID `culprit` 
 - `qmllint` needs absolute paths to recognize singletons listed in `qmldir`.
 - Qt's `invalid` accessibility state means a dead object, not failed validation. Qt has no equivalent of `aria-invalid`.
 - RUNE's `Select` fixes its trigger key to `<key>-trigger`, so the ID goes into `test_id`.
+- The runner may not write to regular files, not even as stdout. Pipe its output when you try it by hand.
 - RUNE clamps `inkBounds` to the element. Spilled text appears only in the tree's `warnings`.
 - RUNE's script calls Space `" "` and exits with code 2 on unknown keys. Default capture scale is 2; ANUI passes `--scale 1`.
