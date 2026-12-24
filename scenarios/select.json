@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "select",
+  "fixture": "select",
+  "steps": [
+    {"snapshot": "closed"},
+    {"expect": {"id": "language", "role": "combobox", "name": "Language", "text": "English", "states": {"expanded": false}}},
+    {"expect": {"id": "language-listbox", "exists": false}},
+    {"click": "language"},
+    {"expect": {"id": "language-listbox", "role": "listbox"}},
+    {"expect": {"id": "language-option-en", "role": "option", "name": "English", "states": {"selected": true}}},
+    {"expect": {"id": "language", "states": {"expanded": true}}},
+    {"snapshot": "open"},
+    {"key": "ArrowDown"},
+    {"key": "Enter"},
+    {"expect": {"id": "status", "text": "Language fr"}},
+    {"expect": {"id": "language", "text": "French", "focused": true, "states": {"expanded": false}}},
+    {"expect": {"id": "language-listbox", "exists": false}},
+    {"key": "Space"},
+    {"expect": {"id": "language-option-de", "exists": true}},
+    {"key": "Escape"},
+    {"expect": {"id": "language-listbox", "exists": false}},
+    {"expect": {"id": "language", "focused": true}},
+    {"expect": {"id": "status", "text": "Language fr"}},
+    {"key": "ArrowDown"},
+    {"click": "language-option-de"},
+    {"expect": {"id": "status", "text": "Language de"}},
+    {"click": "locked"},
+    {"expect": {"id": "locked-listbox", "exists": false}}
+  ]
+}

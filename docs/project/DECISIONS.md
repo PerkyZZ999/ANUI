@@ -25,7 +25,6 @@
 |---|---|---|
 | Public name and packages (D-016) | First release | Ship no packages |
 | Benchmark spending limit and agents | S11 | Do not run paid trials |
-| Oldest supported Qt version | S4 | Support 6.12 only |
 | Windows and macOS timing | After the MVP | Linux only |
 
 **Blockers:** none.
@@ -63,7 +62,7 @@
 ## D-003 React foundation
 - **Status:** locked
 - **Decision:** Base UI 1.10 for select, dialog, toast, checkbox and switch; native elements elsewhere. Tailwind 4 for styling.
-- **Rationale:** One MIT package covers the complex behavior. It was installed but not exercised in a spike.
+- **Rationale:** One MIT package covers the complex behavior. Checkbox, switch and select confirmed it in S4.
 - **Alternatives:** Radix 1.9 (equally viable), or our own behavior code (rejected: accessibility risk).
 - **Consequences:** Installing those five components adds one dependency to the consumer.
 - **Reopen if:** The first Base UI component fails its scenario in S4.
@@ -87,7 +86,7 @@
 
 ## D-006 QML foundation
 - **Status:** locked
-- **Decision:** Style Qt Quick Controls Basic. Use LGPL modules only. Inspect with a small C++ harness. No Rust bridge in the MVP.
+- **Decision:** Style Qt Quick Controls Basic. Use LGPL modules only. Qt 6.12 is the oldest supported version, because `Accessible.expanded` starts there. Inspect with a small C++ harness. No Rust bridge in the MVP.
 - **Rationale:** The spike proved the harness. A Rust bridge (`cxx-qt`) adds a build system and proves nothing the MVP needs.
 - **Alternatives:** `qmltestrunner` alone (works, but its report has no tree), or `cxx-qt`.
 - **Consequences:** The repository contains one C++ program.

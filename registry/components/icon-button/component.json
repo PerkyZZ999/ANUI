@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "id": "icon-button",
+  "version": "0.1.0",
+  "intent": "Start a well-known action where space is tight, such as closing a panel.",
+  "aliases": [
+    "toolbar button",
+    "close button"
+  ],
+  "category": "action",
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name and tooltip."
+    },
+    {
+      "name": "icon",
+      "type": "enum",
+      "values": [
+        "bell",
+        "check",
+        "chevron-down",
+        "info",
+        "moon",
+        "palette",
+        "settings",
+        "sun",
+        "triangle-alert",
+        "user",
+        "x"
+      ],
+      "required": true,
+      "description": "Which icon."
+    },
+    {
+      "name": "variant",
+      "type": "enum",
+      "values": [
+        "secondary",
+        "ghost"
+      ],
+      "default": "ghost",
+      "description": "Visual weight."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "description": "Ignores input and leaves the focus order."
+    }
+  ],
+  "events": [
+    {
+      "name": "press",
+      "description": "Pointer click, Space or Enter."
+    }
+  ],
+  "states": [
+    "disabled"
+  ],
+  "accessibility": {
+    "role": "button",
+    "keyboard": {
+      "Space": "press",
+      "Enter": "press"
+    },
+    "notes": []
+  },
+  "constraints": [
+    "Use only icons that people recognize without text; otherwise use button."
+  ],
+  "relationships": [
+    {
+      "kind": "depends_on",
+      "id": "icon"
+    },
+    {
+      "kind": "alternative_to",
+      "id": "button",
+      "reason": "when the action needs words"
+    }
+  ],
+  "license": "MIT-0",
+  "provenance": "Original work of the ANUI project.",
+  "scenario": "icon-button",
+  "targets": {
+    "react": {
+      "status": "supported",
+      "files": [
+        "icon-button.tsx"
+      ],
+      "api": {
+        "label": "label",
+        "icon": "icon",
+        "variant": "variant",
+        "disabled": "disabled",
+        "press": "onClick"
+      },
+      "example": "<IconButton id=\"close\" icon=\"x\" label=\"Close\" onClick={close} />"
+    },
+    "qml": {
+      "status": "supported",
+      "files": [
+        "IconButton.qml"
+      ],
+      "api": {
+        "label": "label",
+        "icon": "iconName",
+        "variant": "variant",
+        "disabled": "enabled (inverted)",
+        "press": "onClicked"
+      },
+      "example": "Anui.IconButton { objectName: \"close\"; iconName: \"x\"; label: \"Close\"; onClicked: close() }"
+    },
+    "rune": {
+      "status": "supported",
+      "files": [
+        "icon_button.rs"
+      ],
+      "api": {
+        "label": "IconButton::new(t, id, icon, label)",
+        "icon": "IconButton::new(t, id, icon, label)",
+        "variant": ".variant(Variant::Secondary)",
+        "disabled": ".disabled(true)",
+        "press": ".on_press(..)"
+      },
+      "example": "IconButton::new(t, \"close\", IconName::X, \"Close\").on_press(|s: &mut App| s.close()).build()",
+      "dependencies": [
+        {
+          "name": "rune",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        },
+        {
+          "name": "rune-headless",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        }
+      ]
+    }
+  }
+}

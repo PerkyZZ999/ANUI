@@ -66,13 +66,16 @@ QJsonObject describe(QQuickItem *item)
     };
     if (auto *a = QAccessible::queryAccessibleInterface(item)) {
         const auto s = a->state();
-        n[u"role"_s] = roleName(a->role());
+        // Text that names a control has its own role in ARIA. Qt records it as a relation.
+        const bool names = a->role() == QAccessible::StaticText && !a->relations(QAccessible::Labelled).isEmpty();
+        n[u"role"_s] = names ? u"label"_s : roleName(a->role());
         n[u"name"_s] = a->text(QAccessible::Name);
         if (const auto v = a->text(QAccessible::Value); !v.isEmpty())
             n[u"value"_s] = v;
+        // QAccessible's `invalid` means a dead object, not a failed validation, so it is left out.
         QJsonArray states;
         for (auto [on, name] : {std::pair{bool(s.checked), u"checked"_s}, {bool(s.disabled), u"disabled"_s},
-                 {bool(s.expanded), u"expanded"_s}, {bool(s.invalid), u"invalid"_s}, {bool(s.modal), u"modal"_s},
+                 {bool(s.expanded), u"expanded"_s}, {bool(s.modal), u"modal"_s},
                  {bool(s.readOnly), u"readonly"_s}, {bool(s.selected), u"selected"_s}})
             if (on)
                 states.append(name);
@@ -143,6 +146,18 @@ QQuickItem *find(QQuickItem *item, const QString &id)
     return nullptr;
 }
 
+// Wait until three frames in a row look the same, so that no image shows half an animation.
+void settle(QQuickView &view)
+{
+    QImage last;
+    for (int same = 0, frames = 0; same < 3 && frames < 60; ++frames) {
+        QTest::qWait(16);
+        const auto image = view.grabWindow();
+        same = image == last ? same + 1 : 0;
+        last = image;
+    }
+}
+
 const QHash<QString, Qt::Key> keys{
     {u"Tab"_s, Qt::Key_Tab}, {u"Enter"_s, Qt::Key_Return}, {u"Space"_s, Qt::Key_Space}, {u"Escape"_s, Qt::Key_Escape},
     {u"ArrowUp"_s, Qt::Key_Up}, {u"ArrowDown"_s, Qt::Key_Down}, {u"ArrowLeft"_s, Qt::Key_Left},
@@ -196,7 +211,9 @@ int main(int argc, char **argv)
     view.requestActivate();
     if (!QTest::qWaitForWindowActive(&view))
         return fail(u"the window never became active"_s);
-    QTest::qWait(50);
+    // A blinking cursor would never settle.
+    app.styleHints()->setCursorFlashTime(0);
+    settle(view);
 
     QJsonArray captures;
     QJsonObject session{{u"environment"_s, QJsonObject{{u"qt"_s, QString::fromLatin1(qVersion())}, {u"renderer"_s, u"software"_s}, {u"scale"_s, view.devicePixelRatio()}}}};
@@ -239,7 +256,7 @@ int main(int argc, char **argv)
         } else if (kind == u"wait"_s) {
             QTest::qWait(value.toInt());
         }
-        QTest::qWait(50);
+        settle(view);
     }
     session[u"captures"_s] = captures;
 

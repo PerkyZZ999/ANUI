@@ -1,0 +1,10 @@
+Button Button.qml
+Checkbox Checkbox.qml
+FocusRing FocusRing.qml
+Icon Icon.qml
+IconButton IconButton.qml
+Label Label.qml
+Select Select.qml
+Switch Switch.qml
+TextInput TextInput.qml
+singleton Theme Theme.qml

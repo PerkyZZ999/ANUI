@@ -15,6 +15,6 @@ Rectangle {
         anchors.fill: parent
         anchors.margins: Anui.Theme.spaceXl
         focus: true
-        source: root.fixture.charAt(0).toUpperCase() + root.fixture.slice(1) + "Fixture.qml"
+        source: "fixtures/" + root.fixture + ".qml"
     }
 }

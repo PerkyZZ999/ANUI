@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "checkbox",
+  "fixture": "checkbox",
+  "steps": [
+    {"snapshot": "initial"},
+    {"expect": {"id": "updates", "role": "checkbox", "name": "Send updates", "states": {"checked": false}}},
+    {"click": "updates"},
+    {"expect": {"id": "updates", "states": {"checked": true}}},
+    {"expect": {"id": "status", "text": "Updates on"}},
+    {"key": "Space"},
+    {"expect": {"id": "updates", "states": {"checked": false}}},
+    {"expect": {"id": "status", "text": "Updates off"}},
+    {"expect": {"id": "locked", "states": {"checked": true, "disabled": true}}},
+    {"click": "locked"},
+    {"expect": {"id": "locked", "states": {"checked": true}}},
+    {"click": "updates"},
+    {"key": "Tab"},
+    {"expect": {"id": "locked", "focused": false}}
+  ]
+}

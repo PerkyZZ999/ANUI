@@ -22,7 +22,9 @@ Checked 2026-12-24 on one machine: CachyOS (kernel 7.4), 16 threads, Rust 1.100.
 | Seeded overflow found | **Ran**: DOM ranges | **Ran**: item and ink rectangles | **Ran**: ink rectangles, and natively in `warnings` |
 | Accessibility rules engine | **Ran**: axe-core 4.14.1, no violations | None found; ANUI rules only | None found; ANUI rules only |
 | Headless behavior library | **Docs**: Base UI 1.10.0, Radix 1.9.1 | **Docs**: Qt Quick Controls | **Ran**: `rune-headless` Button; **Docs**: Dialog, Select, Switch, Checkbox, Toast |
-| Dialog, select, toast, text entry | Untested | Untested | Untested |
+| Select, text entry | **Ran** (S4) | **Ran** (S4) | **Ran** (S4) |
+| Invalid state of a field | **Ran** (S4) | **Unsupported**: Qt has no such state | **Ran** (S4) |
+| Dialog, toast | Untested | Untested | Untested |
 | GPU rendering path | Untested | Untested: offscreen used the software renderer | Untested |
 | Windows and macOS | Untested | Untested | **Docs**; upstream tests failing on both |
 

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "text-input",
+  "fixture": "text-input",
+  "steps": [
+    {"snapshot": "initial"},
+    {"expect": {"id": "name", "role": "textbox", "name": "Name", "states": {"invalid": false}}},
+    {"click": "name"},
+    {"expect": {"id": "name", "focused": true}},
+    {"type": "Ada L"},
+    {"expect": {"id": "status", "text": "Hello Ada L"}},
+    {"expect": {"id": "name", "value": "Ada L"}},
+    {"key": "Backspace"},
+    {"key": "Backspace"},
+    {"expect": {"id": "status", "text": "Hello Ada"}},
+    {"key": "Tab"},
+    {"expect": {"id": "email", "focused": true, "states": {"invalid": true}}},
+    {"expect": {"id": "email-error", "role": "alert", "text": "Enter a full address, such as ada@example.com"}},
+    {"snapshot": "focused"},
+    {"click": "locked"},
+    {"type": "x"},
+    {"expect": {"id": "locked", "value": "Fixed", "states": {"disabled": true}}},
+    {"key": "Tab"},
+    {"expect": {"id": "locked", "focused": false}}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "switch",
+  "fixture": "switch",
+  "steps": [
+    {"snapshot": "initial"},
+    {"expect": {"id": "sounds", "role": "switch", "name": "Sounds", "states": {"checked": false}}},
+    {"click": "sounds"},
+    {"expect": {"id": "sounds", "states": {"checked": true}}},
+    {"expect": {"id": "status", "text": "Sounds on"}},
+    {"snapshot": "on"},
+    {"key": "Space"},
+    {"expect": {"id": "sounds", "states": {"checked": false}}},
+    {"expect": {"id": "status", "text": "Sounds off"}},
+    {"click": "locked"},
+    {"expect": {"id": "locked", "states": {"checked": true, "disabled": true}}}
+  ]
+}

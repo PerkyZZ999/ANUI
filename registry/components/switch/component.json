@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "id": "switch",
+  "version": "0.1.0",
+  "intent": "Turn a setting on or off with immediate effect.",
+  "aliases": [
+    "toggle",
+    "on off"
+  ],
+  "category": "form",
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name. Show the same text in a label component."
+    },
+    {
+      "name": "checked",
+      "type": "boolean",
+      "required": true,
+      "description": "Current value."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "description": "Ignores input and leaves the focus order."
+    }
+  ],
+  "events": [
+    {
+      "name": "change",
+      "description": "The person changed the value. Update your state; the component does not keep it."
+    }
+  ],
+  "states": [
+    "checked",
+    "disabled"
+  ],
+  "accessibility": {
+    "role": "switch",
+    "keyboard": {
+      "Space": "change"
+    },
+    "notes": []
+  },
+  "constraints": [
+    "The effect must be immediate. If it waits for a save button, use checkbox."
+  ],
+  "relationships": [
+    {
+      "kind": "composes_with",
+      "id": "label",
+      "reason": "shows its name"
+    },
+    {
+      "kind": "alternative_to",
+      "id": "checkbox",
+      "reason": "when the change waits for saving"
+    }
+  ],
+  "license": "MIT-0",
+  "provenance": "Original work of the ANUI project.",
+  "scenario": "switch",
+  "targets": {
+    "react": {
+      "status": "supported",
+      "files": [
+        "switch.tsx"
+      ],
+      "api": {
+        "label": "label",
+        "checked": "checked",
+        "disabled": "disabled",
+        "change": "onCheckedChange"
+      },
+      "example": "<Switch id=\"sounds\" label=\"Sounds\" checked={sounds} onCheckedChange={setSounds} />",
+      "dependencies": [
+        {
+          "name": "@base-ui/react",
+          "version": "1.10.0"
+        }
+      ]
+    },
+    "qml": {
+      "status": "supported",
+      "files": [
+        "Switch.qml"
+      ],
+      "api": {
+        "label": "label",
+        "checked": "checked",
+        "disabled": "enabled (inverted)",
+        "change": "onToggled"
+      },
+      "example": "Anui.Switch { objectName: \"sounds\"; label: \"Sounds\"; checked: settings.sounds; onToggled: settings.sounds = checked }"
+    },
+    "rune": {
+      "status": "supported",
+      "files": [
+        "switch.rs"
+      ],
+      "api": {
+        "label": "Switch::new(t, id, label, checked)",
+        "checked": "Switch::new(t, id, label, checked)",
+        "disabled": ".disabled(true)",
+        "change": ".on_toggle(..)"
+      },
+      "example": "Switch::new(t, \"sounds\", \"Sounds\", s.sounds).on_toggle(|s: &mut App| s.sounds = !s.sounds).build()",
+      "dependencies": [
+        {
+          "name": "rune",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        },
+        {
+          "name": "rune-headless",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        }
+      ]
+    }
+  }
+}

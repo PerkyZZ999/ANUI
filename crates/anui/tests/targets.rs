@@ -3,7 +3,9 @@
 //!     cargo test -p anui --test targets -- --ignored react
 
 use anui_core::contract::{Scenario, Status, Step, Target};
+use anui_core::install;
 use anui_core::project::Project;
+use anui_core::registry::Support;
 use anui_core::verify;
 use std::path::{Path, PathBuf};
 
@@ -13,6 +15,24 @@ fn repo() -> PathBuf {
 
 fn scenario(name: &str) -> Scenario {
     verify::load_scenario(&repo().join(format!("scenarios/{name}.json"))).unwrap()
+}
+
+fn partial(component: &str, target: Target) -> bool {
+    let registry = install::open_registry().unwrap();
+    registry.manifest(component).is_ok_and(|m| m.targets[&target].status == Support::Partial)
+}
+
+/// Every supported component has a scenario, so no claim goes unproven.
+#[test]
+fn every_claim_has_a_scenario() {
+    let registry = install::open_registry().unwrap();
+    for id in registry.index.components.keys() {
+        let name = registry.manifest(id).unwrap().scenario;
+        let path = repo().join(format!("scenarios/{name}.json"));
+        assert!(path.is_file(), "`{id}` claims support but scenarios/{name}.json does not exist");
+        let text = std::fs::read_to_string(path).unwrap();
+        assert!(id == "icon" || text.contains("\"role\""), "scenario `{name}` never checks a role");
+    }
 }
 
 /// Every scenario passes, and the button scenario fails once its handler is gone.
@@ -27,7 +47,8 @@ fn verify_target(target: Target) {
     let failures: Vec<_> = names
         .iter()
         .map(|n| verify::run(&project, &scenario(n)).unwrap())
-        .filter(|r| r.status != Status::Pass)
+        // A gap is accepted only where the component's manifest admits it.
+        .filter(|r| r.status != Status::Pass && !(r.status == Status::Unsupported && partial(&r.scenario, target)))
         .map(|r| {
             let bad: Vec<_> = r.steps.into_iter().filter(|s| s.status != Status::Pass).collect();
             format!("{}: {bad:#?}", r.scenario)

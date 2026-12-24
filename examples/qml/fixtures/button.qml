@@ -1,5 +1,6 @@
 import QtQuick
-import "anui" as Anui
+import ".."
+import "../anui" as Anui
 
 Column {
     id: fixture
@@ -9,13 +10,8 @@ Column {
 
     spacing: Anui.Theme.spaceLg
 
-    Text {
-        objectName: "status"
+    Status {
         text: "Pressed " + fixture.count
-        font: Anui.Theme.textBody
-        color: Anui.Theme.colorText
-        Accessible.role: Accessible.Notification
-        Accessible.name: text
     }
     Anui.Button {
         objectName: "save"

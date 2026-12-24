@@ -20,7 +20,7 @@ The three targets have different languages, build systems and test tools. RUNE c
 
 | Field | React | QML | RUNE |
 |---|---|---|---|
-| `id` | `data-anui-id` | `objectName` | `key` |
+| `id` | `data-anui-id` | `objectName` | `test_id`, else `key` |
 | `role`, `name`, `states` | Chromium accessibility tree | `QAccessible` | `accessibility` tree |
 | `bounds` | Border box | Item rectangle in scene | `rect` |
 | `ink` | Text range | `boundingRect()` | `inkBounds` |

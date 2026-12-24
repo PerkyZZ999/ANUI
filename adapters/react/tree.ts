@@ -74,6 +74,8 @@ function walk(): Node[] {
   const roots: Node[] = []
   const visit = (el: Element, owner?: Node) => {
     const style = getComputedStyle(el)
+    // Closed popups may stay in the DOM without being rendered. They do not exist for a person.
+    if (style.display === 'none') return
     const id = el.getAttribute('data-anui-id')
     const fill = hex(style.backgroundColor)
     if (id !== null) {

@@ -62,3 +62,10 @@
 - Tests that can fail: 15 deliberate faults were put into the path, digest, merge, recovery, process and contrast code. 14 were caught. The survivor led to a new test for interrupted recovery, which now catches it.
 - Finding: the project lock could outlive its owner when another thread started a process. It is now released explicitly.
 - CI on S2: `core`, `react` and `qml` passed; `rune` lacked `rustfmt`, added here.
+
+### 2026-12-24 Slice S4
+- Result: pass locally
+- Evidence: eight scenarios on three targets. All pass, except `text-input` on QML, which is `unsupported` for one state that its manifest declares.
+- Decision check: Base UI passed for checkbox, switch and select, so D-003 stands.
+- Found by looking at images, not by assertions: the RUNE list was narrower than its trigger, and a QML switch was captured in motion. Both fixed.
+- Found by scenarios: closed popups stay in React's DOM, Qt reports a switch as a check box, and Qt's arrows change a closed combo box.

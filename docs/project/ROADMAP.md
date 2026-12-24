@@ -38,7 +38,7 @@ S6 can run beside S4 and S5. Everything else is sequential.
 - Acceptance: each passes its scenario by pointer and keyboard; manifests state real support.
 - Requirements: R-004, R-007
 - Main risk: select, and text entry in RUNE and QML.
-- Status: todo
+- Status: done
 
 ## S5 Add surfaces and overlays
 - Outcome: separator, card, sidebar, dialog and toast complete the set of 12.

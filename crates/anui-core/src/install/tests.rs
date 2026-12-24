@@ -203,3 +203,10 @@ fn undo_removes_an_install() {
     undo(&p).unwrap();
     assert_eq!(tree(&p.root), before);
 }
+
+#[test]
+fn the_module_index_does_not_list_itself() {
+    let (_, text) = module_index(Target::Rune, ["button.rs", "mod.rs", "theme.rs"].into_iter()).unwrap();
+    let modules: Vec<_> = text.lines().filter(|l| l.starts_with("pub mod")).collect();
+    assert_eq!(modules, ["pub mod button;", "pub mod theme;"]);
+}

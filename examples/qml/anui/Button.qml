@@ -42,14 +42,8 @@ Basic.Button {
             }
         }
 
-        Rectangle {
+        FocusRing {
             visible: control.visualFocus
-            anchors.fill: parent
-            anchors.margins: -(Theme.focusOffset + Theme.focusWidth)
-            radius: parent.radius - anchors.margins
-            color: "transparent"
-            border.width: Theme.focusWidth
-            border.color: Theme.colorFocus
         }
     }
 }

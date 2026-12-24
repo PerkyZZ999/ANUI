@@ -31,11 +31,21 @@ for t in react qml rune; do cargo run -- update --apply --workspace examples/$t;
 ANUI_BLESS=1 cargo test -p anui-core golden            # accept reviewed changes in generated source
 ```
 
+## Adding a component
+
+1. Write `registry/components/<id>/component.json` and one folder of source per target. Copy the shape of `button`.
+2. Add a fixture with the same name to `examples/react/src/fixtures.tsx`, `examples/qml/fixtures/` and `examples/rune/src/fixtures.rs`.
+3. Write `scenarios/<id>.json`. It must check a role and a name, and use pointer and keyboard.
+4. Run `anui schema`, then `anui add <id> --allow-deps --apply --workspace examples/<target>` for each target.
+5. Run the scenario on each target and **look at the images**. They show faults that no assertion covers.
+
+Icons come from `scripts/icons.ts`. Do not edit the icon component by hand.
+
 ## Rules
 
 - Only `pass` counts as passing. Never turn `unsupported`, `not_run` or `error` into a pass.
 - All three targets are first-class. If one cannot do something, report it; do not drop it.
-- Elements are addressed by stable ID: `data-anui-id` in React, `objectName` in QML, `.key()` in RUNE. IDs are unique in a tree.
+- Elements are addressed by stable ID: `data-anui-id` in React, `objectName` in QML, `.key()` or `.test_id()` in RUNE. IDs are unique in a tree.
 - Each test must be able to fail. Fix code, not assertions.
 - No secrets in files, logs or reports. Child processes get an environment allowlist (`verify/process.rs`).
 - ANUI never runs a package manager by itself. Install JavaScript packages with `--ignore-scripts`.
@@ -58,4 +68,6 @@ ANUI_BLESS=1 cargo test -p anui-core golden            # accept reviewed changes
 - `boundingRect()` of a QML text item is the painted text, not the item.
 - QML text is missing from the accessibility tree unless `Accessible.role` is set.
 - `qmllint` needs absolute paths to recognize singletons listed in `qmldir`.
+- Qt's `invalid` accessibility state means a dead object, not failed validation. Qt has no equivalent of `aria-invalid`.
+- RUNE's `Select` fixes its trigger key to `<key>-trigger`, so the ID goes into `test_id`.
 - RUNE's script calls Space `" "` and exits with code 2 on unknown keys. Default capture scale is 2; ANUI passes `--scale 1`.

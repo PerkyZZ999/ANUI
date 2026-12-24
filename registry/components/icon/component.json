@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "icon",
+  "version": "0.1.0",
+  "intent": "Draw one symbol next to text or inside a control.",
+  "aliases": [
+    "symbol",
+    "glyph",
+    "pictogram"
+  ],
+  "category": "display",
+  "props": [
+    {
+      "name": "name",
+      "type": "enum",
+      "values": [
+        "bell",
+        "check",
+        "chevron-down",
+        "info",
+        "moon",
+        "palette",
+        "settings",
+        "sun",
+        "triangle-alert",
+        "user",
+        "x"
+      ],
+      "required": true,
+      "description": "Which icon."
+    }
+  ],
+  "events": [],
+  "states": [],
+  "accessibility": {
+    "role": "none",
+    "keyboard": {},
+    "notes": [
+      "Hidden from assistive technology. The control or text around it must carry the meaning."
+    ]
+  },
+  "constraints": [
+    "Never use an icon alone to convey meaning; add text or use icon-button."
+  ],
+  "relationships": [
+    {
+      "kind": "used_in",
+      "id": "icon-button"
+    }
+  ],
+  "license": "ISC AND MIT",
+  "provenance": "Shapes from Lucide 1.96.0, partly derived from Feather. The notices are in each file.",
+  "scenario": "icon-button",
+  "targets": {
+    "react": {
+      "status": "supported",
+      "files": [
+        "icon.tsx"
+      ],
+      "api": {
+        "name": "name"
+      },
+      "example": "<Icon name=\"bell\" />"
+    },
+    "qml": {
+      "status": "supported",
+      "files": [
+        "Icon.qml"
+      ],
+      "api": {
+        "name": "name"
+      },
+      "example": "Anui.Icon { name: \"bell\" }"
+    },
+    "rune": {
+      "status": "supported",
+      "files": [
+        "icon.rs"
+      ],
+      "api": {
+        "name": "icon(t, IconName::Bell, color)"
+      },
+      "example": "icon(t, IconName::Bell, t.color_text)",
+      "dependencies": [
+        {
+          "name": "rune",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        }
+      ]
+    }
+  }
+}

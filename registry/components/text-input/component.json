@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "id": "text-input",
+  "version": "0.1.0",
+  "intent": "Let a person type a short text, such as a name or address.",
+  "aliases": [
+    "text field",
+    "input",
+    "textbox"
+  ],
+  "category": "form",
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name. Show the same text in a label component."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "description": "Current text."
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "description": "Example shown while empty. Never the only label."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "What is wrong and how to fix it. Marks the field invalid."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "description": "Ignores input and leaves the focus order."
+    }
+  ],
+  "events": [
+    {
+      "name": "change",
+      "description": "The person changed the value. Update your state; the component does not keep it."
+    }
+  ],
+  "parts": [
+    {
+      "name": "<id>-error",
+      "description": "The error message, while there is one."
+    }
+  ],
+  "states": [
+    "disabled",
+    "invalid"
+  ],
+  "accessibility": {
+    "role": "textbox",
+    "keyboard": {
+      "Tab": "next control"
+    },
+    "notes": []
+  },
+  "constraints": [
+    "Show a visible label; a placeholder disappears."
+  ],
+  "limitations": [
+    "Single line only."
+  ],
+  "relationships": [
+    {
+      "kind": "composes_with",
+      "id": "label",
+      "reason": "shows its name"
+    }
+  ],
+  "license": "MIT-0",
+  "provenance": "Original work of the ANUI project.",
+  "scenario": "text-input",
+  "targets": {
+    "react": {
+      "status": "supported",
+      "files": [
+        "text-input.tsx"
+      ],
+      "api": {
+        "label": "label",
+        "value": "value",
+        "placeholder": "placeholder",
+        "error": "error",
+        "disabled": "disabled",
+        "change": "onChange"
+      },
+      "example": "<TextInput id=\"name\" label=\"Name\" value={name} onChange={(e) => setName(e.target.value)} />"
+    },
+    "qml": {
+      "status": "partial",
+      "files": [
+        "TextInput.qml"
+      ],
+      "api": {
+        "label": "label",
+        "value": "text",
+        "placeholder": "placeholderText",
+        "error": "error",
+        "disabled": "enabled (inverted)",
+        "change": "onTextEdited"
+      },
+      "example": "Anui.TextInput { objectName: \"name\"; label: \"Name\"; text: settings.name; onTextEdited: settings.name = text }",
+      "unsupported": {
+        "state invalid": "Qt Quick cannot mark a field as invalid for assistive technology. The error text is exposed as the field's description and as an alert."
+      }
+    },
+    "rune": {
+      "status": "supported",
+      "files": [
+        "text_input.rs"
+      ],
+      "api": {
+        "label": "TextInput::new(t, id, label, edit, lens)",
+        "value": "TextInput::new(t, id, label, edit, lens)",
+        "placeholder": ".placeholder(..)",
+        "error": ".error(Some(..))",
+        "disabled": ".disabled(true)",
+        "change": ".on_change(..)"
+      },
+      "example": "TextInput::new(t, \"name\", \"Name\", &s.name, |s: &mut App| &mut s.name).build()",
+      "dependencies": [
+        {
+          "name": "rune",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        },
+        {
+          "name": "rune-headless",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        }
+      ]
+    }
+  }
+}

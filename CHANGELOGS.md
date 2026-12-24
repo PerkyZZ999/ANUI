@@ -4,6 +4,22 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### S4: Add form components (2026-12-24)
+
+**Added**
+- Icon button, label, checkbox, switch, text input and select for React, QML and RUNE, plus a shared icon component with 11 Lucide icons.
+- Manifests list the IDs of a component's inner parts, such as `<id>-option-<value>`.
+- A state that a platform cannot express is reported as `unsupported`. QML has no invalid state for assistive technology, so its text input is marked `partial`.
+- Tests require a scenario for every component, and accept a gap only where the manifest admits it.
+
+**Changed**
+- Qt 6.12 is required, for `Accessible.expanded`.
+- The QML harness waits until the image stops changing, so no snapshot shows half an animation. The QML theme follows the system's reduced-motion setting.
+- RUNE elements can use `test_id` when their key is fixed by `rune-headless`.
+
+**Fixed**
+- Installing a second component in a RUNE project listed `mod.rs` as a module.
+
 ### S3: Install and update safely (2026-12-24)
 
 **Added**

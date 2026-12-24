@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "id": "label",
+  "version": "0.1.0",
+  "intent": "Name a form control with visible text.",
+  "aliases": [
+    "field label",
+    "caption"
+  ],
+  "category": "form",
+  "props": [
+    {
+      "name": "text",
+      "type": "string",
+      "required": true,
+      "description": "Visible text."
+    },
+    {
+      "name": "for",
+      "type": "string",
+      "required": true,
+      "description": "The control this text names."
+    }
+  ],
+  "events": [
+    {
+      "name": "press",
+      "description": "Clicking activates the control: focuses a field, changes a checkbox or switch."
+    }
+  ],
+  "states": [],
+  "accessibility": {
+    "role": "label",
+    "keyboard": {},
+    "notes": [
+      "Give the control the same text as its accessible name."
+    ]
+  },
+  "constraints": [
+    "Every text input, switch and select needs a visible label."
+  ],
+  "relationships": [
+    {
+      "kind": "composes_with",
+      "id": "text-input",
+      "reason": "names it"
+    },
+    {
+      "kind": "composes_with",
+      "id": "select",
+      "reason": "names it"
+    },
+    {
+      "kind": "composes_with",
+      "id": "switch",
+      "reason": "names it"
+    }
+  ],
+  "license": "MIT-0",
+  "provenance": "Original work of the ANUI project.",
+  "scenario": "label",
+  "targets": {
+    "react": {
+      "status": "supported",
+      "files": [
+        "label.tsx"
+      ],
+      "api": {
+        "text": "children",
+        "for": "htmlFor",
+        "press": "native"
+      },
+      "example": "<Label id=\"name-label\" htmlFor=\"name\">Name</Label>"
+    },
+    "qml": {
+      "status": "supported",
+      "files": [
+        "Label.qml"
+      ],
+      "api": {
+        "text": "text",
+        "for": "control",
+        "press": "built in"
+      },
+      "example": "Anui.Label { objectName: \"name-label\"; text: \"Name\"; control: nameField }"
+    },
+    "rune": {
+      "status": "partial",
+      "files": [
+        "label.rs"
+      ],
+      "api": {
+        "text": "label(t, id, text)",
+        "press": "label_for(t, id, text, handler)"
+      },
+      "example": "label_for(t, \"name-label\", \"Name\", |_: &mut App, tx: &mut Tx| tx.focus(\"name\", false))",
+      "dependencies": [
+        {
+          "name": "rune",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        }
+      ],
+      "unsupported": {
+        "for": "RUNE has no link from a label to a control. Pass the handler that activates the control."
+      }
+    }
+  }
+}

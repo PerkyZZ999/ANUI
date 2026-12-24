@@ -1,16 +1,15 @@
 import QtQuick
-import "anui" as Anui
+import ".."
+import "../anui" as Anui
 
 Column {
+    id: fixture
+
+
     spacing: Anui.Theme.spaceLg
 
-    Text {
-        objectName: "status"
+    Status {
         text: "Theme " + Anui.Theme.theme
-        font: Anui.Theme.textBody
-        color: Anui.Theme.colorText
-        Accessible.role: Accessible.Notification
-        Accessible.name: text
     }
     Anui.Button {
         objectName: "toggle"

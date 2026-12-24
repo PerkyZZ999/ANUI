@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "id": "checkbox",
+  "version": "0.1.0",
+  "intent": "Turn one option on or off, or pick several from a list, applied when a form is saved.",
+  "aliases": [
+    "tick box",
+    "check mark",
+    "opt-in"
+  ],
+  "category": "form",
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "Visible text next to the box, and the accessible name."
+    },
+    {
+      "name": "checked",
+      "type": "boolean",
+      "required": true,
+      "description": "Current value."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "description": "Ignores input and leaves the focus order."
+    }
+  ],
+  "events": [
+    {
+      "name": "change",
+      "description": "The person changed the value. Update your state; the component does not keep it."
+    }
+  ],
+  "states": [
+    "checked",
+    "disabled"
+  ],
+  "accessibility": {
+    "role": "checkbox",
+    "keyboard": {
+      "Space": "change"
+    },
+    "notes": []
+  },
+  "limitations": [
+    "No indeterminate state yet."
+  ],
+  "relationships": [
+    {
+      "kind": "depends_on",
+      "id": "icon"
+    },
+    {
+      "kind": "alternative_to",
+      "id": "switch",
+      "reason": "when the change applies at once"
+    }
+  ],
+  "license": "MIT-0",
+  "provenance": "Original work of the ANUI project.",
+  "scenario": "checkbox",
+  "targets": {
+    "react": {
+      "status": "supported",
+      "files": [
+        "checkbox.tsx"
+      ],
+      "api": {
+        "label": "label",
+        "checked": "checked",
+        "disabled": "disabled",
+        "change": "onCheckedChange"
+      },
+      "example": "<Checkbox id=\"updates\" label=\"Send updates\" checked={updates} onCheckedChange={setUpdates} />",
+      "dependencies": [
+        {
+          "name": "@base-ui/react",
+          "version": "1.10.0"
+        }
+      ]
+    },
+    "qml": {
+      "status": "supported",
+      "files": [
+        "Checkbox.qml"
+      ],
+      "api": {
+        "label": "text",
+        "checked": "checked",
+        "disabled": "enabled (inverted)",
+        "change": "onToggled"
+      },
+      "example": "Anui.Checkbox { objectName: \"updates\"; text: \"Send updates\"; checked: settings.updates; onToggled: settings.updates = checked }"
+    },
+    "rune": {
+      "status": "supported",
+      "files": [
+        "checkbox.rs"
+      ],
+      "api": {
+        "label": "Checkbox::new(t, id, label, checked)",
+        "checked": "Checkbox::new(t, id, label, checked)",
+        "disabled": ".disabled(true)",
+        "change": ".on_toggle(..)"
+      },
+      "example": "Checkbox::new(t, \"updates\", \"Send updates\", s.updates).on_toggle(|s: &mut App| s.updates = !s.updates).build()",
+      "dependencies": [
+        {
+          "name": "rune",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        },
+        {
+          "name": "rune-headless",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        }
+      ]
+    }
+  }
+}

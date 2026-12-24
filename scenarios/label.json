@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "label",
+  "fixture": "label",
+  "steps": [
+    {"snapshot": "initial"},
+    {"expect": {"id": "name-label", "role": "label", "text": "Name"}},
+    {"expect": {"id": "name", "focused": false}},
+    {"click": "name-label"},
+    {"expect": {"id": "name", "focused": true}},
+    {"type": "Ada"},
+    {"expect": {"id": "status", "text": "Ada, sounds off"}},
+    {"click": "sounds-label"},
+    {"expect": {"id": "status", "text": "Ada, sounds on"}}
+  ]
+}

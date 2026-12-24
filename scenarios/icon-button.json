@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "icon-button",
+  "fixture": "icon-button",
+  "steps": [
+    {"snapshot": "initial"},
+    {"expect": {"id": "close", "role": "button", "name": "Close"}},
+    {"expect": {"id": "off", "states": {"disabled": true}}},
+    {"click": "close"},
+    {"expect": {"id": "status", "text": "Pressed 1"}},
+    {"key": "Enter"},
+    {"expect": {"id": "status", "text": "Pressed 2"}},
+    {"key": "Space"},
+    {"expect": {"id": "status", "text": "Pressed 3"}},
+    {"click": "off"},
+    {"expect": {"id": "status", "text": "Pressed 3"}},
+    {"click": "close"},
+    {"key": "Tab"},
+    {"expect": {"id": "off", "focused": false}}
+  ]
+}

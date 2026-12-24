@@ -51,6 +51,14 @@
       },
       "default": []
     },
+    "parts": {
+      "description": "Elements inside the component that have their own ID, derived from `<id>`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Named"
+      },
+      "default": []
+    },
     "states": {
       "description": "Normalized states the component can report.",
       "type": "array",
@@ -139,6 +147,7 @@
       "type": "string",
       "enum": [
         "action",
+        "display",
         "form",
         "layout",
         "navigation",

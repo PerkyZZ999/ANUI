@@ -27,6 +27,9 @@ pub struct Manifest {
     pub slots: Vec<Named>,
     #[serde(default)]
     pub events: Vec<Named>,
+    /// Elements inside the component that have their own ID, derived from `<id>`.
+    #[serde(default)]
+    pub parts: Vec<Named>,
     /// Normalized states the component can report.
     #[serde(default)]
     pub states: Vec<String>,
@@ -51,6 +54,7 @@ pub struct Manifest {
 #[serde(rename_all = "kebab-case")]
 pub enum Category {
     Action,
+    Display,
     Form,
     Layout,
     Navigation,

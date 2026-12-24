@@ -7,6 +7,8 @@ QtObject {
     property string theme: "dark"
     // comfortable or compact
     property string density: "comfortable"
+    // Follows the system setting. Durations are 0 when it is on.
+    property bool reducedMotion: Application.styleHints.accessibility.motionPreference === Qt.ReducedMotion
 
     readonly property real spaceXs: 4
     readonly property real spaceSm: 8
@@ -28,8 +30,8 @@ QtObject {
     readonly property var shadowOverlay: [({ color: "#4d000000", x: 0, y: 8, blur: 24, spread: 0 })]
     readonly property real focusWidth: 2
     readonly property real focusOffset: 2
-    readonly property int motionFast: 120
-    readonly property int motionSlow: 200
+    readonly property int motionFast: reducedMotion ? 0 : 120
+    readonly property int motionSlow: reducedMotion ? 0 : 200
     readonly property var easeStandard: [0.2, 0, 0, 1, 1, 1]
     readonly property color colorCanvas: theme === "light" ? "#fafafa" : "#0c0d10"
     readonly property color colorSurface: theme === "light" ? "#ffffff" : "#15171c"

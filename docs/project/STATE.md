@@ -3,7 +3,7 @@
 - **Phase:** 6 (Implement)
 - **Status:** active
 - **Goal / success signal:** An agent builds a settings application on React, QML and RUNE without human UI code, repairs a seeded defect, and a human approves from the review bundle.
-- **Current slice:** S4 Add form components
+- **Current slice:** S5 Add surfaces and overlays
 - **Last updated:** 2026-12-24
 
 ## Open loops
@@ -13,4 +13,4 @@
 - None. S11 trials will need spending approval.
 
 ## Next action
-- W-056: add Icon Button on three targets.
+- W-070: add Separator and Card on three targets.

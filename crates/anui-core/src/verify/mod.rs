@@ -164,7 +164,16 @@ pub fn run(project: &Project, scenario: &Scenario) -> Result<RunReport> {
             };
             tree.check_ids()?;
             match step {
-                Step::Expect(e) => problems = mismatches(&tree, e),
+                Step::Expect(e) => {
+                    problems = mismatches(&tree, e);
+                    let gaps = e.states.keys().filter_map(|s| Some(format!("`{s}`: {}", missing_state(target, s)?)));
+                    let gaps: Vec<_> = gaps.collect();
+                    if problems.is_empty() && !gaps.is_empty() {
+                        status = Status::Unsupported;
+                        steps.push(StepReport { index, step: step.clone(), status, problems: gaps });
+                        continue;
+                    }
+                }
                 Step::Snapshot(name) => {
                     let (image, path) = (dir.join(format!("{name}.png")), dir.join(format!("{name}.tree.json")));
                     if !image.is_file() {
@@ -205,6 +214,14 @@ pub fn run(project: &Project, scenario: &Scenario) -> Result<RunReport> {
     Ok(report)
 }
 
+/// States a platform cannot express. Expecting one is `unsupported`, neither pass nor fail.
+fn missing_state(target: Target, state: &str) -> Option<&'static str> {
+    match (target, state) {
+        (Target::Qml, "invalid") => Some("Qt Quick has no invalid state for assistive technology"),
+        _ => None,
+    }
+}
+
 /// Differences between an element and its expectation, in words an agent can act on.
 fn mismatches(tree: &Tree, e: &Expect) -> Vec<String> {
     let id = &e.id;
@@ -232,7 +249,7 @@ fn mismatches(tree: &Tree, e: &Expect) -> Vec<String> {
     cmp("focused", e.focused.map(|b| if b { "true" } else { "false" }), if n.focused { "true" } else { "false" });
     cmp("color", e.color.as_deref(), n.color.as_deref().unwrap_or("none"));
     cmp("background", e.background.as_deref(), n.background.as_deref().unwrap_or("none"));
-    for (state, want) in &e.states {
+    for (state, want) in e.states.iter().filter(|(s, _)| missing_state(tree.target, s).is_none()) {
         if n.states.contains(state) != *want {
             out.push(format!("`{id}` state `{state}`: expected {want}, found {}", !want));
         }

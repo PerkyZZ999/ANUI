@@ -54,7 +54,8 @@ struct Script {
     clicks: Vec<(usize, f64, String)>,
 }
 
-fn script(steps: &[Step]) -> Script {
+/// `keys` maps an ANUI ID to RUNE's own key, for elements where they differ.
+fn script(steps: &[Step], keys: &BTreeMap<String, String>) -> Script {
     let mut s = Script { events: vec![], captures: vec![], clicks: vec![] };
     let mut t = SETTLE;
     for (i, step) in steps.iter().enumerate() {
@@ -65,7 +66,7 @@ fn script(steps: &[Step]) -> Script {
             }
             Step::Click(id) => {
                 s.clicks.push((i, t, id.clone()));
-                s.events.push(json!({ "t": t + 0.05, "type": "tap", "key": id }));
+                s.events.push(json!({ "t": t + 0.05, "type": "tap", "key": keys.get(id).unwrap_or(id) }));
             }
             Step::Key(k) => {
                 let (name, shift) = match k.as_str() {
@@ -87,7 +88,26 @@ fn script(steps: &[Step]) -> Script {
 }
 
 pub fn drive(project: &Project, app: &Path, scenario: &Scenario, dir: &Path) -> Result<Session> {
-    let s = script(&scenario.steps);
+    let mut keys = BTreeMap::new();
+    loop {
+        // An ID set with `test_id` hides a different key, and scripts need the key. It is only
+        // known once the element was seen, so learn it from the trees and play again.
+        let known = keys.len();
+        let session = play(project, app, scenario, dir, &mut keys)?;
+        if keys.len() == known {
+            return Ok(session);
+        }
+    }
+}
+
+fn play(
+    project: &Project,
+    app: &Path,
+    scenario: &Scenario,
+    dir: &Path,
+    keys: &mut BTreeMap<String, String>,
+) -> Result<Session> {
+    let s = script(&scenario.steps, keys);
     let script_path = dir.join("script.json");
     write_json(&script_path, &s.events)?;
     let job = |log: String| {
@@ -131,9 +151,15 @@ pub fn drive(project: &Project, app: &Path, scenario: &Scenario, dir: &Path) -> 
     let mut session = Session { environment: json!({ "renderer": "rune headless", "scale": 1 }), ..Default::default() };
     for (step, t, id) in &s.clicks {
         let Some(tree) = tree_at(*t)? else { break };
-        if !normalize(&tree).iter().flat_map(Node::walk).any(|n| n.id == *id) {
+        let elements = tree["elements"].as_array().into_iter().flatten();
+        let Some(found) = elements.into_iter().find(|e| identity(e) == Some(id)) else {
             session.stopped = Some(Stopped { step: *step, message: format!("cannot click `{id}`: no such element") });
             break;
+        };
+        let key = found["key"].as_str().unwrap_or(id);
+        if keys.get(id).map_or(id.as_str(), String::as_str) != key {
+            keys.insert(id.clone(), key.into());
+            return Ok(session);
         }
     }
     let end = session.stopped.as_ref().map_or(usize::MAX, |s| s.step);
@@ -152,6 +178,26 @@ pub fn drive(project: &Project, app: &Path, scenario: &Scenario, dir: &Path) -> 
         }
     }
     Ok(session)
+}
+
+/// The ID ANUI uses for an element: its test ID, or else its key.
+/// Keys that `rune-headless` gives to its own scaffolding are left out.
+fn identity(e: &Value) -> Option<&str> {
+    let id = e["testId"].as_str().or(e["key"].as_str())?;
+    (!["kit-root", "reveal", "rows"].contains(&id) && !id.ends_with("-scrim")).then_some(id)
+}
+
+/// RUNE's accessibility names for roles that ARIA spells differently.
+fn role_name(role: &str) -> &str {
+    match role {
+        "combo-box" => "combobox",
+        "list-box" => "listbox",
+        "list-box-option" => "option",
+        "check-box" => "checkbox",
+        "text-input" | "text-field" | "text-box" => "textbox",
+        "splitter" => "separator",
+        other => other,
+    }
 }
 
 fn rect(v: &Value) -> Option<[f64; 4]> {
@@ -193,8 +239,8 @@ fn normalize(tree: &Value) -> Vec<Node> {
             .map(|(i, _)| i);
         let text = e["text"].as_str().filter(|t| !t.is_empty());
         let fill = e["fill"].as_str().filter(|c| !c.ends_with("00")).map(String::from);
-        let index = if let Some(id) = e["key"].as_str() {
-            let a = a11y.get(id).copied().unwrap_or(&Value::Null);
+        let index = if let Some(id) = identity(e) {
+            let a = a11y.get(e["key"].as_str().unwrap_or(id)).copied().unwrap_or(&Value::Null);
             let has = |s: &str| e[s] == true || a["states"].as_array().is_some_and(|v| v.iter().any(|x| x == s));
             let states = ["checked", "disabled", "expanded", "selected", "invalid", "readonly", "modal"];
             nodes.push((
@@ -202,7 +248,7 @@ fn normalize(tree: &Value) -> Vec<Node> {
                 owner,
                 Node {
                     id: id.into(),
-                    role: a["role"].as_str().or(e["role"].as_str()).unwrap_or("none").into(),
+                    role: role_name(a["role"].as_str().or(e["role"].as_str()).unwrap_or("none")).into(),
                     name: a["name"].as_str().or(e["label"].as_str()).unwrap_or_default().into(),
                     value: a["value"].as_str().map(String::from),
                     bounds: rect(&e["rect"]).unwrap_or_default(),
@@ -268,7 +314,7 @@ mod tests {
             "Backspace",
         ];
         for k in KEYS {
-            let s = script(&[Step::Key(k.into())]);
+            let s = script(&[Step::Key(k.into())], &BTreeMap::new());
             assert!(known.contains(&s.events[0]["name"].as_str().unwrap()), "{k}");
             assert_eq!(s.events[0]["shift"], k == "Shift+Tab");
         }
@@ -276,12 +322,15 @@ mod tests {
 
     #[test]
     fn captures_see_the_action_before_them_and_not_the_one_after() {
-        let s = script(&[
-            Step::Click("a".into()),
-            Step::Snapshot("x".into()),
-            Step::Type("hello".into()),
-            Step::Snapshot("y".into()),
-        ]);
+        let s = script(
+            &[
+                Step::Click("a".into()),
+                Step::Snapshot("x".into()),
+                Step::Type("hello".into()),
+                Step::Snapshot("y".into()),
+            ],
+            &BTreeMap::new(),
+        );
         let t = |i: usize| s.events[i]["t"].as_f64().unwrap();
         assert!(t(0) < s.captures[0].1 && s.captures[0].1 < t(1) && t(1) + 0.05 < s.captures[1].1);
     }

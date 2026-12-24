@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "id": "select",
+  "version": "0.1.0",
+  "intent": "Choose one of a few known options.",
+  "aliases": [
+    "dropdown",
+    "combobox",
+    "picker",
+    "menu"
+  ],
+  "category": "form",
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name. Show the same text in a label component."
+    },
+    {
+      "name": "options",
+      "type": "options",
+      "required": true,
+      "description": "The choices, as value and visible text."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "description": "Value of the chosen option."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "description": "Ignores input and leaves the focus order."
+    }
+  ],
+  "events": [
+    {
+      "name": "change",
+      "description": "The person changed the value. Update your state; the component does not keep it."
+    }
+  ],
+  "parts": [
+    {
+      "name": "<id>-listbox",
+      "description": "The open list."
+    },
+    {
+      "name": "<id>-option-<value>",
+      "description": "One option in the open list."
+    }
+  ],
+  "states": [
+    "disabled",
+    "expanded"
+  ],
+  "accessibility": {
+    "role": "combobox",
+    "keyboard": {
+      "Space": "open or choose",
+      "Enter": "open or choose",
+      "ArrowDown": "open, then next option",
+      "ArrowUp": "previous option",
+      "Escape": "close"
+    },
+    "notes": []
+  },
+  "constraints": [
+    "Use it for 3 to 15 options."
+  ],
+  "limitations": [
+    "No search, groups or multiple choice."
+  ],
+  "relationships": [
+    {
+      "kind": "depends_on",
+      "id": "icon"
+    },
+    {
+      "kind": "composes_with",
+      "id": "label",
+      "reason": "shows its name"
+    },
+    {
+      "kind": "alternative_to",
+      "id": "switch",
+      "reason": "for only two opposite options"
+    }
+  ],
+  "license": "MIT-0",
+  "provenance": "Original work of the ANUI project.",
+  "scenario": "select",
+  "targets": {
+    "react": {
+      "status": "supported",
+      "files": [
+        "select.tsx"
+      ],
+      "api": {
+        "label": "label",
+        "options": "options",
+        "value": "value",
+        "disabled": "disabled",
+        "change": "onValueChange"
+      },
+      "example": "<Select id=\"language\" label=\"Language\" options={languages} value={language} onValueChange={setLanguage} />",
+      "dependencies": [
+        {
+          "name": "@base-ui/react",
+          "version": "1.10.0"
+        }
+      ]
+    },
+    "qml": {
+      "status": "supported",
+      "files": [
+        "Select.qml"
+      ],
+      "api": {
+        "label": "label",
+        "options": "options",
+        "value": "value",
+        "disabled": "enabled (inverted)",
+        "change": "onValueSelected"
+      },
+      "example": "Anui.Select { objectName: \"language\"; label: \"Language\"; options: languages; value: settings.language; onValueSelected: value => settings.language = value }"
+    },
+    "rune": {
+      "status": "supported",
+      "files": [
+        "select.rs"
+      ],
+      "api": {
+        "label": "Select::new(..)",
+        "options": "Select::new(..)",
+        "value": "Select::new(..)",
+        "disabled": ".disabled(true)",
+        "change": ".on_change(..)"
+      },
+      "example": "Select::new(t, \"language\", \"Language\", &LANGUAGES, &s.language, &s.language_open, |s: &mut App| &mut s.language_open)\n    .on_change(|s: &mut App, value, _| s.language = value.into())\n    .build(cx, &mut layer)",
+      "dependencies": [
+        {
+          "name": "rune",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        },
+        {
+          "name": "rune-headless",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        }
+      ]
+    }
+  }
+}
