@@ -1,0 +1,7 @@
+# base/ belongs in version control: it holds the original of each installed file.
+/lock
+/plans/
+/reviews/
+/runs/
+/txn/
+/undo/

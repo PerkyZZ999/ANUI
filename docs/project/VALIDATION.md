@@ -55,3 +55,10 @@
 - Result: pass locally
 - Evidence: `scripts/check.sh` passes for `core`, `react`, `qml` and `rune`. 16 unit tests, golden files for three outputs, 120 contrast checks. The theme scenario switches color at runtime by pointer and keyboard on each target.
 - Finding: unprefixed Tailwind names would have altered consumer projects; names are now prefixed.
+
+### 2026-12-24 Slice S3
+- Result: pass locally
+- Evidence: `scripts/check.sh` passes for all four jobs; 32 unit tests, plus one that keeps the examples equal to the registry. The recovery test stops at every step of an apply, interrupts the recovery too, and compares the files.
+- Tests that can fail: 15 deliberate faults were put into the path, digest, merge, recovery, process and contrast code. 14 were caught. The survivor led to a new test for interrupted recovery, which now catches it.
+- Finding: the project lock could outlive its owner when another thread started a process. It is now released explicitly.
+- CI on S2: `core`, `react` and `qml` passed; `rune` lacked `rustfmt`, added here.

@@ -18,7 +18,8 @@ Installed components become the consumer's code. People and agents will edit the
 1. Resolve dependencies and compute the result in memory.
 2. Print a plan: files, diff, dependency changes, conflicts and a digest. The digest covers the plan, the registry, the policy and the current hash of every target file.
 3. `apply` recomputes the digest and refuses if anything changed.
-4. Write to a staging folder on the same filesystem, write a journal, rename each file, update the lockfile last, then remove the journal.
+   The saved plan is only the request. `apply` computes everything again, so an edited plan file has no effect.
+4. Write to a staging folder on the same filesystem, write a journal, rename each file, and commit by renaming the transaction folder to `.anui/undo`.
 5. If a journal exists at start, roll back before doing anything else.
 
 **Update rules** for each file:
@@ -33,6 +34,9 @@ Installed components become the consumer's code. People and agents will edit the
 
 - `undo` restores the previous state if no affected file changed since.
 - Dependency files change only with `--allow-deps`. ANUI prints the install command and never runs it.
+
+- `add` touches only the named components and their dependencies, even if the registry has newer versions of others.
+- Generated files (theme, `qmldir`, `mod.rs`) follow the same rules, so an edit to them is never lost.
 
 ## Alternatives
 - **Package dependency.** Updates are easy, but the source is no longer owned or readable in place.

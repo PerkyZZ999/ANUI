@@ -33,19 +33,37 @@ struct Global {
 
 #[derive(Subcommand)]
 pub enum Command {
+    /// Create anui.json in an existing project.
+    Init(commands::InitArgs),
+    /// Plan the installation of components. Nothing changes until `apply`.
+    Add(commands::AddArgs),
+    /// Plan moving every installed component to the registry's version.
+    Update(commands::UpdateArgs),
+    /// Apply a plan by its digest.
+    Apply(commands::ApplyArgs),
+    /// Show local edits to installed files.
+    Diff,
+    /// Reverse the last applied plan.
+    Undo,
     /// Check that the tools for each target are installed and work.
     Doctor(commands::DoctorArgs),
     /// Play a scenario against the project and store images, trees and results.
     Run(commands::RunArgs),
-    /// Check the design tokens and generate a target's theme file.
+    /// Check the design tokens, or copy them into the project. `update` rebuilds the theme file.
     Theme(commands::ThemeArgs),
-    /// Write the JSON Schemas of every contract, or check that they are current.
+    /// Write the JSON Schemas and the registry index, or check that they are current.
     Schema(commands::SchemaArgs),
 }
 
 impl Command {
     fn name(&self) -> &'static str {
         match self {
+            Command::Init(_) => "init",
+            Command::Add(_) => "add",
+            Command::Update(_) => "update",
+            Command::Apply(_) => "apply",
+            Command::Diff => "diff",
+            Command::Undo => "undo",
             Command::Doctor(_) => "doctor",
             Command::Run(_) => "run",
             Command::Schema(_) => "schema",

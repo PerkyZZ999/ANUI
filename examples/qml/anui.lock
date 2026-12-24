@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "components": {
+    "button": {
+      "version": "0.1.0",
+      "digest": "0e5ffa814d89eb709996af45dfc4afd73124e00fa1ab99d5afd6435194b66f88"
+    }
+  },
+  "files": {
+    "anui/Button.qml": "3a8f06deb51eb7c28105a40dc4b920b224319e9640973412c70b7b29b2d9bde7",
+    "anui/Theme.qml": "c551504988d2aecc8d57d2cbffc64876d4e6924527852d59ca2bde720953b814",
+    "anui/qmldir": "5b844b69f0becb6f932dda627083c113f566e98319b687dc9942b67419521f90"
+  }
+}

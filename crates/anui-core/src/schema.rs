@@ -1,15 +1,21 @@
 //! JSON Schema files generated from the Rust types.
 
 use crate::contract::{Context, Envelope, Result, Scenario, Tree};
+use crate::install::{Lockfile, Plan};
 use crate::project::ProjectConfig;
+use crate::registry::{Index, Manifest};
 use schemars::schema_for;
 use std::path::Path;
 
 /// Name and pretty-printed schema of every published contract.
 pub fn all() -> Vec<(&'static str, String)> {
     let mut out = vec![
+        ("component", schema_for!(Manifest)),
         ("envelope", schema_for!(Envelope)),
+        ("lockfile", schema_for!(Lockfile)),
+        ("plan", schema_for!(Plan)),
         ("project", schema_for!(ProjectConfig)),
+        ("registry-index", schema_for!(Index)),
         ("scenario", schema_for!(Scenario)),
         ("tree", schema_for!(Tree)),
     ];

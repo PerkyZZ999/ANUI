@@ -4,6 +4,21 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### S3: Install and update safely (2026-12-24)
+
+**Added**
+- A component registry in `registry/components`, with one manifest per component and a generated index of digests. Button is the first component.
+- `anui init`, `add`, `update` and `apply`. A plan shows every change and has a digest; `apply` refuses it once anything has changed.
+- `anui diff` shows local edits. `anui undo` reverses the last apply, unless a file changed since.
+- Updates merge with local edits, or report a conflict and write nothing.
+- Interrupted changes roll back on the next start.
+- `anui theme --eject` copies the tokens into a project that wants its own.
+- `--allow-deps` edits `package.json` or `Cargo.toml`. ANUI prints the install command and never runs it.
+
+**Changed**
+- `anui update` generates the theme file. `anui theme` only checks tokens.
+- The example applications are ordinary ANUI projects, and a test keeps them equal to the registry.
+
 ### S2: Share tokens and switch themes (2026-12-24)
 
 **Added**

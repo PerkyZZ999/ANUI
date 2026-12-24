@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "button",
+  "version": "0.1.0",
+  "intent": "Start an action, such as saving or opening a dialog.",
+  "aliases": ["action", "submit", "cta", "push button"],
+  "category": "action",
+  "props": [
+    { "name": "label", "type": "string", "required": true, "description": "Visible text, and the accessible name." },
+    { "name": "variant", "type": "enum", "values": ["primary", "secondary", "ghost", "danger"], "default": "secondary", "description": "Visual weight. Use one primary button per view." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Ignores input and leaves the focus order." }
+  ],
+  "events": [{ "name": "press", "description": "Pointer click, Space or Enter." }],
+  "states": ["disabled"],
+  "accessibility": {
+    "role": "button",
+    "keyboard": { "Space": "press", "Enter": "press" },
+    "notes": ["Name the action, for example `Save changes` rather than `OK`."]
+  },
+  "constraints": ["Do not use a button for navigation to another page; use a link.", "Give every button a unique ID."],
+  "relationships": [
+    { "kind": "alternative_to", "id": "icon-button", "reason": "when space is tight and the icon is well known" },
+    { "kind": "composes_with", "id": "dialog", "reason": "opens it and holds its actions" }
+  ],
+  "license": "MIT-0",
+  "provenance": "Original work of the ANUI project.",
+  "scenario": "button",
+  "targets": {
+    "react": {
+      "status": "supported",
+      "files": ["button.tsx"],
+      "api": { "label": "children", "variant": "variant", "disabled": "disabled", "press": "onClick" },
+      "example": "<Button id=\"save\" variant=\"primary\" onClick={save}>Save changes</Button>"
+    },
+    "qml": {
+      "status": "supported",
+      "files": ["Button.qml"],
+      "api": { "label": "text", "variant": "variant", "disabled": "enabled (inverted)", "press": "onClicked" },
+      "example": "Anui.Button { objectName: \"save\"; variant: \"primary\"; text: \"Save changes\"; onClicked: save() }"
+    },
+    "rune": {
+      "status": "supported",
+      "files": ["button.rs"],
+      "api": { "label": "Button::new(t, id, label)", "variant": ".variant(Variant::Primary)", "disabled": ".disabled(true)", "press": ".on_press(..)" },
+      "example": "Button::new(t, \"save\", \"Save changes\").variant(Variant::Primary).on_press(|s: &mut App| s.save()).build()",
+      "dependencies": [
+        { "name": "rune", "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", "git": "https://github.com/anomalyco/rune" },
+        { "name": "rune-headless", "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", "git": "https://github.com/anomalyco/rune" }
+      ]
+    }
+  }
+}

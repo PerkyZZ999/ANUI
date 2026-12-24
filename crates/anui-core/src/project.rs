@@ -13,8 +13,24 @@ pub const CONFIG_FILE: &str = "anui.json";
 pub struct ProjectConfig {
     pub schema_version: u32,
     pub target: Target,
-    #[serde(default)]
+    /// Folder for components and the theme. Defaults to `src/anui`, or `anui` for QML.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dir: Option<String>,
+    /// Resolver file of the project's own design tokens. ANUI's tokens are used without it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tokens: Option<String>,
+    #[serde(default, skip_serializing_if = "AppConfig::is_empty")]
     pub app: AppConfig,
+}
+
+impl ProjectConfig {
+    pub fn new(target: Target) -> Self {
+        ProjectConfig { schema_version: SCHEMA_VERSION, target, dir: None, tokens: None, app: AppConfig::default() }
+    }
+
+    pub fn dir(&self) -> &str {
+        self.dir.as_deref().unwrap_or(if self.target == Target::Qml { "anui" } else { "src/anui" })
+    }
 }
 
 /// How to start the application. Commands themselves are fixed by ANUI, never configured.
@@ -27,6 +43,12 @@ pub struct AppConfig {
     /// RUNE: binary to run. Defaults to the only binary in the package.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bin: Option<String>,
+}
+
+impl AppConfig {
+    fn is_empty(&self) -> bool {
+        self.entry.is_none() && self.bin.is_none()
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -46,6 +68,9 @@ impl Project {
         })?;
         let config: ProjectConfig = serde_json::from_str(&text).context("project.invalid", CONFIG_FILE)?;
         check_version(config.schema_version, CONFIG_FILE)?;
+        for path in [&config.dir, &config.tokens, &config.app.entry].into_iter().flatten() {
+            crate::registry::check_relative(path)?;
+        }
         Ok(Project { root, config })
     }
 

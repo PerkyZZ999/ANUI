@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "components": {
+    "button": {
+      "version": "0.1.0",
+      "digest": "0e5ffa814d89eb709996af45dfc4afd73124e00fa1ab99d5afd6435194b66f88",
+      "files": {
+        "component.json": "a9abfb472a11d362a60296dd46a1b71dab763105ea34c0dd25679a0c302837b3",
+        "qml/Button.qml": "3a8f06deb51eb7c28105a40dc4b920b224319e9640973412c70b7b29b2d9bde7",
+        "react/button.tsx": "8a9de31a3cead9503dddebdb62b39241bbe8306069b255241347b9f1e423cb9b",
+        "rune/button.rs": "45f270c809c1c6845beedec58d77c5fd162cf93e7577f65b545424cc4921e73f"
+      }
+    }
+  }
+}

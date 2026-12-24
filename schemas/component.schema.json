@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Manifest",
+  "description": "Contents of `component.json`. Unknown fields are errors, and no field can hold a command.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "id": {
+      "type": "string"
+    },
+    "version": {
+      "$ref": "#/$defs/SemVer"
+    },
+    "intent": {
+      "description": "What the component is for, in one sentence.",
+      "type": "string"
+    },
+    "aliases": {
+      "description": "Other words people use for it.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "category": {
+      "$ref": "#/$defs/Category"
+    },
+    "props": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Prop"
+      },
+      "default": []
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Named"
+      },
+      "default": []
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Named"
+      },
+      "default": []
+    },
+    "states": {
+      "description": "Normalized states the component can report.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "accessibility": {
+      "$ref": "#/$defs/Accessibility"
+    },
+    "constraints": {
+      "description": "Rules that must always be shown to an agent, even in the smallest context.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "performance": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Relationship"
+      },
+      "default": []
+    },
+    "license": {
+      "type": "string"
+    },
+    "provenance": {
+      "type": "string"
+    },
+    "scenario": {
+      "description": "Scenario that proves every supported target.",
+      "type": "string"
+    },
+    "targets": {
+      "type": "object",
+      "properties": {
+        "qml": {
+          "$ref": "#/$defs/TargetEntry"
+        },
+        "react": {
+          "$ref": "#/$defs/TargetEntry"
+        },
+        "rune": {
+          "$ref": "#/$defs/TargetEntry"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "version",
+    "intent",
+    "category",
+    "accessibility",
+    "license",
+    "provenance",
+    "scenario",
+    "targets"
+  ],
+  "$defs": {
+    "SemVer": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+    },
+    "Category": {
+      "type": "string",
+      "enum": [
+        "action",
+        "form",
+        "layout",
+        "navigation",
+        "overlay",
+        "feedback"
+      ]
+    },
+    "Prop": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/PropType"
+        },
+        "values": {
+          "description": "Allowed values of an `enum`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "default": true,
+        "required": {
+          "type": "boolean",
+          "default": false
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "description"
+      ]
+    },
+    "PropType": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "string",
+            "boolean",
+            "number",
+            "enum"
+          ]
+        },
+        {
+          "description": "List of `{ value, label }`.",
+          "type": "string",
+          "const": "options"
+        }
+      ]
+    },
+    "Named": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description"
+      ]
+    },
+    "Accessibility": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "description": "ARIA role in the normalized tree.",
+          "type": "string"
+        },
+        "keyboard": {
+          "description": "Key to effect, for example `Space` to `press`.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "role"
+      ]
+    },
+    "Relationship": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/RelationKind"
+        },
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "description": "Accepted versions, for `depends_on`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ]
+    },
+    "RelationKind": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "composes_with",
+            "alternative_to",
+            "used_in",
+            "incompatible_with"
+          ]
+        },
+        {
+          "description": "Installed together. The only kind that affects installation.",
+          "type": "string",
+          "const": "depends_on"
+        }
+      ]
+    },
+    "TargetEntry": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/Support"
+        },
+        "files": {
+          "description": "Paths inside the component's folder for this target. They keep their names when installed.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "api": {
+          "description": "Contract name to native name.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "example": {
+          "description": "Native snippet that shows normal use.",
+          "type": "string",
+          "default": ""
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Dependency"
+          },
+          "default": []
+        },
+        "unsupported": {
+          "description": "Contract items this target lacks, each with the reason.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ]
+    },
+    "Support": {
+      "type": "string",
+      "enum": [
+        "supported",
+        "partial",
+        "unsupported"
+      ]
+    },
+    "Dependency": {
+      "description": "A package from the target's own ecosystem.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "description": "npm version, or a Git revision when `git` is set.",
+          "type": "string"
+        },
+        "git": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ]
+    }
+  }
+}

@@ -12,9 +12,22 @@
     "target": {
       "$ref": "#/$defs/Target"
     },
+    "dir": {
+      "description": "Folder for components and the theme. Defaults to `src/anui`, or `anui` for QML.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tokens": {
+      "description": "Resolver file of the project's own design tokens. ANUI's tokens are used without it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "app": {
-      "$ref": "#/$defs/AppConfig",
-      "default": {}
+      "$ref": "#/$defs/AppConfig"
     }
   },
   "additionalProperties": false,

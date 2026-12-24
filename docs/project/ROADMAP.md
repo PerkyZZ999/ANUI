@@ -31,7 +31,7 @@ S6 can run beside S4 and S5. Everything else is sequential.
 - Acceptance: installs are identical when repeated; interruption at any step recovers; hostile paths are refused.
 - Requirements: R-004, R-005, R-006, R-015
 - Main risk: recovery correctness.
-- Status: todo
+- Status: done
 
 ## S4 Add form components
 - Outcome: icon button, label, text input, checkbox, switch and select work on three targets.

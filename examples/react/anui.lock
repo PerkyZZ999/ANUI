@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "components": {
+    "button": {
+      "version": "0.1.0",
+      "digest": "0e5ffa814d89eb709996af45dfc4afd73124e00fa1ab99d5afd6435194b66f88"
+    }
+  },
+  "files": {
+    "src/anui/button.tsx": "8a9de31a3cead9503dddebdb62b39241bbe8306069b255241347b9f1e423cb9b",
+    "src/anui/theme.css": "f07afd1eb8ab2d9f8518e474738cf3b212dbd167fb500b72bf8f5ec798b3c924"
+  }
+}

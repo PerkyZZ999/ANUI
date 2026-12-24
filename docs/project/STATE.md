@@ -3,7 +3,7 @@
 - **Phase:** 6 (Implement)
 - **Status:** active
 - **Goal / success signal:** An agent builds a settings application on React, QML and RUNE without human UI code, repairs a seeded defect, and a human approves from the review bundle.
-- **Current slice:** S3 Install and update safely
+- **Current slice:** S4 Add form components
 - **Last updated:** 2026-12-24
 
 ## Open loops
@@ -13,4 +13,4 @@
 - None. S11 trials will need spending approval.
 
 ## Next action
-- W-036: define the component manifest type and schema.
+- W-056: add Icon Button on three targets.

@@ -6,7 +6,7 @@ ANUI helps coding agents build interfaces they can prove work. It renders an app
 
 It runs locally. It needs no AI service, adds no runtime to your application, and leaves plain source in your project.
 
-> **Status: early development.** Verification and shared design tokens work on all three targets. The component registry, installation, discovery and review bundles are being built. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
+> **Status: early development.** Verification, design tokens and safe installation work on all three targets. The component set is growing; discovery and review bundles are being built. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
 
 ## Try it
 
@@ -32,6 +32,17 @@ target/debug/anui run scenarios/button.json --workspace examples/react
 
 Images, trees and `report.json` are written to `examples/react/.anui/runs/button/`. Add `--json` for one machine-readable result. For RUNE, run `cargo fetch --locked` in `examples/rune` once.
 
+## Add components to a project
+
+In an existing React, QML or RUNE project:
+
+```bash
+anui init --target react
+anui add button
+```
+
+`add` prints a plan with a digest and changes nothing. `anui apply <digest>` carries it out. The source is then yours to edit: `anui update` merges registry changes into your edits, or reports a conflict and writes nothing. `anui undo` reverses the last apply.
+
 ## Exit codes
 
 | Code | Meaning |
@@ -51,4 +62,4 @@ Images, trees and `report.json` are written to `examples/react/.anui/runs/button
 
 ## License
 
-ANUI is licensed under either the [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) license, at your option. The bundled Inter font keeps its [OFL license](assets/fonts/LICENSE.txt).
+ANUI is licensed under either the [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) license, at your option. Component source in [`registry`](registry/LICENSE) is MIT-0, so installed components need no notice. The bundled Inter font keeps its [OFL license](assets/fonts/LICENSE.txt).

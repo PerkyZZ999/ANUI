@@ -3,7 +3,9 @@
 use crate::{Command, Outcome};
 use anui_core::contract::Context;
 use anui_core::contract::{Step, Target};
+use anui_core::install::{self, Action, Plan, Request};
 use anui_core::project::{Project, anui_home};
+use anui_core::registry;
 use anui_core::{Diagnostic, Result, Status, schema, tokens, verify};
 use clap::Args;
 use serde_json::json;
@@ -39,24 +41,131 @@ pub struct SchemaArgs {
 
 #[derive(Args)]
 pub struct ThemeArgs {
-    /// Resolver file. Defaults to ANUI's own tokens.
+    /// Copy ANUI's tokens to `anui-tokens/`, so the project can change them.
     #[arg(long)]
-    tokens: Option<PathBuf>,
-    /// Target to generate for. Without it, tokens are only checked.
-    #[arg(long, requires = "out")]
+    eject: bool,
+}
+
+#[derive(Args)]
+pub struct InitArgs {
+    /// Detected from the project's files when omitted.
+    #[arg(long)]
     target: Option<Target>,
-    /// Folder for the generated file.
-    #[arg(long, requires = "target")]
-    out: Option<PathBuf>,
+}
+
+#[derive(Args)]
+pub struct AddArgs {
+    /// Component IDs.
+    #[arg(required = true)]
+    components: Vec<String>,
+    #[command(flatten)]
+    plan: PlanArgs,
+}
+
+#[derive(Args)]
+pub struct UpdateArgs {
+    #[command(flatten)]
+    plan: PlanArgs,
+}
+
+#[derive(Args)]
+struct PlanArgs {
+    /// Also edit package.json or Cargo.toml. Packages are never installed by ANUI.
+    #[arg(long)]
+    allow_deps: bool,
+    /// Apply at once instead of printing a plan to review.
+    #[arg(long)]
+    apply: bool,
+}
+
+#[derive(Args)]
+pub struct ApplyArgs {
+    /// Digest printed by `add` or `update`.
+    digest: String,
 }
 
 pub fn dispatch(command: Command, workspace: &Path) -> Result<Outcome> {
     match command {
+        Command::Init(a) => init(a, workspace),
+        Command::Add(a) => plan(a.components, false, a.plan, workspace),
+        Command::Update(a) => plan(vec![], true, a.plan, workspace),
+        Command::Apply(a) => {
+            let project = Project::open(workspace)?;
+            Ok(describe(&install::apply(&project, &install::open_registry()?, &a.digest)?, true))
+        }
+        Command::Diff => diff(workspace),
+        Command::Undo => {
+            let files = install::undo(&Project::open(workspace)?)?;
+            let text = files.iter().fold(String::new(), |s, f| s + "restored " + f + "\n");
+            Ok(Outcome::new(Status::Pass, json!({ "files": files }), text))
+        }
         Command::Doctor(a) => doctor(a),
         Command::Run(a) => run(a, workspace),
         Command::Schema(a) => schema(a),
-        Command::Theme(a) => theme(a),
+        Command::Theme(a) => theme(a, workspace),
     }
+}
+
+fn init(a: InitArgs, workspace: &Path) -> Result<Outcome> {
+    let config = install::init(workspace, a.target)?;
+    let text = format!("created anui.json for {}; components go to {}", config.target, config.dir());
+    let mut out = Outcome::new(Status::Pass, &config, text);
+    out.artifacts = vec!["anui.json".into()];
+    Ok(out)
+}
+
+fn plan(add: Vec<String>, update: bool, a: PlanArgs, workspace: &Path) -> Result<Outcome> {
+    let (project, registry) = (Project::open(workspace)?, install::open_registry()?);
+    let plan = install::plan(&project, &registry, &Request { add, update, allow_deps: a.allow_deps })?;
+    if a.apply {
+        return Ok(describe(&install::apply(&project, &registry, &plan.digest)?, true));
+    }
+    Ok(describe(&plan, false))
+}
+
+/// A plan for people and agents. A plan with conflicts fails, because it cannot be applied.
+fn describe(plan: &Plan, applied: bool) -> Outcome {
+    let mut text = String::new();
+    for f in plan.files.iter().filter(|f| f.action != Action::Unchanged) {
+        let action = serde_json::to_value(f.action).expect("actions serialize");
+        let _ = writeln!(text, "{:12} {}", action.as_str().unwrap_or_default(), f.path);
+        if !applied && matches!(f.action, Action::Merge | Action::Replace) {
+            let _ = writeln!(text, "{}", f.diff);
+        }
+    }
+    if let Some(command) = &plan.dependency_command {
+        let names: Vec<_> = plan.dependencies.iter().map(|d| format!("{} {}", d.name, d.version)).collect();
+        let how = if plan.request.allow_deps { "" } else { " (add them yourself, or plan again with --allow-deps)" };
+        let _ = writeln!(text, "needs {}{how}, then run `{command}`", names.join(", "));
+    }
+    for s in &plan.setup {
+        let _ = writeln!(text, "setup: {s}");
+    }
+    if plan.is_empty() && plan.conflicts().next().is_none() {
+        text.push_str("nothing to change\n");
+    } else if !applied {
+        let _ = writeln!(text, "apply with: anui apply {}", plan.digest);
+    }
+    let conflicts: Vec<_> = plan
+        .conflicts()
+        .map(|f| {
+            Diagnostic::new("plan.conflict", "local and registry changes overlap, or an unmanaged file is in the way")
+                .subject(&f.path)
+        })
+        .collect();
+    let status = if conflicts.is_empty() { Status::Pass } else { Status::Fail };
+    let mut out = Outcome::new(status, plan, text);
+    out.diagnostics = conflicts;
+    out
+}
+
+fn diff(workspace: &Path) -> Result<Outcome> {
+    let edits = install::local_edits(&Project::open(workspace)?)?;
+    let mut text = String::new();
+    for e in &edits {
+        let _ = writeln!(text, "{}", if e.diff.is_empty() { format!("deleted {}", e.path) } else { e.diff.clone() });
+    }
+    Ok(Outcome::new(Status::Pass, json!({ "edits": edits }), text))
 }
 
 fn doctor(a: DoctorArgs) -> Result<Outcome> {
@@ -104,30 +213,49 @@ fn run(a: RunArgs, workspace: &Path) -> Result<Outcome> {
 }
 
 fn schema(a: SchemaArgs) -> Result<Outcome> {
-    let dir = match a.out {
-        Some(d) => d,
-        None => anui_home()?.join("schemas"),
-    };
+    let home = anui_home()?;
+    let dir = a.out.clone().unwrap_or(home.join("schemas"));
+    let index_path = home.join("registry/index.json");
+    let index = serde_json::to_string_pretty(&registry::build_index(&home.join("registry"))?)
+        .expect("the index serializes")
+        + "\n";
     if a.check {
-        let stale = schema::stale(&dir);
+        let mut stale = schema::stale(&dir);
+        if std::fs::read_to_string(&index_path).ok().as_ref() != Some(&index) {
+            stale.push("registry/index.json".into());
+        }
         let status = if stale.is_empty() { Status::Pass } else { Status::Fail };
         let mut out = Outcome::new(status, json!({ "stale": stale }), stale.join("\n"));
         if status == Status::Fail {
-            out.diagnostics
-                .push(Diagnostic::new("schema.stale", "schema files do not match the types").fix("run `anui schema`"));
+            out.diagnostics.push(
+                Diagnostic::new("schema.stale", "generated files do not match their sources").fix("run `anui schema`"),
+            );
         }
         return Ok(out);
     }
-    let paths = schema::write(&dir)?;
+    let mut paths = schema::write(&dir)?;
+    if a.out.is_none() {
+        std::fs::write(&index_path, index).context("io.write", index_path.display())?;
+        paths.push(index_path.display().to_string());
+    }
     let mut out = Outcome::new(Status::Pass, json!({ "written": paths.len() }), paths.join("\n"));
     out.artifacts = paths;
     Ok(out)
 }
 
-fn theme(a: ThemeArgs) -> Result<Outcome> {
-    let source = match a.tokens {
-        Some(p) => p,
-        None => anui_home()?.join("registry/tokens/anui.resolver.json"),
+/// Check the tokens the project uses, or ANUI's own outside a project.
+fn theme(a: ThemeArgs, workspace: &Path) -> Result<Outcome> {
+    let project = Project::open(workspace);
+    if a.eject {
+        let files = install::eject_tokens(&project?)?;
+        let mut out = Outcome::new(Status::Pass, json!({ "files": files }), files.join("\n"));
+        out.artifacts = files;
+        return Ok(out);
+    }
+    let source = match &project {
+        Ok(p) => install::token_source(p)?,
+        Err(e) if e.0[0].code == "project.missing" => anui_home()?.join("registry/tokens/anui.resolver.json"),
+        Err(_) => return Err(project.unwrap_err()),
     };
     let set = tokens::load(&source)?;
     let pairs = set.check_contrast()?;
@@ -139,15 +267,6 @@ fn theme(a: ThemeArgs) -> Result<Outcome> {
         let message = format!("{} on {} is {}:1, below {}:1", p.text, p.on, p.ratio, p.min);
         out.diagnostics
             .push(Diagnostic::new("tokens.contrast", message).subject(&p.theme).fix("change one of the two colors"));
-    }
-    // A theme that fails its own checks is not written.
-    if let (Some(target), Some(dir), Status::Pass) = (a.target, a.out, status) {
-        std::fs::create_dir_all(&dir).context("io.write", dir.display())?;
-        for file in tokens::emit(&set, target) {
-            let path = dir.join(file.path);
-            std::fs::write(&path, file.text).context("io.write", path.display())?;
-            out.artifacts.push(path.display().to_string());
-        }
     }
     Ok(out)
 }

@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plan",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "digest": {
+      "description": "Pass this to `anui apply`. It changes whenever anything below or any affected file does.",
+      "type": "string"
+    },
+    "request": {
+      "$ref": "#/$defs/Request"
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/SemVer"
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PlannedFile"
+      }
+    },
+    "dependencies": {
+      "description": "Packages the project still needs.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Dependency"
+      }
+    },
+    "dependencyCommand": {
+      "description": "Run this after applying, if `dependencies` is not empty.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "setup": {
+      "description": "One-time steps in the project's own code.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "digest",
+    "request",
+    "components",
+    "files",
+    "dependencies",
+    "setup"
+  ],
+  "$defs": {
+    "Request": {
+      "description": "What to do. A plan is computed from this and the current files, and nothing else.",
+      "type": "object",
+      "properties": {
+        "add": {
+          "description": "Components to add, or to restore if their files were deleted.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "update": {
+          "description": "Move everything installed to the registry's versions.",
+          "type": "boolean",
+          "default": false
+        },
+        "allowDeps": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "SemVer": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+    },
+    "PlannedFile": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "action": {
+          "$ref": "#/$defs/Action"
+        },
+        "diff": {
+          "description": "Unified diff from the current file to the result.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "action"
+      ]
+    },
+    "Action": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "create",
+            "replace",
+            "unchanged"
+          ]
+        },
+        {
+          "description": "Both sides changed, without overlap.",
+          "type": "string",
+          "const": "merge"
+        },
+        {
+          "description": "The local edit stays; the registry has nothing new.",
+          "type": "string",
+          "const": "keep_edit"
+        },
+        {
+          "description": "Deleted locally, and left that way.",
+          "type": "string",
+          "const": "keep_deleted"
+        },
+        {
+          "description": "Both sides changed the same lines, or an unmanaged file is in the way.",
+          "type": "string",
+          "const": "conflict"
+        },
+        {
+          "description": "No longer part of the registry's component, and never edited.",
+          "type": "string",
+          "const": "remove"
+        }
+      ]
+    },
+    "Dependency": {
+      "description": "A package from the target's own ecosystem.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "description": "npm version, or a Git revision when `git` is set.",
+          "type": "string"
+        },
+        "git": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ]
+    }
+  }
+}
