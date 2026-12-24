@@ -72,6 +72,7 @@ jobs:
         with: { version: 6.12.1, cache: true }
       - run: cargo run --locked -- doctor --target qml
         env: { CMAKE_PREFIX_PATH: "${{ env.QT_ROOT_DIR }}" }
+      - run: qmllint --max-warnings 0 "$PWD"/examples/qml/*.qml "$PWD"/examples/qml/anui/*.qml
       - run: cargo test --locked -p anui --test targets -- --ignored qml
         env: { CMAKE_PREFIX_PATH: "${{ env.QT_ROOT_DIR }}" }
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
@@ -92,13 +93,15 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libxkbcommon0 libwayland-client0
       - run: cargo fetch --locked
         working-directory: examples/rune
+      - run: cargo fmt --check
+        working-directory: examples/rune
       - run: cargo run --locked -- doctor --target rune
       - run: cargo build --locked --offline
         working-directory: examples/rune
       - run: cargo test --locked -p anui --test targets -- --ignored rune
       - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2
         with: { tool: cargo-deny }
-      - run: cargo deny check --config ../../deny.toml licenses sources
+      - run: cargo deny check licenses sources
         working-directory: examples/rune
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: failure()

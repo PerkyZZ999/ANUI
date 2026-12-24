@@ -37,6 +37,8 @@ pub enum Command {
     Doctor(commands::DoctorArgs),
     /// Play a scenario against the project and store images, trees and results.
     Run(commands::RunArgs),
+    /// Check the design tokens and generate a target's theme file.
+    Theme(commands::ThemeArgs),
     /// Write the JSON Schemas of every contract, or check that they are current.
     Schema(commands::SchemaArgs),
 }
@@ -47,6 +49,7 @@ impl Command {
             Command::Doctor(_) => "doctor",
             Command::Run(_) => "run",
             Command::Schema(_) => "schema",
+            Command::Theme(_) => "theme",
         }
     }
 }

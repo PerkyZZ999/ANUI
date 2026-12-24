@@ -197,6 +197,20 @@
             "null"
           ]
         },
+        "color": {
+          "description": "`#rrggbbaa`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "background": {
+          "description": "`#rrggbbaa`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "states": {
           "description": "State names mapped to whether they must be present.",
           "type": "object",

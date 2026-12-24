@@ -1,4 +1,5 @@
 import QtQuick
+import "anui" as Anui
 
 Column {
     id: fixture
@@ -6,17 +7,19 @@ Column {
     property bool inert: false
     property int count: 0
 
-    spacing: 16
+    spacing: Anui.Theme.spaceLg
 
     Text {
         objectName: "status"
         text: "Pressed " + fixture.count
-        color: "#F4F4F5"
+        font: Anui.Theme.textBody
+        color: Anui.Theme.colorText
         Accessible.role: Accessible.Notification
         Accessible.name: text
     }
-    AnuiButton {
+    Anui.Button {
         objectName: "save"
+        variant: "primary"
         text: "Save"
         onClicked: if (!fixture.inert) fixture.count += 1
     }

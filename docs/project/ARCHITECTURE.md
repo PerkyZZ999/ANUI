@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved 2026-12-24. Built so far: `contract` and `verify`. Rationale is in [DECISIONS.md](DECISIONS.md) and the [ADRs](../adr/).
+Status: approved 2026-12-24. Built so far: `contract`, `verify` and `tokens`. Rationale is in [DECISIONS.md](DECISIONS.md) and the [ADRs](../adr/).
 
 ## Components
 

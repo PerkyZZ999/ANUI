@@ -45,3 +45,13 @@
 - Evidence: format and Clippy clean; 10 unit tests; target tests `react`, `qml` and `rune` pass. Each also proves that a button without a handler fails and that a missing element stops the run. `cargo deny check` clean.
 - Finding: Qt buttons ignore Enter. Fixed in the QML component.
 - Incident: installing Playwright's browser removed build 1255, which a global install used. It was restored and checked. `doctor` now recommends `PLAYWRIGHT_SKIP_BROWSER_GC=1`.
+
+### 2026-12-24 First CI run
+- Result: fail, then fixed in S2
+- Evidence: `core` and `qml` passed. `react` failed on a type error that had not been checked locally. `rune` passed its scenarios, then failed on a `cargo deny` flag. Run 51652559863.
+- Follow-up: `scripts/check.sh` now runs the same checks locally.
+
+### 2026-12-24 Slice S2
+- Result: pass locally
+- Evidence: `scripts/check.sh` passes for `core`, `react`, `qml` and `rune`. 16 unit tests, golden files for three outputs, 120 contrast checks. The theme scenario switches color at runtime by pointer and keyboard on each target.
+- Finding: unprefixed Tailwind names would have altered consumer projects; names are now prefixed.

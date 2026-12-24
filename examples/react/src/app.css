@@ -1,7 +1,6 @@
 @import 'tailwindcss';
+@import './anui/theme.css';
 
 @font-face { font-family: Inter; font-weight: 400; src: url('../../../assets/fonts/Inter-Regular.ttf'); }
 @font-face { font-family: Inter; font-weight: 500; src: url('../../../assets/fonts/Inter-Medium.ttf'); }
 @font-face { font-family: Inter; font-weight: 600; src: url('../../../assets/fonts/Inter-SemiBold.ttf'); }
-
-body { margin: 0; font: 14px/20px Inter, system-ui, sans-serif; background: #0c0d10; color: #f4f4f5; }

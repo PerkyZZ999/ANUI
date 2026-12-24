@@ -1,0 +1,29 @@
+{
+  "size": {
+    "$type": "dimension",
+    "control": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
+    },
+    "row": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "icon": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "indicator": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    }
+  }
+}

@@ -4,6 +4,22 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### S2: Share tokens and switch themes (2026-12-24)
+
+**Added**
+- One DTCG 2025.10 token source with dark and light themes and two densities, in `registry/tokens`.
+- `anui theme` checks the tokens and generates CSS with a Tailwind 4 mapping, a QML singleton, or a Rust module.
+- 120 contrast checks across every theme. A theme that fails is not written.
+- Runtime theme switching in the three example applications, with a scenario that checks the resulting colors.
+- `scripts/check.sh` runs every CI check locally, in parallel.
+
+**Changed**
+- Button is now a real component with `primary`, `secondary`, `ghost` and `danger` variants, built only from tokens.
+- Scenarios can check `color` and `background`.
+
+**Fixed**
+- CI: a type error in the React example, and a `cargo deny` flag that newer versions moved.
+
 ### S1: Verify one button on three targets (2026-12-24)
 
 **Added**

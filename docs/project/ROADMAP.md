@@ -24,7 +24,7 @@ S6 can run beside S4 and S5. Everything else is sequential.
 - Acceptance: golden outputs match; every declared contrast pair passes; the theme changes at runtime on each target.
 - Requirements: R-003, R-017 (theme)
 - Main risk: runtime theme change on RUNE is untested.
-- Status: todo
+- Status: done
 
 ## S3 Install and update safely
 - Outcome: an agent installs Button into three clean projects, edits it and updates it without losing the edit.

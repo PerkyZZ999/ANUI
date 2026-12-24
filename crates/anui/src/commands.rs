@@ -1,9 +1,10 @@
 //! One function per command.
 
 use crate::{Command, Outcome};
+use anui_core::contract::Context;
 use anui_core::contract::{Step, Target};
 use anui_core::project::{Project, anui_home};
-use anui_core::{Diagnostic, Result, Status, schema, verify};
+use anui_core::{Diagnostic, Result, Status, schema, tokens, verify};
 use clap::Args;
 use serde_json::json;
 use std::fmt::Write;
@@ -36,11 +37,25 @@ pub struct SchemaArgs {
     out: Option<PathBuf>,
 }
 
+#[derive(Args)]
+pub struct ThemeArgs {
+    /// Resolver file. Defaults to ANUI's own tokens.
+    #[arg(long)]
+    tokens: Option<PathBuf>,
+    /// Target to generate for. Without it, tokens are only checked.
+    #[arg(long, requires = "out")]
+    target: Option<Target>,
+    /// Folder for the generated file.
+    #[arg(long, requires = "target")]
+    out: Option<PathBuf>,
+}
+
 pub fn dispatch(command: Command, workspace: &Path) -> Result<Outcome> {
     match command {
         Command::Doctor(a) => doctor(a),
         Command::Run(a) => run(a, workspace),
         Command::Schema(a) => schema(a),
+        Command::Theme(a) => theme(a),
     }
 }
 
@@ -106,5 +121,33 @@ fn schema(a: SchemaArgs) -> Result<Outcome> {
     let paths = schema::write(&dir)?;
     let mut out = Outcome::new(Status::Pass, json!({ "written": paths.len() }), paths.join("\n"));
     out.artifacts = paths;
+    Ok(out)
+}
+
+fn theme(a: ThemeArgs) -> Result<Outcome> {
+    let source = match a.tokens {
+        Some(p) => p,
+        None => anui_home()?.join("registry/tokens/anui.resolver.json"),
+    };
+    let set = tokens::load(&source)?;
+    let pairs = set.check_contrast()?;
+    let failed: Vec<_> = pairs.iter().filter(|p| !p.pass).collect();
+    let status = if failed.is_empty() { Status::Pass } else { Status::Fail };
+    let text = format!("{} tokens, {} contrast checks, {} failed", set.base.len(), pairs.len(), failed.len());
+    let mut out = Outcome::new(status, json!({ "tokens": set.base.len(), "contrast": pairs }), text);
+    for p in failed {
+        let message = format!("{} on {} is {}:1, below {}:1", p.text, p.on, p.ratio, p.min);
+        out.diagnostics
+            .push(Diagnostic::new("tokens.contrast", message).subject(&p.theme).fix("change one of the two colors"));
+    }
+    // A theme that fails its own checks is not written.
+    if let (Some(target), Some(dir), Status::Pass) = (a.target, a.out, status) {
+        std::fs::create_dir_all(&dir).context("io.write", dir.display())?;
+        for file in tokens::emit(&set, target) {
+            let path = dir.join(file.path);
+            std::fs::write(&path, file.text).context("io.write", path.display())?;
+            out.artifacts.push(path.display().to_string());
+        }
+    }
     Ok(out)
 }

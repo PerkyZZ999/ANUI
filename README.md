@@ -6,7 +6,7 @@ ANUI helps coding agents build interfaces they can prove work. It renders an app
 
 It runs locally. It needs no AI service, adds no runtime to your application, and leaves plain source in your project.
 
-> **Status: early development.** Verification works on all three targets. The component registry, installation, discovery and review bundles are being built. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
+> **Status: early development.** Verification and shared design tokens work on all three targets. The component registry, installation, discovery and review bundles are being built. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
 
 ## Try it
 

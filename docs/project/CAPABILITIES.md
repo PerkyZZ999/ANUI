@@ -18,7 +18,7 @@ Checked 2026-12-24 on one machine: CachyOS (kernel 7.4), 16 threads, Rust 1.100.
 | Stable element ID | `data-anui-id` | `objectName` | `.key()` |
 | Pointer input | **Ran** | **Ran**: `QTest::mouseClick` | **Ran**: `--script` `tap` |
 | Keyboard input | **Ran**: Tab, Space | **Ran**: Tab, Space | **Ran**: Tab, Enter, Space |
-| Theme change | **Ran** | **Ran**: at runtime | **Ran**: by scene only, not at runtime |
+| Theme change at runtime | **Ran** | **Ran** | **Ran** (S2) |
 | Seeded overflow found | **Ran**: DOM ranges | **Ran**: item and ink rectangles | **Ran**: ink rectangles, and natively in `warnings` |
 | Accessibility rules engine | **Ran**: axe-core 4.14.1, no violations | None found; ANUI rules only | None found; ANUI rules only |
 | Headless behavior library | **Docs**: Base UI 1.10.0, Radix 1.9.1 | **Docs**: Qt Quick Controls | **Ran**: `rune-headless` Button; **Docs**: Dialog, Select, Switch, Checkbox, Toast |

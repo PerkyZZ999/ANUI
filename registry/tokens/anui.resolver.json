@@ -1,0 +1,225 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "name": "ANUI default",
+  "version": "2025.10",
+  "sets": {
+    "primitive": {
+      "sources": [
+        {
+          "$ref": "primitive.tokens.json"
+        }
+      ]
+    },
+    "base": {
+      "sources": [
+        {
+          "$ref": "base.tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "description": "Color mode",
+      "contexts": {
+        "dark": [
+          {
+            "$ref": "dark.tokens.json"
+          }
+        ],
+        "light": [
+          {
+            "$ref": "light.tokens.json"
+          }
+        ]
+      },
+      "default": "dark"
+    },
+    "density": {
+      "description": "Control and row height",
+      "contexts": {
+        "comfortable": [
+          {
+            "$ref": "comfortable.tokens.json"
+          }
+        ],
+        "compact": [
+          {
+            "$ref": "compact.tokens.json"
+          }
+        ]
+      },
+      "default": "comfortable"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/primitive"
+    },
+    {
+      "$ref": "#/sets/base"
+    },
+    {
+      "$ref": "#/modifiers/theme"
+    },
+    {
+      "$ref": "#/modifiers/density"
+    }
+  ],
+  "$extensions": {
+    "dev.anui": {
+      "contrast": [
+        {
+          "text": "color.text",
+          "on": "color.canvas",
+          "min": 4.5
+        },
+        {
+          "text": "color.text",
+          "on": "color.surface",
+          "min": 4.5
+        },
+        {
+          "text": "color.text",
+          "on": "color.surface-raised",
+          "min": 4.5
+        },
+        {
+          "text": "color.text-muted",
+          "on": "color.canvas",
+          "min": 4.5
+        },
+        {
+          "text": "color.text-muted",
+          "on": "color.surface",
+          "min": 4.5
+        },
+        {
+          "text": "color.text-muted",
+          "on": "color.surface-raised",
+          "min": 4.5
+        },
+        {
+          "text": "color.accent-text",
+          "on": "color.canvas",
+          "min": 4.5
+        },
+        {
+          "text": "color.accent-text",
+          "on": "color.surface",
+          "min": 4.5
+        },
+        {
+          "text": "color.accent-text",
+          "on": "color.surface-raised",
+          "min": 4.5
+        },
+        {
+          "text": "color.danger-text",
+          "on": "color.canvas",
+          "min": 4.5
+        },
+        {
+          "text": "color.danger-text",
+          "on": "color.surface",
+          "min": 4.5
+        },
+        {
+          "text": "color.danger-text",
+          "on": "color.surface-raised",
+          "min": 4.5
+        },
+        {
+          "text": "color.success-text",
+          "on": "color.canvas",
+          "min": 4.5
+        },
+        {
+          "text": "color.success-text",
+          "on": "color.surface",
+          "min": 4.5
+        },
+        {
+          "text": "color.success-text",
+          "on": "color.surface-raised",
+          "min": 4.5
+        },
+        {
+          "text": "color.warning-text",
+          "on": "color.canvas",
+          "min": 4.5
+        },
+        {
+          "text": "color.warning-text",
+          "on": "color.surface",
+          "min": 4.5
+        },
+        {
+          "text": "color.warning-text",
+          "on": "color.surface-raised",
+          "min": 4.5
+        },
+        {
+          "text": "color.text",
+          "on": "color.control",
+          "min": 4.5
+        },
+        {
+          "text": "color.text",
+          "on": "color.control-hover",
+          "min": 4.5
+        },
+        {
+          "text": "color.text",
+          "on": "color.selected",
+          "min": 4.5
+        },
+        {
+          "text": "color.on-accent",
+          "on": "color.accent",
+          "min": 4.5
+        },
+        {
+          "text": "color.on-accent",
+          "on": "color.accent-hover",
+          "min": 4.5
+        },
+        {
+          "text": "color.on-accent",
+          "on": "color.danger",
+          "min": 4.5
+        },
+        {
+          "text": "color.control-border",
+          "on": "color.canvas",
+          "min": 3
+        },
+        {
+          "text": "color.focus",
+          "on": "color.canvas",
+          "min": 3
+        },
+        {
+          "text": "color.control-border",
+          "on": "color.surface",
+          "min": 3
+        },
+        {
+          "text": "color.focus",
+          "on": "color.surface",
+          "min": 3
+        },
+        {
+          "text": "color.control-border",
+          "on": "color.surface-raised",
+          "min": 3
+        },
+        {
+          "text": "color.focus",
+          "on": "color.surface-raised",
+          "min": 3
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "color": {
+    "$type": "color",
+    "canvas": {
+      "$value": "{primitive.color.gray-950}"
+    },
+    "surface": {
+      "$value": "{primitive.color.gray-900}"
+    },
+    "surface-raised": {
+      "$value": "{primitive.color.gray-850}"
+    },
+    "border": {
+      "$value": "{primitive.color.gray-800}"
+    },
+    "control": {
+      "$value": "{primitive.color.gray-850}"
+    },
+    "control-hover": {
+      "$value": "{primitive.color.gray-800}"
+    },
+    "control-border": {
+      "$value": "{primitive.color.gray-500}"
+    },
+    "text": {
+      "$value": "{primitive.color.gray-50}"
+    },
+    "text-muted": {
+      "$value": "{primitive.color.gray-300}"
+    },
+    "accent": {
+      "$value": "{primitive.color.blue-500}"
+    },
+    "accent-hover": {
+      "$value": "{primitive.color.blue-600}"
+    },
+    "on-accent": {
+      "$value": "{primitive.color.gray-0}"
+    },
+    "accent-text": {
+      "$value": "{primitive.color.blue-300}"
+    },
+    "focus": {
+      "$value": "{primitive.color.blue-300}"
+    },
+    "selected": {
+      "$value": "{primitive.color.gray-800}"
+    },
+    "danger": {
+      "$value": "{primitive.color.red-600}"
+    },
+    "danger-text": {
+      "$value": "{primitive.color.red-300}"
+    },
+    "success-text": {
+      "$value": "{primitive.color.green-300}"
+    },
+    "warning-text": {
+      "$value": "{primitive.color.amber-300}"
+    },
+    "scrim": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alpha": 0.6,
+        "hex": "#000000"
+      }
+    }
+  }
+}

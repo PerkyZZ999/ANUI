@@ -16,8 +16,10 @@ One token source must feed CSS, QML and Rust with identical meaning. DTCG 2025.1
 |---|---|
 | React | `theme.css`: CSS variables per theme, and a Tailwind 4 `@theme inline` mapping |
 | QML | `Theme.qml` singleton and `qmldir` |
-| RUNE | `theme.rs`: a `Theme` struct and one constant per theme |
+| RUNE | `theme.rs`: a `Tokens` struct built from a theme and a density |
 
+- Tailwind names carry the prefix `anui-`. Unprefixed names such as `--spacing-md` would change a project's own `max-w-md`.
+- Each token may depend on one modifier only, which keeps every output a list of differences.
 - Output order follows the source path, numbers have one format, and nothing includes a timestamp.
 - Contrast pairs are declared under an ANUI key in `$extensions` and checked in every theme.
 - Add `accent-text` and `control-border`, because the brief's accent and border colors are too faint for text and input outlines ([measurements](../project/CAPABILITIES.md#palette-check)).

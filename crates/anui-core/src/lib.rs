@@ -3,6 +3,7 @@
 pub mod contract;
 pub mod project;
 pub mod schema;
+pub mod tokens;
 pub mod verify;
 
 pub use contract::{Diagnostic, Envelope, Error, Result, Status};

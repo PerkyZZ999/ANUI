@@ -230,6 +230,8 @@ fn mismatches(tree: &Tree, e: &Expect) -> Vec<String> {
     cmp("text", e.text.as_deref(), n.text.as_deref().unwrap_or(""));
     cmp("value", e.value.as_deref(), n.value.as_deref().unwrap_or(""));
     cmp("focused", e.focused.map(|b| if b { "true" } else { "false" }), if n.focused { "true" } else { "false" });
+    cmp("color", e.color.as_deref(), n.color.as_deref().unwrap_or("none"));
+    cmp("background", e.background.as_deref(), n.background.as_deref().unwrap_or("none"));
     for (state, want) in &e.states {
         if n.states.contains(state) != *want {
             out.push(format!("`{id}` state `{state}`: expected {want}, found {}", !want));

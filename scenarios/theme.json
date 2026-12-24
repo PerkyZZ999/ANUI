@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "theme",
+  "fixture": "theme",
+  "theme": "dark",
+  "steps": [
+    { "snapshot": "dark" },
+    { "expect": { "id": "root", "background": "#0c0d10ff" } },
+    { "expect": { "id": "status", "text": "Theme dark", "color": "#f4f4f5ff" } },
+    { "click": "toggle" },
+    { "expect": { "id": "status", "text": "Theme light", "color": "#15171cff" } },
+    { "expect": { "id": "root", "background": "#fafafaff" } },
+    { "snapshot": "light" },
+    { "key": "Space" },
+    { "expect": { "id": "root", "background": "#0c0d10ff" } }
+  ]
+}
