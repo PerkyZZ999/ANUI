@@ -100,6 +100,14 @@ pub struct UpdateArgs {
 }
 
 #[derive(Args)]
+pub struct ComposeArgs {
+    /// A *.ui.json file in the project, or the name of a recipe, such as `settings`, to copy and start from.
+    spec: String,
+    #[command(flatten)]
+    plan: PlanArgs,
+}
+
+#[derive(Args)]
 struct PlanArgs {
     /// Also edit package.json or Cargo.toml. Packages are never installed by ANUI.
     #[arg(long)]
@@ -120,8 +128,13 @@ pub fn dispatch(command: Command, workspace: &Path) -> Result<Outcome> {
         Command::Init(a) => init(a, workspace),
         Command::Search(a) => search(a, workspace),
         Command::Context(a) => context(a, workspace),
-        Command::Add(a) => plan(a.components, false, a.plan, workspace),
-        Command::Update(a) => plan(vec![], true, a.plan, workspace),
+        Command::Add(a) => plan(Request { add: a.components, ..Default::default() }, a.plan, workspace),
+        Command::Update(a) => plan(Request { update: true, ..Default::default() }, a.plan, workspace),
+        Command::Compose(a) => {
+            let project = Project::open(workspace)?;
+            let spec = if a.spec.ends_with(".json") { a.spec } else { install::copy_recipe(&project, &a.spec)? };
+            plan(Request { compose: Some(spec), ..Default::default() }, a.plan, workspace)
+        }
         Command::Apply(a) => {
             let project = Project::open(workspace)?;
             Ok(describe(&install::apply(&project, &install::open_registry()?, &a.digest)?, true))
@@ -203,9 +216,9 @@ fn context(a: ContextArgs, workspace: &Path) -> Result<Outcome> {
     Ok(out)
 }
 
-fn plan(add: Vec<String>, update: bool, a: PlanArgs, workspace: &Path) -> Result<Outcome> {
+fn plan(request: Request, a: PlanArgs, workspace: &Path) -> Result<Outcome> {
     let (project, registry) = (Project::open(workspace)?, install::open_registry()?);
-    let plan = install::plan(&project, &registry, &Request { add, update, allow_deps: a.allow_deps })?;
+    let plan = install::plan(&project, &registry, &Request { allow_deps: a.allow_deps, ..request })?;
     if a.apply {
         return Ok(describe(&install::apply(&project, &registry, &plan.digest)?, true));
     }

@@ -1,5 +1,6 @@
 mod anui;
 mod fixtures;
+mod settings;
 
 use anui::theme::{Density, Theme, Tokens};
 use anui::toast::ToastState;
@@ -52,6 +53,9 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
 }
 
 fn main() {
+    if std::env::var("ANUI_FIXTURE").is_ok_and(|f| f == "settings") {
+        return settings::run();
+    }
     rune::run(AppSpec {
         poll: Some(|s: &mut State, now, _| s.saved.poll(now)),
         ..AppSpec::new("ANUI example", (640.0, 400.0), init, view)

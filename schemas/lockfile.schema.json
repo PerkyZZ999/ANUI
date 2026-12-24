@@ -21,6 +21,14 @@
       "additionalProperties": {
         "type": "string"
       }
+    },
+    "compositions": {
+      "description": "Specifications whose views `update` generates again.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
     }
   },
   "additionalProperties": false,

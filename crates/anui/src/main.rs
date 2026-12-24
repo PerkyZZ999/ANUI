@@ -43,6 +43,8 @@ pub enum Command {
     Add(commands::AddArgs),
     /// Plan moving every installed component to the registry's version.
     Update(commands::UpdateArgs),
+    /// Plan native source for a view from one specification.
+    Compose(commands::ComposeArgs),
     /// Apply a plan by its digest.
     Apply(commands::ApplyArgs),
     /// Show local edits to installed files.
@@ -67,6 +69,7 @@ impl Command {
             Command::Context(_) => "context",
             Command::Add(_) => "add",
             Command::Update(_) => "update",
+            Command::Compose(_) => "compose",
             Command::Apply(_) => "apply",
             Command::Diff => "diff",
             Command::Undo => "undo",

@@ -6,7 +6,7 @@ ANUI helps coding agents build interfaces they can prove work. It renders an app
 
 It runs locally. It needs no AI service, adds no runtime to your application, and leaves plain source in your project.
 
-> **Status: early development.** Verification, design tokens and safe installation work on all three targets. All twelve planned components are ready and can be found by what they are for; composition, validation and review bundles are being built. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
+> **Status: early development.** Verification, design tokens and safe installation work on all three targets. All twelve planned components are ready and can be found by what they are for, and one specification generates a working settings application for all three; validation and review bundles are being built. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
 
 ## Try it
 
@@ -44,6 +44,14 @@ anui add dialog
 ```
 
 `context` gives an agent what it needs to use a component, within a byte budget. `add` prints a plan with a digest and changes nothing. `anui apply <digest>` carries it out. The source is then yours to edit: `anui update` merges registry changes into your edits, or reports a conflict and writes nothing. `anui undo` reverses the last apply.
+
+## Compose a view
+
+```bash
+anui compose settings
+```
+
+This copies a settings specification into your project and plans native source for it: a view that ANUI can generate again, and a handlers file that is yours. Edit `settings.ui.json` and run `anui compose settings.ui.json` to change the view.
 
 ## Exit codes
 

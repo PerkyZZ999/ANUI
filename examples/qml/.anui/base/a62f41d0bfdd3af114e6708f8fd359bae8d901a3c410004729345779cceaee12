@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic as Basic
 
+// Named TextField, because QtQuick itself has a TextInput.
 Basic.TextField {
     id: control
 

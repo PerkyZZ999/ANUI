@@ -97,7 +97,7 @@
     "qml": {
       "status": "partial",
       "files": [
-        "TextInput.qml"
+        "TextField.qml"
       ],
       "api": {
         "label": "label",
@@ -107,7 +107,7 @@
         "disabled": "enabled (inverted)",
         "change": "onTextEdited"
       },
-      "example": "Anui.TextInput { objectName: \"name\"; label: \"Name\"; text: settings.name; onTextEdited: settings.name = text }",
+      "example": "Anui.TextField { objectName: \"name\"; label: \"Name\"; text: settings.name; onTextEdited: settings.name = text }",
       "unsupported": {
         "state invalid": "Qt Quick cannot mark a field as invalid for assistive technology. The error text is exposed as the field's description and as an alert."
       }

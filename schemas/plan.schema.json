@@ -80,6 +80,13 @@
         "allowDeps": {
           "type": "boolean",
           "default": false
+        },
+        "compose": {
+          "description": "Specification to compose, as a path in the project.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "additionalProperties": false

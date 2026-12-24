@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved 2026-12-24. Built so far: `contract`, `verify`, `tokens`, `registry`, `install` and `discover`. Rationale is in [DECISIONS.md](DECISIONS.md) and the [ADRs](../adr/).
+Status: approved 2026-12-24. Built so far: `contract`, `verify`, `tokens`, `registry`, `install`, `discover` and `compose`. Rationale is in [DECISIONS.md](DECISIONS.md) and the [ADRs](../adr/).
 
 ## Components
 

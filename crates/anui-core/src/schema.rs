@@ -10,6 +10,7 @@ use std::path::Path;
 /// Name and pretty-printed schema of every published contract.
 pub fn all() -> Vec<(&'static str, String)> {
     let mut out = vec![
+        ("composition", schema_for!(crate::compose::Spec)),
         ("component", schema_for!(Manifest)),
         ("envelope", schema_for!(Envelope)),
         ("lockfile", schema_for!(Lockfile)),

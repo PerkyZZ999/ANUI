@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Spec",
+  "description": "Contents of a `*.ui.json` file.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "id": {
+      "description": "Names the generated files, for example `settings`.",
+      "type": "string"
+    },
+    "title": {
+      "description": "Window title.",
+      "type": "string"
+    },
+    "state": {
+      "description": "Values the interface reads and changes, with their first value.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/StateValue"
+      },
+      "default": {}
+    },
+    "handlers": {
+      "description": "Functions the person writes. The view calls them by name.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "theme": {
+      "description": "State value that chooses `dark` or `light`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "density": {
+      "description": "State value that chooses `comfortable` or `compact`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "root": {
+      "$ref": "#/$defs/Node"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "root"
+  ],
+  "$defs": {
+    "StateValue": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Node": {
+      "description": "Either a `component` or a `layout`.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable ID. It becomes the element's ID on every target.",
+          "type": "string"
+        },
+        "component": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "layout": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Layout"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "props": {
+          "description": "Literal values, or `{ \"state\": \"<name>\" }` to read and update a state value.",
+          "type": "object",
+          "additionalProperties": true
+        },
+        "on": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Action"
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Node"
+          }
+        },
+        "slots": {
+          "description": "Content of named slots other than the main one.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Node"
+            }
+          }
+        },
+        "page": {
+          "description": "Inside `pages`: the state value that shows this child.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "width": {
+          "description": "Fixed width in logical pixels.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "grow": {
+          "description": "Take the free space.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "Layout": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/LayoutKind"
+        },
+        "gap": {
+          "$ref": "#/$defs/Space",
+          "default": "none"
+        },
+        "padding": {
+          "$ref": "#/$defs/Space",
+          "default": "none"
+        },
+        "between": {
+          "description": "Push the children to both ends.",
+          "type": "boolean",
+          "default": false
+        },
+        "center": {
+          "description": "Center the children across the direction.",
+          "type": "boolean",
+          "default": false
+        },
+        "state": {
+          "description": "For `pages`: the state value that chooses the child.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ]
+    },
+    "LayoutKind": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "row",
+            "column"
+          ]
+        },
+        {
+          "description": "Shows the one child whose `page` equals a state value.",
+          "type": "string",
+          "const": "pages"
+        }
+      ]
+    },
+    "Space": {
+      "description": "Spacing tokens.",
+      "type": "string",
+      "enum": [
+        "none",
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ]
+    },
+    "Action": {
+      "description": "What an event does, in order. There are no expressions.",
+      "oneOf": [
+        {
+          "description": "Give a state value a fixed new value.",
+          "type": "object",
+          "properties": {
+            "set": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string"
+                },
+                "to": {
+                  "$ref": "#/$defs/StateValue"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "state",
+                "to"
+              ]
+            }
+          },
+          "required": [
+            "set"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Call one of the person's handlers. It sees what the steps before it have set.",
+          "type": "object",
+          "properties": {
+            "call": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "call"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

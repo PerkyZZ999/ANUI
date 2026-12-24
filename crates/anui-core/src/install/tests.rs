@@ -40,11 +40,11 @@ impl Lab {
 }
 
 fn add(id: &str) -> Request {
-    Request { add: vec![id.into()], update: false, allow_deps: false }
+    Request { add: vec![id.into()], update: false, allow_deps: false, compose: None }
 }
 
 fn update() -> Request {
-    Request { add: vec![], update: true, allow_deps: false }
+    Request { add: vec![], update: true, allow_deps: false, compose: None }
 }
 
 fn action(p: &Plan, path: &str) -> Action {

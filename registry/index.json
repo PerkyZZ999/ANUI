@@ -63,9 +63,9 @@
     },
     "label": {
       "version": "0.1.0",
-      "digest": "31b3f459b3b3b483dc251510efadc759b240b3e87113344d7c07581ff9fef974",
+      "digest": "b0cad024b1120395104e7e0d3872a6124a8bb1e3dae11060771c9b18f1b23fc2",
       "files": {
-        "component.json": "bba908a75d9f9f3101c77b533f6fa8463f21c807a4e076c8938c9a9f97c29b14",
+        "component.json": "50c6ffa60d990adeb83cd97f5edd4f2deb7dab93d41fb2949ca4aff5716b416c",
         "qml/Label.qml": "4e418411391ed63f6097b1ec6d65d04c9632066b89788f92f74b9ccfdcd17334",
         "react/label.tsx": "1e8f76aa49e1ffc91695aab359d815539d2966d3c365cbd37fbb11196cd9c396",
         "rune/label.rs": "710d79e1d7f7615995400f97c2d07c6c1ce6122b3a93dd2dac1bd1b6207b5ebd"
@@ -113,10 +113,10 @@
     },
     "text-input": {
       "version": "0.1.0",
-      "digest": "1444731399fdde539e8de6feaf0477e7b3c3b08009c15669a5e6fb7c4bdb592e",
+      "digest": "a7d0dae649d5b217049d868a4a3890d7e5633f547033212169596b0911301fae",
       "files": {
-        "component.json": "38e59e4cc3ab8f6ee25d75133460f3503122d6209d0156f1374e0592e6d3b02a",
-        "qml/TextInput.qml": "e555aa5c84a85bb556eced8517f56b6c73da35cd61fd545039ff96cd89040494",
+        "component.json": "50bfab3c4396d26cf84ddb784a3f8acdffd13871df903989599b0ed1eaa359d5",
+        "qml/TextField.qml": "a62f41d0bfdd3af114e6708f8fd359bae8d901a3c410004729345779cceaee12",
         "react/text-input.tsx": "d131d1966bda15109a11ce951ee8f7310a85e9c903b6858225cf5c15d11ef3dc",
         "rune/text_input.rs": "6ef6f41ede1114b921c667b8845b62f407a0b0336feed467fde6f34439c0b3fb"
       }

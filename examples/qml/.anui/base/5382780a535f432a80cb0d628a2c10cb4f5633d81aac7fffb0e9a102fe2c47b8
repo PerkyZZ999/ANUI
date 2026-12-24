@@ -8,8 +8,9 @@ IconButton IconButton.qml
 Label Label.qml
 Select Select.qml
 Separator Separator.qml
+SettingsView SettingsView.qml
 Sidebar Sidebar.qml
 Switch Switch.qml
-TextInput TextInput.qml
+TextField TextField.qml
 singleton Theme Theme.qml
 Toast Toast.qml

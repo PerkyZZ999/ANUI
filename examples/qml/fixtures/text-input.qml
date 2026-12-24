@@ -12,7 +12,7 @@ Column {
     Status {
         text: "Hello " + fixture.name
     }
-    Anui.TextInput {
+    Anui.TextField {
         objectName: "name"
         width: fixture.width
         label: "Name"
@@ -20,14 +20,14 @@ Column {
         text: fixture.name
         onTextEdited: fixture.name = text
     }
-    Anui.TextInput {
+    Anui.TextField {
         objectName: "email"
         width: fixture.width
         label: "Email"
         text: "ada"
         error: "Enter a full address, such as ada@example.com"
     }
-    Anui.TextInput {
+    Anui.TextField {
         objectName: "locked"
         width: fixture.width
         label: "Account"

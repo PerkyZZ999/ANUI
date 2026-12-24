@@ -85,13 +85,14 @@
       "example": "Anui.Label { objectName: \"name-label\"; text: \"Name\"; control: nameField }"
     },
     "rune": {
-      "status": "partial",
+      "status": "supported",
       "files": [
         "label.rs"
       ],
       "api": {
         "text": "label(t, id, text)",
-        "press": "label_for(t, id, text, handler)"
+        "press": "label_for(t, id, text, handler)",
+        "for": "label_for(.., handler): pass what the control's own press does"
       },
       "example": "label_for(t, \"name-label\", \"Name\", |_: &mut App, tx: &mut Tx| tx.focus(\"name\", false))",
       "dependencies": [
@@ -100,10 +101,7 @@
           "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
           "git": "https://github.com/anomalyco/rune"
         }
-      ],
-      "unsupported": {
-        "for": "RUNE has no link from a label to a control. Pass the handler that activates the control."
-      }
+      ]
     }
   }
 }

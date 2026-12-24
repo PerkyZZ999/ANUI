@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "id": "settings",
+  "title": "Settings",
+  "state": {
+    "section": "appearance",
+    "theme": "dark",
+    "density": "comfortable",
+    "sounds": true,
+    "summary": false,
+    "name": "Ada Lovelace",
+    "confirmReset": false,
+    "notice": ""
+  },
+  "handlers": [
+    "save",
+    "reset"
+  ],
+  "theme": "theme",
+  "density": "density",
+  "root": {
+    "id": "settings",
+    "layout": {
+      "kind": "row"
+    },
+    "children": [
+      {
+        "id": "sections",
+        "component": "sidebar",
+        "props": {
+          "label": "Settings sections",
+          "items": [
+            {
+              "value": "appearance",
+              "label": "Appearance",
+              "icon": "palette"
+            },
+            {
+              "value": "notifications",
+              "label": "Notifications",
+              "icon": "bell"
+            },
+            {
+              "value": "account",
+              "label": "Account",
+              "icon": "user"
+            }
+          ],
+          "value": {
+            "state": "section"
+          }
+        }
+      },
+      {
+        "id": "content",
+        "layout": {
+          "kind": "column",
+          "gap": "lg",
+          "padding": "xl"
+        },
+        "grow": true,
+        "children": [
+          {
+            "id": "pages",
+            "layout": {
+              "kind": "pages",
+              "state": "section"
+            },
+            "children": [
+              {
+                "id": "appearance",
+                "component": "card",
+                "props": {
+                  "title": "Appearance"
+                },
+                "page": "appearance",
+                "children": [
+                  {
+                    "id": "theme-row",
+                    "layout": {
+                      "kind": "row",
+                      "gap": "lg",
+                      "between": true,
+                      "center": true
+                    },
+                    "children": [
+                      {
+                        "id": "theme-label",
+                        "component": "label",
+                        "props": {
+                          "text": "Theme",
+                          "for": "theme"
+                        }
+                      },
+                      {
+                        "id": "theme",
+                        "component": "select",
+                        "props": {
+                          "label": "Theme",
+                          "options": [
+                            {
+                              "value": "dark",
+                              "label": "Dark"
+                            },
+                            {
+                              "value": "light",
+                              "label": "Light"
+                            }
+                          ],
+                          "value": {
+                            "state": "theme"
+                          }
+                        },
+                        "width": 200
+                      }
+                    ]
+                  },
+                  {
+                    "id": "density-row",
+                    "layout": {
+                      "kind": "row",
+                      "gap": "lg",
+                      "between": true,
+                      "center": true
+                    },
+                    "children": [
+                      {
+                        "id": "density-label",
+                        "component": "label",
+                        "props": {
+                          "text": "Density",
+                          "for": "density"
+                        }
+                      },
+                      {
+                        "id": "density",
+                        "component": "select",
+                        "props": {
+                          "label": "Density",
+                          "options": [
+                            {
+                              "value": "comfortable",
+                              "label": "Comfortable"
+                            },
+                            {
+                              "value": "compact",
+                              "label": "Compact"
+                            }
+                          ],
+                          "value": {
+                            "state": "density"
+                          }
+                        },
+                        "width": 200
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "notifications",
+                "component": "card",
+                "props": {
+                  "title": "Notifications"
+                },
+                "page": "notifications",
+                "children": [
+                  {
+                    "id": "sounds-row",
+                    "layout": {
+                      "kind": "row",
+                      "gap": "lg",
+                      "between": true,
+                      "center": true
+                    },
+                    "children": [
+                      {
+                        "id": "sounds-label",
+                        "component": "label",
+                        "props": {
+                          "text": "Play sounds",
+                          "for": "sounds"
+                        }
+                      },
+                      {
+                        "id": "sounds",
+                        "component": "switch",
+                        "props": {
+                          "label": "Play sounds",
+                          "checked": {
+                            "state": "sounds"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "summary",
+                    "component": "checkbox",
+                    "props": {
+                      "label": "Send a weekly summary",
+                      "checked": {
+                        "state": "summary"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "account",
+                "component": "card",
+                "props": {
+                  "title": "Account"
+                },
+                "page": "account",
+                "children": [
+                  {
+                    "id": "name-label",
+                    "component": "label",
+                    "props": {
+                      "text": "Display name",
+                      "for": "name"
+                    }
+                  },
+                  {
+                    "id": "name",
+                    "component": "text-input",
+                    "props": {
+                      "label": "Display name",
+                      "placeholder": "Your name",
+                      "value": {
+                        "state": "name"
+                      }
+                    }
+                  },
+                  {
+                    "id": "line",
+                    "component": "separator"
+                  },
+                  {
+                    "id": "reset",
+                    "component": "button",
+                    "props": {
+                      "label": "Reset settings",
+                      "variant": "danger"
+                    },
+                    "on": {
+                      "press": [
+                        {
+                          "set": {
+                            "state": "confirmReset",
+                            "to": true
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "footer",
+            "layout": {
+              "kind": "row",
+              "between": true,
+              "center": true
+            },
+            "children": [
+              {
+                "id": "about",
+                "component": "icon-button",
+                "props": {
+                  "label": "About these settings",
+                  "icon": "info"
+                },
+                "on": {
+                  "press": [
+                    {
+                      "set": {
+                        "state": "notice",
+                        "to": "Settings are stored on this device"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "save",
+                "component": "button",
+                "props": {
+                  "label": "Save changes",
+                  "variant": "primary"
+                },
+                "on": {
+                  "press": [
+                    {
+                      "call": "save"
+                    },
+                    {
+                      "set": {
+                        "state": "notice",
+                        "to": "Settings saved"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "confirm-reset",
+        "component": "dialog",
+        "props": {
+          "title": "Reset all settings?",
+          "description": "Every setting returns to its first value. This cannot be undone.",
+          "open": {
+            "state": "confirmReset"
+          }
+        },
+        "slots": {
+          "actions": [
+            {
+              "id": "keep",
+              "component": "button",
+              "props": {
+                "label": "Keep settings"
+              },
+              "on": {
+                "press": [
+                  {
+                    "set": {
+                      "state": "confirmReset",
+                      "to": false
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "reset-now",
+              "component": "button",
+              "props": {
+                "label": "Reset",
+                "variant": "danger"
+              },
+              "on": {
+                "press": [
+                  {
+                    "set": {
+                      "state": "theme",
+                      "to": "dark"
+                    }
+                  },
+                  {
+                    "set": {
+                      "state": "density",
+                      "to": "comfortable"
+                    }
+                  },
+                  {
+                    "set": {
+                      "state": "sounds",
+                      "to": true
+                    }
+                  },
+                  {
+                    "set": {
+                      "state": "summary",
+                      "to": false
+                    }
+                  },
+                  {
+                    "set": {
+                      "state": "name",
+                      "to": ""
+                    }
+                  },
+                  {
+                    "call": "reset"
+                  },
+                  {
+                    "set": {
+                      "state": "confirmReset",
+                      "to": false
+                    }
+                  },
+                  {
+                    "set": {
+                      "state": "notice",
+                      "to": "Settings reset"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "saved",
+        "component": "toast",
+        "props": {
+          "message": {
+            "state": "notice"
+          },
+          "kind": "success",
+          "duration": 4000
+        }
+      }
+    ]
+  }
+}

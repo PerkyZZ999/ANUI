@@ -18,7 +18,7 @@ Column {
         text: "Name"
         control: nameField
     }
-    Anui.TextInput {
+    Anui.TextField {
         id: nameField
 
         objectName: "name"

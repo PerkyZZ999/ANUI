@@ -59,7 +59,7 @@ S6 can run beside S4 and S5. Everything else is sequential.
 - Acceptance: each builds without edits; the full flow works by keyboard; user files survive regeneration.
 - Requirements: R-009, R-017
 - Main risk: the specification grows. Its limits are in ADR 0006.
-- Status: todo
+- Status: done
 
 ## S8 Detect defects and guide repair
 - Outcome: an agent finds and fixes seeded defects from `validate` output alone.

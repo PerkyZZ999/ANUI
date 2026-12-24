@@ -27,7 +27,7 @@
     },
     "label": {
       "version": "0.1.0",
-      "digest": "31b3f459b3b3b483dc251510efadc759b240b3e87113344d7c07581ff9fef974"
+      "digest": "b0cad024b1120395104e7e0d3872a6124a8bb1e3dae11060771c9b18f1b23fc2"
     },
     "select": {
       "version": "0.1.0",
@@ -47,7 +47,7 @@
     },
     "text-input": {
       "version": "0.1.0",
-      "digest": "1444731399fdde539e8de6feaf0477e7b3c3b08009c15669a5e6fb7c4bdb592e"
+      "digest": "a7d0dae649d5b217049d868a4a3890d7e5633f547033212169596b0911301fae"
     },
     "toast": {
       "version": "0.1.0",
@@ -65,11 +65,15 @@
     "anui/Label.qml": "4e418411391ed63f6097b1ec6d65d04c9632066b89788f92f74b9ccfdcd17334",
     "anui/Select.qml": "1323d0696d1dfa822e19849b55beb321c0b75a0bf22ce19b7882dbc077b49431",
     "anui/Separator.qml": "410a93c2f6e3758319e36d5d019244bfc76a2ea5a31a174164a980c005345c05",
+    "anui/SettingsView.qml": "cac0ab0271eee2477ccfdc78bf4922a1e16ef5b339fc1cf8a2a5ea11efc34997",
     "anui/Sidebar.qml": "0b0e39dfb2d90bfbe6dafd4cef6af7f84a2210f91df17d43009336fa7e0faddf",
     "anui/Switch.qml": "174b092673527197dbbccca2aa92b3328887df6cd701db58073ddcc1e3965095",
-    "anui/TextInput.qml": "e555aa5c84a85bb556eced8517f56b6c73da35cd61fd545039ff96cd89040494",
+    "anui/TextField.qml": "a62f41d0bfdd3af114e6708f8fd359bae8d901a3c410004729345779cceaee12",
     "anui/Theme.qml": "110aaa13976946133f0d9536d451d6a310e755284ff7dc4aac8b4b29bdb8885a",
     "anui/Toast.qml": "83f94896202490d0331b8440b598dfba605ef7ba4a4b8f32842a4b22ceab4345",
-    "anui/qmldir": "8c59a1449efea7d7db5d148d5a1737da5f165ff60008e40687baf1cb89094509"
-  }
+    "anui/qmldir": "5382780a535f432a80cb0d628a2c10cb4f5633d81aac7fffb0e9a102fe2c47b8"
+  },
+  "compositions": [
+    "settings.ui.json"
+  ]
 }

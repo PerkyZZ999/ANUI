@@ -27,7 +27,7 @@
     },
     "label": {
       "version": "0.1.0",
-      "digest": "31b3f459b3b3b483dc251510efadc759b240b3e87113344d7c07581ff9fef974"
+      "digest": "b0cad024b1120395104e7e0d3872a6124a8bb1e3dae11060771c9b18f1b23fc2"
     },
     "select": {
       "version": "0.1.0",
@@ -47,7 +47,7 @@
     },
     "text-input": {
       "version": "0.1.0",
-      "digest": "1444731399fdde539e8de6feaf0477e7b3c3b08009c15669a5e6fb7c4bdb592e"
+      "digest": "a7d0dae649d5b217049d868a4a3890d7e5633f547033212169596b0911301fae"
     },
     "toast": {
       "version": "0.1.0",
@@ -64,10 +64,14 @@
     "src/anui/label.tsx": "1e8f76aa49e1ffc91695aab359d815539d2966d3c365cbd37fbb11196cd9c396",
     "src/anui/select.tsx": "21e86eedd4bc0fb8c1fc591d34130ed5d2e87097c8221f7f1c8a773d08efa5fc",
     "src/anui/separator.tsx": "7b6f9ea356035bd89b63d59b6c7e2a278e348efe8a3f8ee7f70fb5aaa6698ff2",
+    "src/anui/settings-view.tsx": "bea8c815ddcb3f113801e77fea93a7d20dab66893565a5295044b5fd980f62c2",
     "src/anui/sidebar.tsx": "0c04e1046632a943d6d3b865bfb4e37a571ed1fca4116b5e026ce2f28bade74d",
     "src/anui/switch.tsx": "f90494588708514d581ea949b7346f6b0e3b0387ee71549e0435098a1f56122a",
     "src/anui/text-input.tsx": "d131d1966bda15109a11ce951ee8f7310a85e9c903b6858225cf5c15d11ef3dc",
     "src/anui/theme.css": "f07afd1eb8ab2d9f8518e474738cf3b212dbd167fb500b72bf8f5ec798b3c924",
     "src/anui/toast.tsx": "6f12c910fb56582591ca74a299d4ec6fd4553c2b69f7897fa3f43af0266b54d8"
-  }
+  },
+  "compositions": [
+    "settings.ui.json"
+  ]
 }

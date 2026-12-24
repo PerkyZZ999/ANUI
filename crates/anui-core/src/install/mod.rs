@@ -4,6 +4,7 @@
 mod deps;
 pub mod txn;
 
+use crate::compose;
 use crate::contract::*;
 use crate::project::{CONFIG_FILE, Project, ProjectConfig, anui_home, check_version};
 use crate::registry::{Dependency, Registry, sha256};
@@ -25,6 +26,9 @@ pub struct Lockfile {
     pub components: BTreeMap<String, LockedComponent>,
     /// Project path to the digest of the original content ANUI installed there.
     pub files: BTreeMap<String, String>,
+    /// Specifications whose views `update` generates again.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub compositions: BTreeSet<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -35,7 +39,7 @@ pub struct LockedComponent {
 }
 
 /// What to do. A plan is computed from this and the current files, and nothing else.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Request {
     /// Components to add, or to restore if their files were deleted.
@@ -46,6 +50,9 @@ pub struct Request {
     pub update: bool,
     #[serde(default)]
     pub allow_deps: bool,
+    /// Specification to compose, as a path in the project.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compose: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -157,6 +164,24 @@ fn detect(root: &Path) -> Option<Target> {
     found.next().filter(|_| found.next().is_none())
 }
 
+/// Copy a bundled recipe into the project as a starting point. Returns its path there.
+pub fn copy_recipe(project: &Project, name: &str) -> Result<String> {
+    crate::project::check_slug(name)?;
+    let source = anui_home()?.join(format!("registry/recipes/{name}.ui.json"));
+    let text = std::fs::read_to_string(&source).map_err(|_| {
+        Diagnostic::new("compose.missing", format!("`{name}` is neither a file nor a recipe"))
+            .subject(name)
+            .fix("pass a path to a *.ui.json file, or the recipe `settings`")
+    })?;
+    let path = format!("{name}.ui.json");
+    if txn::resolve(&project.root, &path)?.exists() {
+        return Ok(path);
+    }
+    let change = Change { path: path.clone(), content: Some(text) };
+    txn::commit(&project.root, &txn::open(&project.root)?, &[change])?;
+    Ok(path)
+}
+
 /// Copy ANUI's tokens into the project, so it can change them. `anui update` then rebuilds the theme.
 pub fn eject_tokens(project: &Project) -> Result<Vec<String>> {
     const DIR: &str = "anui-tokens";
@@ -260,17 +285,39 @@ fn compute(project: &Project, registry: &Registry, request: &Request) -> Result<
         crate::project::check_slug(id)?;
     }
 
+    let mut specs: BTreeSet<String> = request.compose.iter().cloned().collect();
+    if request.update {
+        specs.extend(lock.compositions.iter().cloned());
+    }
+    let mut seen = vec![]; // Digest input: the state of every file the plan looked at.
+    let mut views = vec![];
+    for path in &specs {
+        let text = read_text(&txn::resolve(root, path)?)?.ok_or_else(|| {
+            Error::from(
+                Diagnostic::new("compose.missing", "the specification does not exist")
+                    .subject(path)
+                    .fix("restore the file, or compose another one"),
+            )
+        })?;
+        let spec = compose::Spec::parse(&text, path)?;
+        compose::check(&spec, registry, config.target)?;
+        seen.push((path.clone(), Some(sha256(&text))));
+        views.push(spec);
+    }
+
     // Only what this request names is touched. Everything else keeps its files and version, even
     // when the registry has moved on.
     let named = if request.update {
         lock.components.keys().chain(&request.add).cloned().collect()
     } else {
-        request.add.clone()
+        let used = views.iter().flat_map(compose::Spec::components).filter(|id| !lock.components.contains_key(id));
+        request.add.iter().cloned().chain(used).collect::<Vec<_>>()
     };
     let manifests = registry.resolve(&named)?;
 
     let mut new_lock = lock.clone();
     new_lock.schema_version = SCHEMA_VERSION;
+    new_lock.compositions.extend(specs);
     let mut desired: BTreeMap<String, String> = BTreeMap::new();
     let mut dependencies = BTreeSet::new();
     for m in &manifests {
@@ -295,6 +342,24 @@ fn compute(project: &Project, registry: &Registry, request: &Request) -> Result<
         dependencies.extend(m.targets[&config.target].dependencies.iter().cloned());
     }
 
+    // Composed views. The person's handler file is created once, and then left alone.
+    let mut composed = BTreeSet::new();
+    let mut handlers = vec![];
+    for spec in &views {
+        let c = compose::generate(spec, config.target, config.dir());
+        let path = format!("{}/{}", config.dir(), c.view.0);
+        composed.insert(path.clone());
+        if desired.insert(path.clone(), c.view.1).is_some() {
+            return Err(Diagnostic::new(
+                "compose.overlap",
+                "another file has this name; change the specification's `id`",
+            )
+            .subject(path)
+            .into());
+        }
+        handlers.push(c.handlers);
+    }
+
     // Generated files follow the same rules as components, so an edited one is never lost.
     for f in tokens::emit(&tokens::load(&token_source(project)?)?, config.target) {
         desired.insert(format!("{}/{}", config.dir(), f.path), f.text);
@@ -309,7 +374,14 @@ fn compute(project: &Project, registry: &Registry, request: &Request) -> Result<
 
     let mut files = vec![];
     let mut changes: Vec<Change> = vec![];
-    let mut seen = vec![]; // Digest input: the state of every file the plan looked at.
+    for (path, text) in handlers {
+        let local = read_text(&txn::resolve(root, &path)?)?;
+        seen.push((path.clone(), local.as_ref().map(sha256)));
+        if local.is_none() {
+            files.push(PlannedFile { path: path.clone(), action: Action::Create, diff: diff(&path, "", &text) });
+            changes.push(Change { path, content: Some(text) });
+        }
+    }
     if request.update {
         for (path, sha) in lock.files.iter().filter(|(p, _)| !desired.contains_key(*p)) {
             let local = read_text(&txn::resolve(root, path)?)?;
@@ -329,7 +401,12 @@ fn compute(project: &Project, registry: &Registry, request: &Request) -> Result<
         let old = lock.files.get(&path);
         seen.push((path.clone(), local.as_ref().map(sha256)));
         let base = old.map(|sha| read_base(root, sha)).transpose()?;
-        let (action, result) = decide(base.as_deref(), local.as_deref(), &new, !request.add.is_empty());
+        let restore = !request.add.is_empty() || (request.compose.is_some() && composed.contains(&path));
+        let (mut action, mut result) = decide(base.as_deref(), local.as_deref(), &new, restore);
+        // Edits to a generated view have no place in the specification, so do not hide them in a merge.
+        if action == Action::Merge && composed.contains(&path) {
+            (action, result) = (Action::Conflict, None);
+        }
         let shown = result.as_ref().map(|r| diff(&path, local.as_deref().unwrap_or_default(), r));
         files.push(PlannedFile { path: path.clone(), action, diff: shown.unwrap_or_default() });
         let sha = sha256(&new);

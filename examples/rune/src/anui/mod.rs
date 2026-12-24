@@ -20,6 +20,8 @@ pub mod select;
 #[rustfmt::skip]
 pub mod separator;
 #[rustfmt::skip]
+pub mod settings_view;
+#[rustfmt::skip]
 pub mod sidebar;
 #[rustfmt::skip]
 pub mod switch;

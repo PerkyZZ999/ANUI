@@ -4,6 +4,17 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### S7: Compose the settings application (2026-12-24)
+
+**Added**
+- `anui compose` generates native source for a view from one specification. `anui compose settings` starts from a bundled recipe that uses all 12 components.
+- The generated view can be generated again. The handlers file belongs to you, and ANUI never changes it after creating it.
+- A specification is checked against the component contracts first. Every mistake is named, and nothing is written.
+- One scenario proves the settings application on React, QML and RUNE: theme, density, sections, dialog, reset and messages, mostly by keyboard.
+
+**Changed**
+- The QML text input is called `TextField`, because Qt Quick has its own `TextInput`.
+
 ### S6: Find components within a budget (2026-12-24)
 
 **Added**

@@ -99,14 +99,14 @@ Status: approved 2026-12-24. Slices and acceptance criteria are in [ROADMAP.md](
 - [x] W-084 Add `anui search` and `context` with target filtering (R-008)
 
 ## S7 Compose the settings application
-- [ ] W-085 Define the composition schema and validate it against component contracts (R-009)
-- [ ] W-086 Test: unknown props and unsupported nodes fail before any write; catches silent approximation (R-009)
-- [ ] W-087 Generate the React view and first-run handlers file (R-009)
-- [ ] W-088 Generate the QML view and first-run handlers file (R-009)
-- [ ] W-089 Generate the RUNE view and first-run handlers file (R-009)
-- [ ] W-090 Test: regeneration keeps the handlers file and reports edited views; catches lost user code (R-009)
-- [ ] W-091 Write the settings recipe with appearance, notifications and account sections (R-009)
-- [ ] W-092 Test: the settings scenario passes by keyboard on three targets, including theme and dialog; catches broken flows (R-017)
+- [x] W-085 Define the composition schema and validate it against component contracts (R-009)
+- [x] W-086 Test: unknown props and unsupported nodes fail before any write; catches silent approximation (R-009)
+- [x] W-087 Generate the React view and first-run handlers file (R-009)
+- [x] W-088 Generate the QML view and first-run handlers file (R-009)
+- [x] W-089 Generate the RUNE view and first-run handlers file (R-009)
+- [x] W-090 Test: regeneration keeps the handlers file and reports edited views; catches lost user code (R-009)
+- [x] W-091 Write the settings recipe with appearance, notifications and account sections (R-009)
+- [x] W-092 Test: the settings scenario passes by keyboard on three targets, including theme and dialog; catches broken flows (R-017)
 
 ## S8 Detect defects and guide repair
 - [ ] W-093 Check overflow and clipping from bounds, ink and clip data (R-010)

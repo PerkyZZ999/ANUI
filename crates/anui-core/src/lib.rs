@@ -1,5 +1,6 @@
 //! ANUI core: every operation the CLI and the MCP server offer is a function here.
 
+pub mod compose;
 pub mod contract;
 pub mod discover;
 pub mod install;

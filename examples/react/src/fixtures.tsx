@@ -11,6 +11,7 @@ import { Sidebar } from './anui/sidebar.tsx'
 import { Switch } from './anui/switch.tsx'
 import { TextInput } from './anui/text-input.tsx'
 import { Toast } from './anui/toast.tsx'
+import { Settings } from './settings.tsx'
 
 const Status = ({ children }: { children: ReactNode }) => <p data-anui-id="status" role="status">{children}</p>
 const nothing = () => {}
@@ -206,4 +207,5 @@ export const fixtures: Record<string, () => ReactNode> = {
   sidebar: () => <SidebarFixture />,
   dialog: () => <DialogFixture />,
   toast: () => <ToastFixture />,
+  settings: () => <Settings />,
 }
