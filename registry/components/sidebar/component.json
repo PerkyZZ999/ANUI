@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "id": "sidebar",
+  "version": "0.1.0",
+  "intent": "Switch between the main sections of a view.",
+  "aliases": [
+    "navigation",
+    "nav",
+    "side menu",
+    "section list",
+    "tabs"
+  ],
+  "category": "navigation",
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name, such as `Settings sections`."
+    },
+    {
+      "name": "items",
+      "type": "options",
+      "required": true,
+      "description": "Sections, as value, visible text and icon."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "description": "Value of the current section."
+    }
+  ],
+  "events": [
+    {
+      "name": "change",
+      "description": "The person chose a section. Update your state; the component does not keep it."
+    }
+  ],
+  "parts": [
+    {
+      "name": "<id>-item-<value>",
+      "description": "One section."
+    }
+  ],
+  "states": [
+    "selected"
+  ],
+  "accessibility": {
+    "role": "tablist",
+    "keyboard": {
+      "ArrowDown": "next item",
+      "ArrowUp": "previous item",
+      "Tab": "leave the list"
+    },
+    "notes": [
+      "Only the current item is in the Tab order; arrows move between items."
+    ]
+  },
+  "constraints": [
+    "Use it for 3 to 10 sections."
+  ],
+  "limitations": [
+    "One level, without collapsing."
+  ],
+  "relationships": [
+    {
+      "kind": "depends_on",
+      "id": "icon"
+    },
+    {
+      "kind": "composes_with",
+      "id": "card",
+      "reason": "shows the section's content"
+    }
+  ],
+  "license": "MIT-0",
+  "provenance": "Original work of the ANUI project.",
+  "scenario": "sidebar",
+  "targets": {
+    "react": {
+      "status": "supported",
+      "files": [
+        "sidebar.tsx"
+      ],
+      "api": {
+        "label": "label",
+        "items": "items",
+        "value": "value",
+        "change": "onValueChange"
+      },
+      "example": "<Sidebar id=\"nav\" label=\"Settings sections\" items={sections} value={section} onValueChange={setSection} />",
+      "dependencies": [
+        {
+          "name": "@base-ui/react",
+          "version": "1.10.0"
+        }
+      ]
+    },
+    "qml": {
+      "status": "supported",
+      "files": [
+        "Sidebar.qml"
+      ],
+      "api": {
+        "label": "label",
+        "items": "items",
+        "value": "value",
+        "change": "onValueSelected"
+      },
+      "example": "Anui.Sidebar { objectName: \"nav\"; label: \"Settings sections\"; items: sections; value: section; onValueSelected: v => section = v }"
+    },
+    "rune": {
+      "status": "supported",
+      "files": [
+        "sidebar.rs"
+      ],
+      "api": {
+        "label": "sidebar(..)",
+        "items": "sidebar(..)",
+        "value": "sidebar(..)",
+        "change": "sidebar(..)"
+      },
+      "example": "sidebar(t, \"nav\", \"Settings sections\", &SECTIONS, &s.section, |s: &mut App, v, _| s.section = v.into())",
+      "dependencies": [
+        {
+          "name": "rune",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        },
+        {
+          "name": "rune-headless",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        }
+      ]
+    }
+  }
+}

@@ -11,6 +11,16 @@
         "rune/button.rs": "45f270c809c1c6845beedec58d77c5fd162cf93e7577f65b545424cc4921e73f"
       }
     },
+    "card": {
+      "version": "0.1.0",
+      "digest": "0cafd2c3eac5da40c99423e4acec85e228336fba81b7c5b5853cd661d1b1dffd",
+      "files": {
+        "component.json": "99dd23743992d5396e93f61d6ed0ca4bed9dec47588dc37a451b0beeca238848",
+        "qml/Card.qml": "56446bb90f12dd7c4dc5f71ff22e27df4ed83f68ebb365b8744b615c33db2701",
+        "react/card.tsx": "a2d803b5d2af34c7b244e8eff4020eaff5be547031674eaefec9b200122c50c4",
+        "rune/card.rs": "7bb1598f3775ff36d88a69217267466e68e74a7fa34385da1a81c27e39a79acf"
+      }
+    },
     "checkbox": {
       "version": "0.1.0",
       "digest": "3d5cba84e6f870cca6a116380b0217b9257a93639741ac8ecc35cb8da4547ec1",
@@ -19,6 +29,16 @@
         "qml/Checkbox.qml": "bc15265567f173d01f6f7884eebd7a43b883aa876605de0ebd120661df64276d",
         "react/checkbox.tsx": "9edf7628bcf8801577421e4dde879c1f95f1398c8f97e20d9efbfd61980b5628",
         "rune/checkbox.rs": "31e81f6d8a384641c54e3e2d61fbacbf95aa64af8579742807a3fa32ceb43e6c"
+      }
+    },
+    "dialog": {
+      "version": "0.1.0",
+      "digest": "7bf70a068daad84a6bad81635947194c7273794ea97373fc978736f99d5efe98",
+      "files": {
+        "component.json": "6cbfc22256eba5f21b5b877a005c717e24a95e23c87fa1b6d165eea7b0cd4189",
+        "qml/Dialog.qml": "14e2bf83c873a9c5cd26a9e489f8f24358ad371fb5927b8530a9d98b5c46d824",
+        "react/dialog.tsx": "cd0126f3563a8ec3f52d0cfe55a39398d4e34de72eb4e22b2b2b29f66f7c3650",
+        "rune/dialog.rs": "46b9dd2d48ae61acf133c0ec286fb3c01d98123eaaa3c030b3d28bbbb0a2a2ad"
       }
     },
     "icon": {
@@ -61,6 +81,26 @@
         "rune/select.rs": "a3143e3b72eed2e9b041e4b86c69cd6c1d72d428a442fdc310f4257cf761edd4"
       }
     },
+    "separator": {
+      "version": "0.1.0",
+      "digest": "274858a8f35054b56f9438532cbee43af14f441a943d0da9e91c2e9cb42dfb1d",
+      "files": {
+        "component.json": "4823a767bc01550df116d9b790807dc5b63095aca1ab590e263de374762f733e",
+        "qml/Separator.qml": "410a93c2f6e3758319e36d5d019244bfc76a2ea5a31a174164a980c005345c05",
+        "react/separator.tsx": "7b6f9ea356035bd89b63d59b6c7e2a278e348efe8a3f8ee7f70fb5aaa6698ff2",
+        "rune/separator.rs": "af978ee7789df1556c63da72471a0a885bc3a1208de94f80da3cd553c9c26fcc"
+      }
+    },
+    "sidebar": {
+      "version": "0.1.0",
+      "digest": "4272e0b0800197afcf7ccd7faea16c4bb17a37380a7c6080edfbdaaf393988f3",
+      "files": {
+        "component.json": "fd1a0420ab8d70db131a251d4334dddeb886792d3b768e5e31d77ed6f61f66f3",
+        "qml/Sidebar.qml": "0b0e39dfb2d90bfbe6dafd4cef6af7f84a2210f91df17d43009336fa7e0faddf",
+        "react/sidebar.tsx": "0c04e1046632a943d6d3b865bfb4e37a571ed1fca4116b5e026ce2f28bade74d",
+        "rune/sidebar.rs": "353c62d7d1a1d6508814a39ae1c4dcb8f8bd26899450d5176456045645bf7a71"
+      }
+    },
     "switch": {
       "version": "0.1.0",
       "digest": "92ed251cba9ad4490c8e31d9d457868d6306499423f92fe88f07d075732f7fe5",
@@ -79,6 +119,16 @@
         "qml/TextInput.qml": "e555aa5c84a85bb556eced8517f56b6c73da35cd61fd545039ff96cd89040494",
         "react/text-input.tsx": "d131d1966bda15109a11ce951ee8f7310a85e9c903b6858225cf5c15d11ef3dc",
         "rune/text_input.rs": "6ef6f41ede1114b921c667b8845b62f407a0b0336feed467fde6f34439c0b3fb"
+      }
+    },
+    "toast": {
+      "version": "0.1.0",
+      "digest": "50a4df30448647be133211e2927f62d56096891937a0ad69d33943e553739d6a",
+      "files": {
+        "component.json": "81cd61469e83fa8c6580983731364e771bbb1c37dd445de4a5075da857e48b78",
+        "qml/Toast.qml": "83f94896202490d0331b8440b598dfba605ef7ba4a4b8f32842a4b22ceab4345",
+        "react/toast.tsx": "6f12c910fb56582591ca74a299d4ec6fd4553c2b69f7897fa3f43af0266b54d8",
+        "rune/toast.rs": "a911f77f3a96d93323893db6e06c7dfc894f5eb3fea304cea856069e31c06feb"
       }
     }
   }

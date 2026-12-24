@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "card",
+  "version": "0.1.0",
+  "intent": "Group related content under a title.",
+  "aliases": [
+    "panel",
+    "section",
+    "box",
+    "group"
+  ],
+  "category": "layout",
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "description": "Heading of the group, and its accessible name."
+    }
+  ],
+  "slots": [
+    {
+      "name": "content",
+      "description": "Anything, stacked with even spacing."
+    }
+  ],
+  "events": [],
+  "parts": [
+    {
+      "name": "<id>-title",
+      "description": "The heading."
+    }
+  ],
+  "states": [],
+  "accessibility": {
+    "role": "group",
+    "keyboard": {},
+    "notes": []
+  },
+  "constraints": [
+    "Do not put a card inside a card."
+  ],
+  "relationships": [
+    {
+      "kind": "composes_with",
+      "id": "separator",
+      "reason": "splits long content"
+    }
+  ],
+  "license": "MIT-0",
+  "provenance": "Original work of the ANUI project.",
+  "scenario": "card",
+  "targets": {
+    "react": {
+      "status": "supported",
+      "files": [
+        "card.tsx"
+      ],
+      "api": {
+        "title": "title",
+        "content": "children"
+      },
+      "example": "<Card id=\"appearance\" title=\"Appearance\">…</Card>"
+    },
+    "qml": {
+      "status": "supported",
+      "files": [
+        "Card.qml"
+      ],
+      "api": {
+        "title": "title",
+        "content": "default property"
+      },
+      "example": "Anui.Card { objectName: \"appearance\"; title: \"Appearance\"; width: parent.width }"
+    },
+    "rune": {
+      "status": "supported",
+      "files": [
+        "card.rs"
+      ],
+      "api": {
+        "title": "card(t, id, title, content)",
+        "content": "card(t, id, title, content)"
+      },
+      "example": "card(t, \"appearance\", \"Appearance\", [row_one, row_two])",
+      "dependencies": [
+        {
+          "name": "rune",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        }
+      ]
+    }
+  }
+}

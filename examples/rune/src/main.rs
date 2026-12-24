@@ -2,6 +2,7 @@ mod anui;
 mod fixtures;
 
 use anui::theme::{Density, Theme, Tokens};
+use anui::toast::ToastState;
 use rune::{AppSpec, Cx, El, TextEdit, col};
 use rune_headless::SelectState;
 
@@ -16,6 +17,10 @@ pub struct State {
     language: String,
     language_open: SelectState,
     locked_open: SelectState,
+    section: String,
+    confirm: bool,
+    result: &'static str,
+    saved: ToastState,
 }
 
 fn init() -> State {
@@ -31,6 +36,10 @@ fn init() -> State {
         language: "en".into(),
         language_open: SelectState::default(),
         locked_open: SelectState::default(),
+        section: "look".into(),
+        confirm: false,
+        result: "Waiting",
+        saved: ToastState::default(),
     }
 }
 
@@ -43,5 +52,8 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
 }
 
 fn main() {
-    rune::run(AppSpec::new("ANUI example", (640.0, 400.0), init, view));
+    rune::run(AppSpec {
+        poll: Some(|s: &mut State, now, _| s.saved.poll(now)),
+        ..AppSpec::new("ANUI example", (640.0, 400.0), init, view)
+    });
 }

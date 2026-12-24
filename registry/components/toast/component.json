@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "id": "toast",
+  "version": "0.1.0",
+  "intent": "Confirm that something happened, without interrupting.",
+  "aliases": [
+    "notification",
+    "snackbar",
+    "message"
+  ],
+  "category": "feedback",
+  "props": [
+    {
+      "name": "message",
+      "type": "string",
+      "required": true,
+      "description": "What happened, in a few words."
+    },
+    {
+      "name": "kind",
+      "type": "enum",
+      "values": [
+        "info",
+        "success",
+        "danger"
+      ],
+      "default": "info",
+      "description": "Meaning. `danger` is announced at once, with the role `alert`."
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "default": 5000,
+      "description": "Time until it closes."
+    }
+  ],
+  "events": [
+    {
+      "name": "dismiss",
+      "description": "The time ended, or the person closed it. Clear the message."
+    }
+  ],
+  "parts": [
+    {
+      "name": "<id>-dismiss",
+      "description": "The dismiss button."
+    }
+  ],
+  "states": [],
+  "accessibility": {
+    "role": "status",
+    "keyboard": {},
+    "notes": [
+      "The time stops while the pointer is on it."
+    ]
+  },
+  "constraints": [
+    "Never put the only copy of important information in a toast.",
+    "Errors that need action belong next to their cause, or in a dialog."
+  ],
+  "limitations": [
+    "Shows one message at a time."
+  ],
+  "relationships": [
+    {
+      "kind": "depends_on",
+      "id": "icon-button"
+    },
+    {
+      "kind": "alternative_to",
+      "id": "dialog",
+      "reason": "when an answer is needed"
+    }
+  ],
+  "license": "MIT-0",
+  "provenance": "Original work of the ANUI project.",
+  "scenario": "toast",
+  "targets": {
+    "react": {
+      "status": "supported",
+      "files": [
+        "toast.tsx"
+      ],
+      "api": {
+        "message": "message",
+        "kind": "kind",
+        "duration": "duration (milliseconds)",
+        "dismiss": "onDismiss"
+      },
+      "example": "<Toast id=\"saved\" kind=\"success\" message={message} onDismiss={() => setMessage('')} />"
+    },
+    "qml": {
+      "status": "supported",
+      "files": [
+        "Toast.qml"
+      ],
+      "api": {
+        "message": "message",
+        "kind": "kind",
+        "duration": "duration (milliseconds)",
+        "dismiss": "onDismissed"
+      },
+      "example": "Anui.Toast { objectName: \"saved\"; kind: \"success\"; message: root.message; onDismissed: root.message = \"\" }"
+    },
+    "rune": {
+      "status": "supported",
+      "files": [
+        "toast.rs"
+      ],
+      "api": {
+        "message": "ToastState::show(tx, message, kind, seconds)",
+        "kind": "ToastState::show(tx, message, kind, seconds)",
+        "duration": "ToastState::show(tx, message, kind, seconds)",
+        "dismiss": "ToastState::poll, called from AppSpec::poll"
+      },
+      "example": "s.saved.show(tx, \"Settings saved\", Kind::Success, 5.0); // in a handler\ntoast(t, \"saved\", &s.saved, |s: &mut App| &mut s.saved, &mut layer); // in the view\npoll: Some(|s: &mut App, now, _| s.saved.poll(now)) // in AppSpec",
+      "dependencies": [
+        {
+          "name": "rune",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        },
+        {
+          "name": "rune-headless",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "toast",
+  "fixture": "toast",
+  "steps": [
+    {"expect": {"id": "saved", "exists": false}},
+    {"click": "save"},
+    {"expect": {"id": "saved", "role": "status", "text": "Settings saved"}},
+    {"snapshot": "shown"},
+    {"wait": 1500},
+    {"expect": {"id": "saved", "exists": true}},
+    {"wait": 2000},
+    {"expect": {"id": "saved", "exists": false}},
+    {"click": "save"},
+    {"expect": {"id": "saved", "exists": true}},
+    {"click": "saved-dismiss"},
+    {"expect": {"id": "saved", "exists": false}}
+  ]
+}

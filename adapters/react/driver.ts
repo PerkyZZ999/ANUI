@@ -59,6 +59,8 @@ try {
   const page = await context.newPage()
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
+  // Time only moves on its own between steps by accident; `wait` moves it by an exact amount.
+  await page.clock.install()
   await page.goto(`${ORIGIN}/?fixture=${scenario.fixture}&theme=${scenario.theme}`)
   await page.waitForFunction(() => document.querySelector('[data-anui-id]'), undefined, { timeout: 10_000 }).catch(() => {
     throw new Error(`the application rendered no element with data-anui-id. ${errors.join('; ')}`)
@@ -96,7 +98,7 @@ async function perform(page: Page, action: Exclude<Step, { snapshot: string } | 
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
   } else if ('key' in action) await page.keyboard.press(action.key)
   else if ('type' in action) await page.keyboard.type(action.type)
-  else await page.waitForTimeout(action.wait)
+  else await page.clock.runFor(action.wait)
 }
 
 /** Let React render and finite animations finish. */

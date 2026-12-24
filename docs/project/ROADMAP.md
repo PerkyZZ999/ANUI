@@ -42,10 +42,10 @@ S6 can run beside S4 and S5. Everything else is sequential.
 
 ## S5 Add surfaces and overlays
 - Outcome: separator, card, sidebar, dialog and toast complete the set of 12.
-- Acceptance: dialog focus rules hold on three targets; toast announces and expires on a controlled clock.
+- Acceptance: dialog focus rules hold on three targets; toast announces and expires on a controlled clock (real time on QML).
 - Requirements: R-007, R-017
 - Main risk: overlay focus in QML and RUNE.
-- Status: todo
+- Status: done
 
 ## S6 Find components within a budget
 - Outcome: an agent finds the right component and reads only what it needs.

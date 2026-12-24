@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "dialog",
+  "fixture": "dialog",
+  "steps": [
+    {"expect": {"id": "confirm", "exists": false}},
+    {"click": "open"},
+    {"expect": {"id": "confirm", "role": "dialog", "name": "Delete project?", "states": {"modal": true}}},
+    {"expect": {"id": "confirm-title", "role": "heading", "text": "Delete project?"}},
+    {"expect": {"id": "cancel", "focused": true}},
+    {"snapshot": "open"},
+    {"key": "Tab"},
+    {"expect": {"id": "delete", "focused": true}},
+    {"key": "Tab"},
+    {"expect": {"id": "confirm-close", "focused": true}},
+    {"key": "Tab"},
+    {"expect": {"id": "cancel", "focused": true}},
+    {"key": "Shift+Tab"},
+    {"expect": {"id": "confirm-close", "focused": true}},
+    {"key": "Escape"},
+    {"expect": {"id": "confirm", "exists": false}},
+    {"expect": {"id": "open", "focused": true}},
+    {"expect": {"id": "status", "text": "Closed"}},
+    {"key": "Enter"},
+    {"expect": {"id": "confirm", "exists": true}},
+    {"click": "delete"},
+    {"expect": {"id": "status", "text": "Deleted"}},
+    {"expect": {"id": "confirm", "exists": false}},
+    {"expect": {"id": "open", "focused": true}}
+  ]
+}

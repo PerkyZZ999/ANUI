@@ -218,6 +218,7 @@ pub fn run(project: &Project, scenario: &Scenario) -> Result<RunReport> {
 fn missing_state(target: Target, state: &str) -> Option<&'static str> {
     match (target, state) {
         (Target::Qml, "invalid") => Some("Qt Quick has no invalid state for assistive technology"),
+        (Target::Qml, "modal") => Some("Qt Quick cannot tell assistive technology that a dialog is modal"),
         _ => None,
     }
 }

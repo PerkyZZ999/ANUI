@@ -80,15 +80,15 @@ Status: approved 2026-12-24. Slices and acceptance criteria are in [ROADMAP.md](
 - [x] W-069 Fail CI when a manifest claims a target without a passing scenario (R-004)
 
 ## S5 Add surfaces and overlays
-- [ ] W-070 Add Separator and Card on three targets (R-007)
-- [ ] W-071 Add Sidebar with selected state and arrow-key navigation on three targets (R-007)
-- [ ] W-072 Add Dialog for React (R-007)
-- [ ] W-073 Add Dialog for QML (R-007)
-- [ ] W-074 Add Dialog for RUNE (R-007)
-- [ ] W-075 Test: Dialog traps focus, closes on Escape and returns focus on three targets; catches focus escape (R-017)
-- [ ] W-076 Add Toast for React with status announcement (R-007)
-- [ ] W-077 Add Toast for QML and RUNE with status announcement (R-007)
-- [ ] W-078 Add a scenario clock so Toast timeout is deterministic (R-007)
+- [x] W-070 Add Separator and Card on three targets (R-007)
+- [x] W-071 Add Sidebar with selected state and arrow-key navigation on three targets (R-007)
+- [x] W-072 Add Dialog for React (R-007)
+- [x] W-073 Add Dialog for QML (R-007)
+- [x] W-074 Add Dialog for RUNE (R-007)
+- [x] W-075 Test: Dialog traps focus, closes on Escape and returns focus on three targets; catches focus escape (R-017)
+- [x] W-076 Add Toast for React with status announcement (R-007)
+- [x] W-077 Add Toast for QML and RUNE with status announcement (R-007)
+- [x] W-078 Add a scenario clock so Toast timeout is deterministic (R-007)
 
 ## S6 Find components within a budget
 - [ ] W-079 Build the in-memory full-text index and typed relationship lookup (R-008)

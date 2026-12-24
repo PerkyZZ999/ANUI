@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "separator",
+  "version": "0.1.0",
+  "intent": "Divide groups of content with a thin line.",
+  "aliases": [
+    "divider",
+    "rule",
+    "hr"
+  ],
+  "category": "layout",
+  "props": [
+    {
+      "name": "orientation",
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "horizontal",
+      "description": "Direction of the line."
+    }
+  ],
+  "events": [],
+  "states": [],
+  "accessibility": {
+    "role": "separator",
+    "keyboard": {},
+    "notes": []
+  },
+  "constraints": [
+    "Prefer space or a card; use a line only where grouping stays unclear."
+  ],
+  "relationships": [
+    {
+      "kind": "alternative_to",
+      "id": "card",
+      "reason": "to group content with a title"
+    }
+  ],
+  "license": "MIT-0",
+  "provenance": "Original work of the ANUI project.",
+  "scenario": "separator",
+  "targets": {
+    "react": {
+      "status": "supported",
+      "files": [
+        "separator.tsx"
+      ],
+      "api": {
+        "orientation": "orientation"
+      },
+      "example": "<Separator id=\"line\" />"
+    },
+    "qml": {
+      "status": "supported",
+      "files": [
+        "Separator.qml"
+      ],
+      "api": {
+        "orientation": "orientation (Qt.Horizontal, Qt.Vertical)"
+      },
+      "example": "Anui.Separator { objectName: \"line\"; width: parent.width }"
+    },
+    "rune": {
+      "status": "supported",
+      "files": [
+        "separator.rs"
+      ],
+      "api": {
+        "orientation": "horizontal(t, id), vertical(t, id)"
+      },
+      "example": "separator::horizontal(t, \"line\")",
+      "dependencies": [
+        {
+          "name": "rune",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        }
+      ]
+    }
+  }
+}

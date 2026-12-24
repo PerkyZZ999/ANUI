@@ -4,6 +4,16 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### S5: Add surfaces and overlays (2026-12-24)
+
+**Added**
+- Separator, card, sidebar, dialog and toast. The planned set of 12 components is complete on React, QML and RUNE.
+- Dialogs keep the focus inside, close on Escape, and return the focus. The same scenario proves it on each target.
+- The `wait` step moves a controlled clock on React and RUNE, so timeouts are exact.
+
+**Known limits**
+- Qt Quick cannot tell assistive technology that a dialog is modal, so the QML dialog is marked `partial`.
+
 ### S4: Add form components (2026-12-24)
 
 **Added**

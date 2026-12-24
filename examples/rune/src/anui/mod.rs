@@ -4,7 +4,11 @@
 #[rustfmt::skip]
 pub mod button;
 #[rustfmt::skip]
+pub mod card;
+#[rustfmt::skip]
 pub mod checkbox;
+#[rustfmt::skip]
+pub mod dialog;
 #[rustfmt::skip]
 pub mod icon;
 #[rustfmt::skip]
@@ -14,8 +18,14 @@ pub mod label;
 #[rustfmt::skip]
 pub mod select;
 #[rustfmt::skip]
+pub mod separator;
+#[rustfmt::skip]
+pub mod sidebar;
+#[rustfmt::skip]
 pub mod switch;
 #[rustfmt::skip]
 pub mod text_input;
 #[rustfmt::skip]
 pub mod theme;
+#[rustfmt::skip]
+pub mod toast;

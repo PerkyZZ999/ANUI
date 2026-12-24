@@ -69,3 +69,8 @@
 - Decision check: Base UI passed for checkbox, switch and select, so D-003 stands.
 - Found by looking at images, not by assertions: the RUNE list was narrower than its trigger, and a QML switch was captured in motion. Both fixed.
 - Found by scenarios: closed popups stay in React's DOM, Qt reports a switch as a check box, and Qt's arrows change a closed combo box.
+
+### 2026-12-24 Slice S5
+- Result: pass locally
+- Evidence: 13 scenarios on three targets. All pass, except `text-input` and `dialog` on QML, each `unsupported` for one state that the manifest declares.
+- CI on S3: all four jobs passed.

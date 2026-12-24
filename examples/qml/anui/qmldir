@@ -1,10 +1,15 @@
 Button Button.qml
+Card Card.qml
 Checkbox Checkbox.qml
+Dialog Dialog.qml
 FocusRing FocusRing.qml
 Icon Icon.qml
 IconButton IconButton.qml
 Label Label.qml
 Select Select.qml
+Separator Separator.qml
+Sidebar Sidebar.qml
 Switch Switch.qml
 TextInput TextInput.qml
 singleton Theme Theme.qml
+Toast Toast.qml

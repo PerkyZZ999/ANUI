@@ -15,7 +15,7 @@ react() {
 }
 qml() {
   # Absolute paths: with relative ones qmllint does not see singletons in qmldir.
-  qmllint --max-warnings 0 "$PWD"/examples/qml/*.qml "$PWD"/examples/qml/anui/*.qml &&
+  qmllint --max-warnings 0 "$PWD"/examples/qml/*.qml "$PWD"/examples/qml/anui/*.qml "$PWD"/examples/qml/fixtures/*.qml &&
     cargo test --locked -p anui --test targets -- --ignored qml
 }
 rune() {

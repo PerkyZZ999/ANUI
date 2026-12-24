@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "sidebar",
+  "fixture": "sidebar",
+  "steps": [
+    {"snapshot": "initial"},
+    {"expect": {"id": "nav", "role": "tablist", "name": "Settings sections"}},
+    {"expect": {"id": "nav-item-look", "role": "tab", "name": "Appearance", "states": {"selected": true}}},
+    {"click": "nav-item-alerts"},
+    {"expect": {"id": "status", "text": "Section alerts"}},
+    {"expect": {"id": "nav-item-alerts", "states": {"selected": true}}},
+    {"expect": {"id": "nav-item-look", "states": {"selected": false}}},
+    {"key": "ArrowDown"},
+    {"expect": {"id": "status", "text": "Section account"}},
+    {"expect": {"id": "nav-item-account", "focused": true}},
+    {"key": "ArrowDown"},
+    {"expect": {"id": "status", "text": "Section look"}},
+    {"key": "ArrowUp"},
+    {"expect": {"id": "status", "text": "Section account"}},
+    {"snapshot": "focused"},
+    {"key": "Tab"},
+    {"expect": {"id": "after", "focused": true}},
+    {"key": "Shift+Tab"},
+    {"expect": {"id": "nav-item-account", "focused": true}}
+  ]
+}

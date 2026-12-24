@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "card",
+  "fixture": "card",
+  "steps": [
+    {"snapshot": "initial"},
+    {"expect": {"id": "profile", "role": "group", "name": "Profile"}},
+    {"expect": {"id": "profile-title", "role": "heading", "text": "Profile"}},
+    {"click": "edit"},
+    {"expect": {"id": "status", "text": "Pressed 1"}},
+    {"key": "Space"},
+    {"expect": {"id": "status", "text": "Pressed 2"}}
+  ]
+}

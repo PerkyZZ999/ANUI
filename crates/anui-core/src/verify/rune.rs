@@ -194,6 +194,7 @@ fn role_name(role: &str) -> &str {
         "list-box" => "listbox",
         "list-box-option" => "option",
         "check-box" => "checkbox",
+        "tab-list" => "tablist",
         "text-input" | "text-field" | "text-box" => "textbox",
         "splitter" => "separator",
         other => other,

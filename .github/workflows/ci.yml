@@ -72,7 +72,7 @@ jobs:
         with: { version: 6.12.1, cache: true }
       - run: cargo run --locked -- doctor --target qml
         env: { CMAKE_PREFIX_PATH: "${{ env.QT_ROOT_DIR }}" }
-      - run: qmllint --max-warnings 0 "$PWD"/examples/qml/*.qml "$PWD"/examples/qml/anui/*.qml
+      - run: qmllint --max-warnings 0 "$PWD"/examples/qml/*.qml "$PWD"/examples/qml/anui/*.qml "$PWD"/examples/qml/fixtures/*.qml
       - run: cargo test --locked -p anui --test targets -- --ignored qml
         env: { CMAKE_PREFIX_PATH: "${{ env.QT_ROOT_DIR }}" }
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5

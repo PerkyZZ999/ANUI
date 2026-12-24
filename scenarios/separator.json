@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "separator",
+  "fixture": "separator",
+  "steps": [
+    {"snapshot": "initial"},
+    {"expect": {"id": "line", "role": "separator"}},
+    {"expect": {"id": "divider", "role": "separator"}}
+  ]
+}

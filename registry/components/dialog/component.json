@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "id": "dialog",
+  "version": "0.1.0",
+  "intent": "Ask for a decision, or for a few inputs, before anything else can continue.",
+  "aliases": [
+    "modal",
+    "popup",
+    "confirm",
+    "alert dialog"
+  ],
+  "category": "overlay",
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "description": "The question or task, and the accessible name."
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "Consequences, in one or two sentences."
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": true,
+      "description": "Whether it is shown."
+    }
+  ],
+  "slots": [
+    {
+      "name": "content",
+      "description": "Inputs or text, optional."
+    },
+    {
+      "name": "actions",
+      "description": "Buttons at the end, the safe choice first."
+    }
+  ],
+  "events": [
+    {
+      "name": "close",
+      "description": "Escape, a click outside, or the close button."
+    }
+  ],
+  "parts": [
+    {
+      "name": "<id>-title",
+      "description": "The heading."
+    },
+    {
+      "name": "<id>-description",
+      "description": "The description, if any."
+    },
+    {
+      "name": "<id>-close",
+      "description": "The close button."
+    }
+  ],
+  "states": [
+    "modal"
+  ],
+  "accessibility": {
+    "role": "dialog",
+    "keyboard": {
+      "Escape": "close",
+      "Tab": "next control inside the dialog"
+    },
+    "notes": [
+      "Focus moves to the first control, stays inside, and returns to the control that opened it."
+    ]
+  },
+  "constraints": [
+    "Name the action on its button, for example `Delete`, never `Yes`.",
+    "Open only one dialog at a time."
+  ],
+  "relationships": [
+    {
+      "kind": "depends_on",
+      "id": "icon-button"
+    },
+    {
+      "kind": "composes_with",
+      "id": "button",
+      "reason": "holds the actions"
+    },
+    {
+      "kind": "alternative_to",
+      "id": "toast",
+      "reason": "when no answer is needed"
+    }
+  ],
+  "license": "MIT-0",
+  "provenance": "Original work of the ANUI project.",
+  "scenario": "dialog",
+  "targets": {
+    "react": {
+      "status": "supported",
+      "files": [
+        "dialog.tsx"
+      ],
+      "api": {
+        "title": "title",
+        "description": "description",
+        "open": "open",
+        "content": "children",
+        "actions": "actions",
+        "close": "onOpenChange(false)"
+      },
+      "example": "<Dialog id=\"confirm\" open={open} onOpenChange={setOpen} title=\"Delete project?\" actions={<><Button id=\"cancel\" onClick={() => setOpen(false)}>Cancel</Button><Button id=\"delete\" variant=\"danger\" onClick={remove}>Delete</Button></>} />",
+      "dependencies": [
+        {
+          "name": "@base-ui/react",
+          "version": "1.10.0"
+        }
+      ]
+    },
+    "qml": {
+      "status": "partial",
+      "files": [
+        "Dialog.qml"
+      ],
+      "api": {
+        "title": "title",
+        "description": "description",
+        "open": "open() and close()",
+        "content": "default property",
+        "actions": "actions",
+        "close": "onClosed"
+      },
+      "example": "Anui.Dialog { id: confirm; objectName: \"confirm\"; title: \"Delete project?\"; actions: [Anui.Button { objectName: \"cancel\"; text: \"Cancel\"; onClicked: confirm.close() }] }",
+      "unsupported": {
+        "state modal": "Qt Quick cannot tell assistive technology that a dialog is modal. Focus still stays inside it."
+      }
+    },
+    "rune": {
+      "status": "supported",
+      "files": [
+        "dialog.rs"
+      ],
+      "api": {
+        "title": "Dialog::new(t, id, title, on_close)",
+        "description": ".description(..)",
+        "open": ".build(open, trigger, &mut layer)",
+        "content": ".child(..)",
+        "actions": ".action(..)",
+        "close": "Dialog::new(t, id, title, on_close)"
+      },
+      "example": "Dialog::new(t, \"confirm\", \"Delete project?\", |s: &mut App| s.confirm = false)\n    .action(Button::new(t, \"cancel\", \"Cancel\").on_press(|s: &mut App| s.confirm = false).build())\n    .build(s.confirm, \"open\", &mut layer)",
+      "dependencies": [
+        {
+          "name": "rune",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        },
+        {
+          "name": "rune-headless",
+          "version": "fe9b5cfd5409a32d66958d3ecad4645197ae2c75",
+          "git": "https://github.com/anomalyco/rune"
+        }
+      ]
+    }
+  }
+}
