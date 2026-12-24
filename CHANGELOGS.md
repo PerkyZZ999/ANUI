@@ -4,6 +4,19 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### S8: Detect defects and guide repair (2026-12-24)
+
+**Added**
+- `anui validate` checks overflow, clipping, overlap, contrast, accessible names, Tab order, visible focus and token use, plus axe-core rules on React. Each finding names the element, the measurement, the likely source line and a first repair.
+- Images can be compared with accepted ones: `--accept-baseline`.
+- Eight seeded defects on each target. Tests require that all are found, and that the settings application has none.
+
+**Changed**
+- An application is built once, and its scenarios are played in parallel.
+
+**Fixed**
+- The RUNE adapter now sees text that spills out of its box. RUNE's own `inkBounds` hides it.
+
 ### S7: Compose the settings application (2026-12-24)
 
 **Added**

@@ -7,7 +7,7 @@ use anui_core::discover::{self, Level};
 use anui_core::install::{self, Action, Plan, Request};
 use anui_core::project::{Project, anui_home};
 use anui_core::registry;
-use anui_core::{Diagnostic, Result, Status, schema, tokens, verify};
+use anui_core::{Diagnostic, Result, Status, schema, tokens, validate, verify};
 use clap::Args;
 use serde_json::json;
 use std::fmt::Write;
@@ -28,6 +28,16 @@ pub struct RunArgs {
     /// Print the commands that would run, and stop.
     #[arg(long)]
     dry_run: bool,
+}
+
+#[derive(Args)]
+pub struct ValidateArgs {
+    /// Scenario files.
+    #[arg(required = true)]
+    scenarios: Vec<PathBuf>,
+    /// Accept the new images as the ones to compare with from now on.
+    #[arg(long)]
+    accept_baseline: bool,
 }
 
 #[derive(Args)]
@@ -148,6 +158,7 @@ pub fn dispatch(command: Command, workspace: &Path) -> Result<Outcome> {
         Command::Doctor(a) => doctor(a),
         Command::Run(a) => run(a, workspace),
         Command::Schema(a) => schema(a),
+        Command::Validate(a) => validate(a, workspace),
         Command::Theme(a) => theme(a, workspace),
     }
 }
@@ -292,18 +303,11 @@ fn run(a: RunArgs, workspace: &Path) -> Result<Outcome> {
     // Read every scenario first, so a typo does not surface after minutes of building.
     let scenarios = a.scenarios.iter().map(|p| verify::load_scenario(p)).collect::<Result<Vec<_>>>()?;
     let (mut text, mut artifacts, mut diagnostics, mut reports) = (String::new(), vec![], vec![], vec![]);
-    for s in &scenarios {
-        let r = verify::run(&project, s)?;
+    let app = verify::build(&project)?;
+    for r in verify::parallel(&scenarios, |s| verify::play(&project, &app, s, true))? {
         let _ =
             writeln!(text, "{} {} {} (build {} ms, run {} ms)", r.target, r.scenario, r.status, r.build_ms, r.run_ms);
-        for step in r.steps.iter().filter(|s| s.status != Status::Pass) {
-            let what = serde_json::to_string::<Step>(&step.step).expect("steps serialize");
-            let message = if step.problems.is_empty() { "not reached".into() } else { step.problems.join("; ") };
-            diagnostics.push(
-                Diagnostic::new(&format!("step.{}", step.status), message)
-                    .subject(format!("{} step {} {what}", r.scenario, step.index)),
-            );
-        }
+        diagnostics.extend(step_problems(&r));
         artifacts.extend(r.snapshots.iter().flat_map(|s| [s.image.clone(), s.tree.clone()]));
         artifacts.push(format!(".anui/runs/{}/report.json", r.scenario));
         reports.push(r);
@@ -312,6 +316,47 @@ fn run(a: RunArgs, workspace: &Path) -> Result<Outcome> {
     out.diagnostics = diagnostics;
     out.artifacts = artifacts;
     Ok(out)
+}
+
+fn validate(a: ValidateArgs, workspace: &Path) -> Result<Outcome> {
+    let project = Project::open(workspace)?;
+    let scenarios = a.scenarios.iter().map(|p| verify::load_scenario(p)).collect::<Result<Vec<_>>>()?;
+    let v = validate::validate(&project, &scenarios, a.accept_baseline)?;
+    let mut text = String::new();
+    let mut diagnostics = vec![];
+    for c in &v.checks {
+        let name = serde_json::to_value(c.check).expect("checks serialize");
+        let _ = writeln!(text, "{:11} {:13} {}", c.status, name.as_str().unwrap_or_default(), c.detail);
+    }
+    for f in &v.findings {
+        let name = serde_json::to_value(f.check).expect("checks serialize");
+        let at = if f.sources.is_empty() { "source unknown".into() } else { f.sources.join(" or ") };
+        let place = format!("{} at {at}, in {}/{}", f.element, f.scenario, f.snapshot);
+        diagnostics.push(
+            Diagnostic::new(&format!("check.{}", name.as_str().unwrap_or_default()), &f.message)
+                .subject(place)
+                .fix(&f.repair),
+        );
+    }
+    diagnostics.extend(v.runs.iter().flat_map(step_problems));
+    let mut out = Outcome::new(v.status, &v, text);
+    out.artifacts = v.runs.iter().flat_map(|r| r.snapshots.iter().map(|s| s.image.clone())).collect();
+    out.diagnostics = diagnostics;
+    Ok(out)
+}
+
+/// Steps that did not pass, as diagnostics.
+fn step_problems(r: &verify::RunReport) -> Vec<Diagnostic> {
+    r.steps
+        .iter()
+        .filter(|s| s.status != Status::Pass)
+        .map(|step| {
+            let what = serde_json::to_string::<Step>(&step.step).expect("steps serialize");
+            let message = if step.problems.is_empty() { "not reached".into() } else { step.problems.join("; ") };
+            Diagnostic::new(&format!("step.{}", step.status), message)
+                .subject(format!("{} step {} {what}", r.scenario, step.index))
+        })
+        .collect()
 }
 
 fn schema(a: SchemaArgs) -> Result<Outcome> {

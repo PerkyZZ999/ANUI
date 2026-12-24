@@ -169,7 +169,7 @@ fn play(
     for (step, t) in s.captures.iter().filter(|c| c.0 < end) {
         let tree = tree_at(*t)?
             .ok_or_else(|| Diagnostic::new("adapter.protocol", format!("RUNE wrote no tree for step {step}")))?;
-        session.captures.push(Capture { step: *step, roots: normalize(&tree) });
+        session.captures.push(Capture { step: *step, roots: normalize(&tree), rules: vec![] });
         if let Step::Snapshot(name) = &scenario.steps[*step] {
             job(format!("{name}.log"))
                 .args(["--at", &format!("{t:.3}"), "--snap"])
@@ -210,6 +210,11 @@ fn rect(v: &Value) -> Option<[f64; 4]> {
     Some(out)
 }
 
+/// `inner` fills most of `outer`.
+fn covers(inner: [f64; 4], outer: [f64; 4]) -> bool {
+    inner[2] * inner[3] >= 0.8 * outer[2] * outer[3]
+}
+
 fn union(a: Option<[f64; 4]>, b: [f64; 4]) -> [f64; 4] {
     let Some(a) = a else { return b };
     let (x, y) = (a[0].min(b[0]), a[1].min(b[1]));
@@ -227,6 +232,18 @@ fn normalize(tree: &Value) -> Vec<Node> {
         }
         stack.extend(v["children"].as_array().into_iter().flatten());
     }
+
+    // `inkBounds` never exceeds the box. RUNE reports the rest as a warning: `overflow: <path> <n>pt …`.
+    let spill: BTreeMap<&str, f64> = tree["warnings"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|w| {
+            let mut words = w.as_str()?.strip_prefix("overflow: ")?.split(' ');
+            let (path, by) = (words.next()?, words.next()?.strip_suffix("pt")?);
+            w.as_str()?.ends_with("past its box").then_some((path, by.parse().ok()?))
+        })
+        .collect();
 
     // (path, parent, node) in document order.
     let mut nodes: Vec<(String, Option<usize>, Node)> = vec![];
@@ -267,7 +284,8 @@ fn normalize(tree: &Value) -> Vec<Node> {
             owner
         };
         let Some(node) = index.map(|i| &mut nodes[i].2) else { continue };
-        if node.background.is_none() {
+        // An inner shape, such as the box of a checkbox, is not what the text stands on.
+        if node.background.is_none() && covers(rect(&e["rect"]).unwrap_or_default(), node.bounds) {
             node.background = fill;
         }
         if let Some(t) = text {
@@ -275,7 +293,8 @@ fn normalize(tree: &Value) -> Vec<Node> {
             node.color = e["color"].as_str().map(String::from);
             node.font_size = e["textStyle"]["size"].as_f64();
             node.truncated |= e["textCut"] == true;
-            if let Some(r) = rect(&e["inkBounds"]) {
+            if let Some(mut r) = rect(&e["inkBounds"]) {
+                r[2] += spill.get(path).unwrap_or(&0.0);
                 node.ink = Some(union(node.ink, r));
             }
         }
@@ -345,6 +364,7 @@ mod tests {
                 { "path": "root/save/0", "rect": [20, 12, 40, 16], "text": "Save", "color": "#ffffffff", "inkBounds": [20, 12, 40, 16], "fill": "#00000000" },
                 { "path": "root/saved", "key": "saved", "rect": [10, 40, 80, 20] }
             ],
+            "warnings": ["overflow: root/save/0 12.5pt unwrapped text past its box", "overflow: root 3.0pt past its parent"],
             "accessibility": { "children": [{ "key": "save", "role": "button", "name": "Save", "states": ["disabled"] }] }
         });
         let roots = normalize(&tree);
@@ -354,7 +374,7 @@ mod tests {
         let save = &roots[0].children[0];
         assert_eq!(
             (save.role.as_str(), save.text.as_deref(), save.ink),
-            ("button", Some("Save"), Some([20.0, 12.0, 40.0, 16.0]))
+            ("button", Some("Save"), Some([20.0, 12.0, 52.5, 16.0]))
         );
         assert!(save.states.contains("disabled") && save.background.as_deref() == Some("#4169e1ff"));
     }

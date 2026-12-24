@@ -3,6 +3,7 @@
 //        bun driver.ts --browser        prints the browser it would use
 import { existsSync } from 'node:fs'
 import { extname, join, normalize, sep } from 'node:path'
+import AxeBuilder from '@axe-core/playwright'
 import { chromium, type Page } from 'playwright'
 import { readTree, type Node } from './tree.ts'
 
@@ -12,6 +13,8 @@ type Step =
 interface Request {
   app: string
   out: string
+  /** Run axe-core at each snapshot. */
+  rules: boolean
   scenario: { fixture: string; theme: 'dark' | 'light'; viewport: { width: number; height: number }; steps: Step[] }
 }
 
@@ -39,7 +42,8 @@ const request: Request = await Bun.file(arg).json()
 const { scenario, out } = request
 const ORIGIN = 'http://app.anui.test'
 const browser = await chromium.launch()
-const session: { captures: { step: number; roots: Node[] }[]; stopped?: { step: number; message: string }; environment: object } = {
+interface Rule { rule: string; element: string; message: string; help: string }
+const session: { captures: { step: number; roots: Node[]; rules: Rule[] }[]; stopped?: { step: number; message: string }; environment: object } = {
   captures: [],
   environment: { browser: `chromium ${browser.version()}`, renderer: 'software', scale: 1 },
 }
@@ -59,7 +63,7 @@ try {
   const page = await context.newPage()
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
-  // Time only moves on its own between steps by accident; `wait` moves it by an exact amount.
+  // The clock keeps running; `wait` moves it ahead at once, so long timeouts cost no time.
   await page.clock.install()
   await page.goto(`${ORIGIN}/?fixture=${scenario.fixture}&theme=${scenario.theme}`)
   await page.waitForFunction(() => document.querySelector('[data-anui-id]'), undefined, { timeout: 10_000 }).catch(() => {
@@ -69,7 +73,7 @@ try {
 
   for (const [step, action] of scenario.steps.entries()) {
     if ('snapshot' in action || 'expect' in action) {
-      session.captures.push({ step, roots: await readTree(page) })
+      session.captures.push({ step, roots: await readTree(page), rules: request.rules && 'snapshot' in action ? await rules(page) : [] })
       if ('snapshot' in action) await page.screenshot({ path: join(out, `${action.snapshot}.png`), animations: 'disabled', caret: 'hide' })
       continue
     }
@@ -99,6 +103,19 @@ async function perform(page: Page, action: Exclude<Step, { snapshot: string } | 
   } else if ('key' in action) await page.keyboard.press(action.key)
   else if ('type' in action) await page.keyboard.type(action.type)
   else await page.clock.runFor(action.wait)
+}
+
+/** Rules of axe-core for WCAG 2 A and AA, one entry per element. */
+async function rules(page: Page): Promise<Rule[]> {
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  const out: Rule[] = []
+  for (const v of result.violations) {
+    for (const n of v.nodes) {
+      const element = await page.evaluate((s) => document.querySelector(s)?.closest('[data-anui-id]')?.getAttribute('data-anui-id') ?? s, String(n.target[0]))
+      out.push({ rule: v.id, element, message: v.help, help: v.helpUrl })
+    }
+  }
+  return out
 }
 
 /** Let React render and finite animations finish. */

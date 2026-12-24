@@ -88,7 +88,10 @@ QJsonObject describe(QQuickItem *item)
 void addPaint(QJsonObject &n, QQuickItem *item)
 {
     const auto color = item->property("color");
-    if (item->inherits("QQuickRectangle") && !n.contains(u"background"_s)) {
+    // An inner shape, such as the box of a checkbox, is not what the text stands on.
+    const auto box = n[u"bounds"_s].toArray();
+    const bool covers = item->width() * item->height() >= 0.8 * box[2].toDouble() * box[3].toDouble();
+    if (item->inherits("QQuickRectangle") && covers && !n.contains(u"background"_s)) {
         const auto c = color.value<QColor>();
         if (c.alpha() > 0)
             n[u"background"_s] = hex(c);

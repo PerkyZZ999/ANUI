@@ -92,7 +92,11 @@ function walk(): Node[] {
       ;(owner?.children ?? roots).push(node)
       owner = node
     }
-    if (owner && !owner.background && !fill.endsWith('00')) owner.background = fill
+    if (owner && !owner.background && !fill.endsWith('00')) {
+      // An inner shape, such as the box of a checkbox, is not what the text stands on.
+      const r = el.getBoundingClientRect()
+      if (r.width * r.height >= 0.8 * owner.bounds[2]! * owner.bounds[3]!) owner.background = fill
+    }
     for (const child of el.childNodes) {
       if (child instanceof Element) visit(child, owner)
       else if (child instanceof Text && child.data.trim() && owner && style.visibility !== 'hidden') {

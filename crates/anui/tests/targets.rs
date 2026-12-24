@@ -6,6 +6,7 @@ use anui_core::contract::{Scenario, Status, Step, Target};
 use anui_core::install;
 use anui_core::project::Project;
 use anui_core::registry::Support;
+use anui_core::validate::{Check, validate};
 use anui_core::verify;
 use std::path::{Path, PathBuf};
 
@@ -40,13 +41,17 @@ fn verify_target(target: Target) {
     let project = Project::open(&repo().join("examples").join(target.name())).unwrap();
     let mut names: Vec<_> = std::fs::read_dir(repo().join("scenarios"))
         .unwrap()
-        .map(|e| e.unwrap().path().file_stem().unwrap().to_str().unwrap().to_string())
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.is_file())
+        .map(|p| p.file_stem().unwrap().to_str().unwrap().to_string())
         .collect();
     names.sort();
     assert!(names.contains(&"button".to_string()));
-    let failures: Vec<_> = names
-        .iter()
-        .map(|n| verify::run(&project, &scenario(n)).unwrap())
+    let app = verify::build(&project).unwrap();
+    let scenarios: Vec<_> = names.iter().map(|n| scenario(n)).collect();
+    let failures: Vec<_> = verify::parallel(&scenarios, |s| verify::play(&project, &app, s, true))
+        .unwrap()
+        .into_iter()
         // A gap is accepted only where the component's manifest admits it.
         .filter(|r| r.status != Status::Pass && !(r.status == Status::Unsupported && partial(&r.scenario, target)))
         .map(|r| {
@@ -59,7 +64,7 @@ fn verify_target(target: Target) {
     let mut inert = scenario("button");
     inert.id = "button-inert".into();
     inert.fixture = "button-inert".into();
-    let report = verify::run(&project, &inert).unwrap();
+    let report = verify::play(&project, &app, &inert, false).unwrap();
     let first = report.steps.iter().find(|s| s.status != Status::Pass).expect("an inert button must fail");
     assert_eq!((report.status, first.status), (Status::Fail, Status::Fail));
     assert!(matches!(&first.step, Step::Expect(e) if e.id == "status"), "{first:?}");
@@ -67,24 +72,57 @@ fn verify_target(target: Target) {
     let mut lost = scenario("button");
     lost.id = "button-lost".into();
     lost.steps = vec![Step::Click("nowhere".into()), Step::Snapshot("after".into())];
-    let report = verify::run(&project, &lost).unwrap();
+    let report = verify::play(&project, &app, &lost, false).unwrap();
     assert_eq!(report.steps.iter().map(|s| s.status).collect::<Vec<_>>(), [Status::Fail, Status::NotRun]);
+}
+
+/// Each seeded defect is found on the right element, and the settings application has none.
+fn validate_target(target: Target) {
+    let project = Project::open(&repo().join("examples").join(target.name())).unwrap();
+    let seeded = [
+        ("overflow", Check::Overflow),
+        ("clipping", Check::Clipping),
+        ("overlap", Check::Overlap),
+        ("contrast", Check::Contrast),
+        ("name", Check::Name),
+        ("focus-order", Check::FocusOrder),
+        ("focus-visible", Check::FocusVisible),
+        ("tokens", Check::Tokens),
+    ];
+    let scenarios: Vec<_> = seeded.iter().map(|(n, _)| scenario(&format!("defects/{n}"))).collect();
+    let v = validate(&project, &scenarios, false).unwrap();
+    for (name, check) in seeded {
+        let here: Vec<_> = v.findings.iter().filter(|f| f.scenario == format!("defect-{name}")).collect();
+        assert!(here.iter().any(|f| f.check == check && f.element == "culprit"), "{target} missed `{name}`: {here:#?}");
+        assert!(
+            here.iter().all(|f| f.element == "culprit" && !f.sources.is_empty() && !f.repair.is_empty()),
+            "{here:#?}"
+        );
+    }
+
+    let clean = validate(&project, &[scenario("settings")], true).unwrap();
+    assert!(clean.findings.is_empty(), "{target}: {:#?}", clean.findings);
+    let gaps: Vec<_> = clean.checks.iter().filter(|c| c.status != Status::Pass).map(|c| c.check).collect();
+    assert_eq!(gaps, if target == Target::React { vec![] } else { vec![Check::AxeRules] });
 }
 
 #[test]
 #[ignore = "needs Bun, Node and the Playwright browser"]
 fn react() {
     verify_target(Target::React);
+    validate_target(Target::React);
 }
 
 #[test]
 #[ignore = "needs CMake and Qt 6"]
 fn qml() {
     verify_target(Target::Qml);
+    validate_target(Target::Qml);
 }
 
 #[test]
 #[ignore = "needs Rust 1.99.1 and fetched RUNE sources"]
 fn rune() {
     verify_target(Target::Rune);
+    validate_target(Target::Rune);
 }

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "defect-overflow",
+  "fixture": "defect-overflow",
+  "steps": [
+    {
+      "snapshot": "seeded"
+    }
+  ]
+}

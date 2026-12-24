@@ -19,6 +19,7 @@ pub fn all() -> Vec<(&'static str, String)> {
         ("registry-index", schema_for!(Index)),
         ("scenario", schema_for!(Scenario)),
         ("tree", schema_for!(Tree)),
+        ("validation", schema_for!(crate::validate::Validation)),
     ];
     out.sort_by_key(|(n, _)| *n);
     out.into_iter()

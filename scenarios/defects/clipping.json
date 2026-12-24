@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "defect-clipping",
+  "fixture": "defect-clipping",
+  "steps": [
+    {
+      "snapshot": "seeded"
+    }
+  ]
+}

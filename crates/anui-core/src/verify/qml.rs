@@ -43,7 +43,7 @@ pub fn build_harness(log_dir: &Path) -> Result<PathBuf> {
 
 pub fn drive(project: &Project, app: &Path, scenario: &Scenario, dir: &Path) -> Result<Session> {
     let harness = anui_home()?.join("adapters/qml/build/anui-qml-harness");
-    let request = write_request(dir, app, scenario)?;
+    let request = write_request(dir, app, scenario, false)?;
     Job::new(harness, &project.root, dir.join("driver.log"))
         .args([request])
         .env("QT_QPA_PLATFORM", "offscreen")

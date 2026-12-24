@@ -84,3 +84,10 @@
 - Result: pass locally
 - Evidence: the settings scenario (51 steps) passes on three targets from one specification, with no edits to generated source. 13 kinds of mistake are refused on every target. Regeneration keeps the handlers file and reports edited views.
 - Found by building the output: Qt Quick's own `TextInput` hid ANUI's, so the QML component is now `TextField`.
+
+### 2026-12-24 Slice S8
+- Result: pass locally
+- Evidence: all eight seeded defects are found on the right element on React, QML and RUNE. No finding in the settings application or in any of the 14 other scenarios, on any target.
+- Found by the seeded defects: RUNE reports spilled text only as a warning, so the first version missed it. The capability matrix claimed otherwise and is corrected.
+- Limits: spacing is not compared with tokens, because no target exposes gaps. Baselines are compared on one machine only and are not part of CI. No agent has repaired a defect yet; S10 tests that.
+- Time: all checks for all targets take about 25 s on this machine.

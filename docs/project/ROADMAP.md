@@ -66,7 +66,7 @@ S6 can run beside S4 and S5. Everything else is sequential.
 - Acceptance: every seeded defect is found on three targets, or its check is reported unsupported; the clean application has no findings.
 - Requirements: R-010
 - Main risk: false positives on intentional layers.
-- Status: todo
+- Status: done
 
 ## S9 Deliver reviewable evidence
 - Outcome: a human decides from one offline HTML file.

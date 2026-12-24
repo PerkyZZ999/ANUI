@@ -20,6 +20,18 @@ use std::time::Instant;
 struct Capture {
     step: usize,
     roots: Vec<Node>,
+    #[serde(default)]
+    rules: Vec<RuleViolation>,
+}
+
+/// A broken rule reported by a target's own accessibility engine.
+#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RuleViolation {
+    pub rule: String,
+    pub element: String,
+    pub message: String,
+    pub help: String,
 }
 
 /// Raw result of one driver session.
@@ -58,6 +70,8 @@ pub struct Snapshot {
     /// Paths relative to the project.
     pub image: String,
     pub tree: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rules: Vec<RuleViolation>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
@@ -114,24 +128,66 @@ pub fn planned_commands(project: &Project) -> Vec<String> {
     }
 }
 
-/// Run one scenario against the project and store the evidence under `.anui/runs/<scenario>`.
-pub fn run(project: &Project, scenario: &Scenario) -> Result<RunReport> {
-    check_scenario(scenario)?;
-    let dir = project.fresh_run_dir(&scenario.id)?;
-    let target = project.config.target;
+/// A built application, ready to be played any number of times.
+pub struct App {
+    path: PathBuf,
+    build_ms: u64,
+}
 
+pub fn build(project: &Project) -> Result<App> {
+    let dir = project.fresh_run_dir("build")?;
     let started = Instant::now();
-    let app = match target {
+    let path = match project.config.target {
         Target::React => react::build(project, &dir)?,
         Target::Qml => qml::build(project, &dir)?,
         Target::Rune => rune::build(project, &dir)?,
     };
-    let build_ms = started.elapsed().as_millis() as u64;
+    Ok(App { path, build_ms: started.elapsed().as_millis() as u64 })
+}
+
+/// Build, then play one scenario and store the evidence under `.anui/runs/<scenario>`.
+pub fn run(project: &Project, scenario: &Scenario) -> Result<RunReport> {
+    check_scenario(scenario)?;
+    play(project, &build(project)?, scenario, true)
+}
+
+/// Do independent work on a few threads, and keep the order of the results.
+pub fn parallel<T: Sync, R: Send>(items: &[T], work: impl Fn(&T) -> Result<R> + Sync) -> Result<Vec<R>> {
+    // Each item is a browser or an application; more of them at once only compete.
+    let threads = std::thread::available_parallelism().map_or(1, |n| (n.get() / 3).clamp(1, 4)).min(items.len().max(1));
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let done = std::sync::Mutex::new(vec![]);
+    std::thread::scope(|s| {
+        for _ in 0..threads {
+            s.spawn(|| {
+                while let Some((i, item)) =
+                    Some(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)).and_then(|i| Some((i, items.get(i)?)))
+                {
+                    let result = work(item);
+                    done.lock().expect("no thread panics while holding it").push((i, result));
+                }
+            });
+        }
+    });
+    let mut done = done.into_inner().expect("all threads ended");
+    done.sort_by_key(|d| d.0);
+    done.into_iter().map(|d| d.1).collect()
+}
+
+/// Play one scenario. `rules` also runs the target's accessibility engine at each snapshot,
+/// which takes time.
+pub fn play(project: &Project, app: &App, scenario: &Scenario, rules: bool) -> Result<RunReport> {
+    check_scenario(scenario)?;
+    if scenario.id == "build" {
+        return Err(Diagnostic::new("scenario.invalid", "`build` is a reserved name").subject("id").into());
+    }
+    let dir = project.fresh_run_dir(&scenario.id)?;
+    let target = project.config.target;
     let started = Instant::now();
     let session = match target {
-        Target::React => react::drive(project, &app, scenario, &dir)?,
-        Target::Qml => qml::drive(project, &app, scenario, &dir)?,
-        Target::Rune => rune::drive(project, &app, scenario, &dir)?,
+        Target::React => react::drive(&app.path, scenario, &dir, rules)?,
+        Target::Qml => qml::drive(project, &app.path, scenario, &dir)?,
+        Target::Rune => rune::drive(project, &app.path, scenario, &dir)?,
     };
     let run_ms = started.elapsed().as_millis() as u64;
 
@@ -188,6 +244,7 @@ pub fn run(project: &Project, scenario: &Scenario) -> Result<RunReport> {
                         name: name.clone(),
                         image: project.relative(&image),
                         tree: project.relative(&path),
+                        rules: capture.rules.clone(),
                     });
                 }
                 _ => unreachable!(),
@@ -207,7 +264,7 @@ pub fn run(project: &Project, scenario: &Scenario) -> Result<RunReport> {
         steps,
         snapshots,
         environment: session.environment,
-        build_ms,
+        build_ms: app.build_ms,
         run_ms,
     };
     write_json(&dir.join("report.json"), &report)?;
@@ -269,9 +326,9 @@ fn read_session(path: &Path) -> Result<Session> {
 }
 
 /// Input file for the out-of-process drivers.
-fn write_request(dir: &Path, app: &Path, scenario: &Scenario) -> Result<PathBuf> {
+fn write_request(dir: &Path, app: &Path, scenario: &Scenario, rules: bool) -> Result<PathBuf> {
     let path = dir.join("request.json");
-    write_json(&path, &serde_json::json!({ "app": app, "out": dir, "scenario": scenario }))?;
+    write_json(&path, &serde_json::json!({ "app": app, "out": dir, "rules": rules, "scenario": scenario }))?;
     Ok(path)
 }
 

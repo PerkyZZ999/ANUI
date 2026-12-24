@@ -1,4 +1,5 @@
 mod anui;
+mod defects;
 mod fixtures;
 mod settings;
 

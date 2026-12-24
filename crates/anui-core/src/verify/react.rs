@@ -20,9 +20,9 @@ pub fn build(project: &Project, dir: &Path) -> Result<PathBuf> {
     Ok(project.root.join("dist"))
 }
 
-pub fn drive(_: &Project, dist: &Path, scenario: &Scenario, dir: &Path) -> Result<Session> {
+pub fn drive(dist: &Path, scenario: &Scenario, dir: &Path, rules: bool) -> Result<Session> {
     let adapter = anui_home()?.join("adapters/react");
-    let request = write_request(dir, dist, scenario)?;
+    let request = write_request(dir, dist, scenario, rules)?;
     Job::new("bun", &adapter, dir.join("driver.log"))
         .args(["driver.ts".as_ref(), request.as_os_str()])
         .timeout(90)

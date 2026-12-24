@@ -6,7 +6,7 @@ ANUI helps coding agents build interfaces they can prove work. It renders an app
 
 It runs locally. It needs no AI service, adds no runtime to your application, and leaves plain source in your project.
 
-> **Status: early development.** Verification, design tokens and safe installation work on all three targets. All twelve planned components are ready and can be found by what they are for, and one specification generates a working settings application for all three; validation and review bundles are being built. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
+> **Status: early development.** Verification, design tokens and safe installation work on all three targets. All twelve planned components are ready and can be found by what they are for, and one specification generates a working settings application for all three, and faults in layout, contrast, names, focus and token use are found automatically; review bundles are being built. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
 
 ## Try it
 
@@ -30,7 +30,7 @@ Then play a scenario:
 target/debug/anui run scenarios/button.json --workspace examples/react
 ```
 
-Images, trees and `report.json` are written to `examples/react/.anui/runs/button/`. Add `--json` for one machine-readable result. For RUNE, run `cargo fetch --locked` in `examples/rune` once.
+To look for faults as well, use `validate` in place of `run`. Images, trees and `report.json` are written to `examples/react/.anui/runs/button/`. Add `--json` for one machine-readable result. For RUNE, run `cargo fetch --locked` in `examples/rune` once.
 
 ## Add components to a project
 

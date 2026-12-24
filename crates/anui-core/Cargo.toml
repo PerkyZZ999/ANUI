@@ -10,6 +10,7 @@ publish.workspace = true
 
 [dependencies]
 diffy = "0.5"
+png = "0.18"
 rusqlite = { version = "0.44", features = ["bundled"] }
 schemars.workspace = true
 semver = { version = "1", features = ["serde"] }

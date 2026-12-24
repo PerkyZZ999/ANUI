@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "defect-focus-visible",
+  "fixture": "defect-focus-visible",
+  "steps": [
+    {
+      "snapshot": "seeded"
+    }
+  ]
+}

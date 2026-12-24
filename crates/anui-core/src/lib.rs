@@ -8,6 +8,7 @@ pub mod project;
 pub mod registry;
 pub mod schema;
 pub mod tokens;
+pub mod validate;
 pub mod verify;
 
 pub use contract::{Diagnostic, Envelope, Error, Result, Status};

@@ -1,0 +1,471 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Validation",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "target": {
+      "$ref": "#/$defs/Target"
+    },
+    "status": {
+      "$ref": "#/$defs/Status"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CheckReport"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Finding"
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RunReport"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "target",
+    "status",
+    "checks",
+    "findings",
+    "runs"
+  ],
+  "$defs": {
+    "Target": {
+      "type": "string",
+      "enum": [
+        "react",
+        "qml",
+        "rune"
+      ]
+    },
+    "Status": {
+      "description": "Outcome of a check. Only `Pass` counts as passing.",
+      "type": "string",
+      "enum": [
+        "pass",
+        "unsupported",
+        "not_run",
+        "fail",
+        "error"
+      ]
+    },
+    "CheckReport": {
+      "type": "object",
+      "properties": {
+        "check": {
+          "$ref": "#/$defs/Check"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "detail": {
+          "description": "Findings, or the reason it did not run.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "check",
+        "status",
+        "detail"
+      ]
+    },
+    "Check": {
+      "oneOf": [
+        {
+          "description": "Something sticks out of its container or the window.",
+          "type": "string",
+          "const": "overflow"
+        },
+        {
+          "description": "Text is cut off.",
+          "type": "string",
+          "const": "clipping"
+        },
+        {
+          "description": "Two things that should be apart cover each other.",
+          "type": "string",
+          "const": "overlap"
+        },
+        {
+          "description": "Text is too faint for WCAG 2 AA.",
+          "type": "string",
+          "const": "contrast"
+        },
+        {
+          "description": "A control has no role or accessible name.",
+          "type": "string",
+          "const": "name"
+        },
+        {
+          "description": "The Tab key misses a control, or jumps backward.",
+          "type": "string",
+          "const": "focus_order"
+        },
+        {
+          "description": "Focus cannot be seen.",
+          "type": "string",
+          "const": "focus_visible"
+        },
+        {
+          "description": "A color or text size that is not a design token.",
+          "type": "string",
+          "const": "tokens"
+        },
+        {
+          "description": "axe-core rules, for React.",
+          "type": "string",
+          "const": "axe_rules"
+        },
+        {
+          "description": "The image differs from the accepted one.",
+          "type": "string",
+          "const": "baseline"
+        }
+      ]
+    },
+    "Finding": {
+      "type": "object",
+      "properties": {
+        "check": {
+          "$ref": "#/$defs/Check"
+        },
+        "element": {
+          "description": "ID of the element at fault.",
+          "type": "string"
+        },
+        "scenario": {
+          "type": "string"
+        },
+        "snapshot": {
+          "type": "string"
+        },
+        "message": {
+          "description": "What is wrong, with the measurement.",
+          "type": "string"
+        },
+        "repair": {
+          "description": "What to try first.",
+          "type": "string"
+        },
+        "sources": {
+          "description": "Where the element's ID appears in the project, as `file:line`, most likely place first.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "check",
+        "element",
+        "scenario",
+        "snapshot",
+        "message",
+        "repair"
+      ]
+    },
+    "RunReport": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "scenario": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StepReport"
+          }
+        },
+        "snapshots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Snapshot"
+          }
+        },
+        "environment": true,
+        "buildMs": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "runMs": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "target",
+        "scenario",
+        "status",
+        "steps",
+        "snapshots",
+        "environment",
+        "buildMs",
+        "runMs"
+      ]
+    },
+    "StepReport": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "step": {
+          "$ref": "#/$defs/Step"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "step",
+        "status"
+      ]
+    },
+    "Step": {
+      "oneOf": [
+        {
+          "description": "Press and release the pointer on an element, by ID.",
+          "type": "object",
+          "properties": {
+            "click": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "click"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Press one key: a name from [`KEYS`] or a single printable character.",
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Send text to the focused element.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Let time pass, in milliseconds.",
+          "type": "object",
+          "properties": {
+            "wait": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "wait"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Save an image and a tree under this name.",
+          "type": "object",
+          "properties": {
+            "snapshot": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "snapshot"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Compare one element with what it should be.",
+          "type": "object",
+          "properties": {
+            "expect": {
+              "$ref": "#/$defs/Expect"
+            }
+          },
+          "required": [
+            "expect"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Expect": {
+      "description": "Every given field must match. An absent field is not checked.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "exists": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "focused": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "color": {
+          "description": "`#rrggbbaa`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "background": {
+          "description": "`#rrggbbaa`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "states": {
+          "description": "State names mapped to whether they must be present.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "Snapshot": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "image": {
+          "description": "Paths relative to the project.",
+          "type": "string"
+        },
+        "tree": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuleViolation"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "image",
+        "tree"
+      ]
+    },
+    "RuleViolation": {
+      "description": "A broken rule reported by a target's own accessibility engine.",
+      "type": "object",
+      "properties": {
+        "rule": {
+          "type": "string"
+        },
+        "element": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "help": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rule",
+        "element",
+        "message",
+        "help"
+      ]
+    }
+  }
+}

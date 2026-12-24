@@ -57,6 +57,8 @@ pub enum Command {
     Run(commands::RunArgs),
     /// Check the design tokens, or copy them into the project. `update` rebuilds the theme file.
     Theme(commands::ThemeArgs),
+    /// Play scenarios, then look for faults in layout, contrast, names, focus and token use.
+    Validate(commands::ValidateArgs),
     /// Write the JSON Schemas and the registry index, or check that they are current.
     Schema(commands::SchemaArgs),
 }
@@ -76,6 +78,7 @@ impl Command {
             Command::Doctor(_) => "doctor",
             Command::Run(_) => "run",
             Command::Schema(_) => "schema",
+            Command::Validate(_) => "validate",
             Command::Theme(_) => "theme",
         }
     }

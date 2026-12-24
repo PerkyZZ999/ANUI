@@ -109,16 +109,16 @@ Status: approved 2026-12-24. Slices and acceptance criteria are in [ROADMAP.md](
 - [x] W-092 Test: the settings scenario passes by keyboard on three targets, including theme and dialog; catches broken flows (R-017)
 
 ## S8 Detect defects and guide repair
-- [ ] W-093 Check overflow and clipping from bounds, ink and clip data (R-010)
-- [ ] W-094 Check overlap, allowing declared layers such as Dialog, Select and Toast (R-010)
-- [ ] W-095 Check contrast from resolved tokens and native colors (R-010)
-- [ ] W-096 Check focus order, focus visibility and accessible names (R-010)
-- [ ] W-097 Check colors and spacing against theme tokens where the target exposes them (R-010)
-- [ ] W-098 Add findings with element, measurement, source location and suggested repair (R-010)
-- [ ] W-099 Create seeded defects for each check on three targets (R-010)
-- [ ] W-100 Test: every seeded defect is found and the clean fixture has none; catches blind and noisy checks (R-010)
-- [ ] W-101 Compare screenshots with per-target baselines and documented tolerances (R-010)
-- [ ] W-102 Add `anui validate` with capability-aware results (R-010)
+- [x] W-093 Check overflow and clipping from bounds, ink and clip data (R-010)
+- [x] W-094 Check overlap, allowing declared layers such as Dialog, Select and Toast (R-010)
+- [x] W-095 Check contrast from resolved tokens and native colors (R-010)
+- [x] W-096 Check focus order, focus visibility and accessible names (R-010)
+- [x] W-097 Check colors and spacing against theme tokens where the target exposes them (R-010)
+- [x] W-098 Add findings with element, measurement, source location and suggested repair (R-010)
+- [x] W-099 Create seeded defects for each check on three targets (R-010)
+- [x] W-100 Test: every seeded defect is found and the clean fixture has none; catches blind and noisy checks (R-010)
+- [x] W-101 Compare screenshots with per-target baselines and documented tolerances (R-010)
+- [x] W-102 Add `anui validate` with capability-aware results (R-010)
 
 ## S9 Deliver reviewable evidence
 - [ ] W-103 Write bundle.json with hashes, versions, fixture settings and all five check states (R-011)
