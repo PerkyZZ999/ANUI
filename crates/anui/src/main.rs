@@ -35,6 +35,10 @@ struct Global {
 pub enum Command {
     /// Create anui.json in an existing project.
     Init(commands::InitArgs),
+    /// Find components by what they are for. Works offline.
+    Search(commands::SearchArgs),
+    /// Read about components within a byte budget.
+    Context(commands::ContextArgs),
     /// Plan the installation of components. Nothing changes until `apply`.
     Add(commands::AddArgs),
     /// Plan moving every installed component to the registry's version.
@@ -59,6 +63,8 @@ impl Command {
     fn name(&self) -> &'static str {
         match self {
             Command::Init(_) => "init",
+            Command::Search(_) => "search",
+            Command::Context(_) => "context",
             Command::Add(_) => "add",
             Command::Update(_) => "update",
             Command::Apply(_) => "apply",

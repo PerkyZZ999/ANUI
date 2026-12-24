@@ -91,12 +91,12 @@ Status: approved 2026-12-24. Slices and acceptance criteria are in [ROADMAP.md](
 - [x] W-078 Add a scenario clock so Toast timeout is deterministic (R-007)
 
 ## S6 Find components within a budget
-- [ ] W-079 Build the in-memory full-text index and typed relationship lookup (R-008)
-- [ ] W-080 Rank by intent, target support and constraints, returning rationale and limitations (R-008)
-- [ ] W-081 Test: a fixed query set returns expected components first; catches ranking regressions (R-008)
-- [ ] W-082 Implement context levels L0 to L4 with byte budget, pagination and deduplication (R-008)
-- [ ] W-083 Test: the smallest budget still returns critical constraints and a truncation notice; catches hidden limits (R-008)
-- [ ] W-084 Add `anui search` and `context` with target filtering (R-008)
+- [x] W-079 Build the in-memory full-text index and typed relationship lookup (R-008)
+- [x] W-080 Rank by intent, target support and constraints, returning rationale and limitations (R-008)
+- [x] W-081 Test: a fixed query set returns expected components first; catches ranking regressions (R-008)
+- [x] W-082 Implement context levels L0 to L4 with byte budget, pagination and deduplication (R-008)
+- [x] W-083 Test: the smallest budget still returns critical constraints and a truncation notice; catches hidden limits (R-008)
+- [x] W-084 Add `anui search` and `context` with target filtering (R-008)
 
 ## S7 Compose the settings application
 - [ ] W-085 Define the composition schema and validate it against component contracts (R-009)

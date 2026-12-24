@@ -6,7 +6,7 @@ ANUI helps coding agents build interfaces they can prove work. It renders an app
 
 It runs locally. It needs no AI service, adds no runtime to your application, and leaves plain source in your project.
 
-> **Status: early development.** Verification, design tokens and safe installation work on all three targets. All twelve planned components are ready; discovery and review bundles are being built. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
+> **Status: early development.** Verification, design tokens and safe installation work on all three targets. All twelve planned components are ready and can be found by what they are for; composition, validation and review bundles are being built. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
 
 ## Try it
 
@@ -38,10 +38,12 @@ In an existing React, QML or RUNE project:
 
 ```bash
 anui init --target react
-anui add button
+anui search confirm before deleting
+anui context dialog
+anui add dialog
 ```
 
-`add` prints a plan with a digest and changes nothing. `anui apply <digest>` carries it out. The source is then yours to edit: `anui update` merges registry changes into your edits, or reports a conflict and writes nothing. `anui undo` reverses the last apply.
+`context` gives an agent what it needs to use a component, within a byte budget. `add` prints a plan with a digest and changes nothing. `anui apply <digest>` carries it out. The source is then yours to edit: `anui update` merges registry changes into your edits, or reports a conflict and writes nothing. `anui undo` reverses the last apply.
 
 ## Exit codes
 

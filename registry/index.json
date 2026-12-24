@@ -73,9 +73,9 @@
     },
     "select": {
       "version": "0.1.0",
-      "digest": "cc953c219e2b88ac637f8cbbd936b82ee9cccdfee10902bdae2bc57eac4f8a20",
+      "digest": "502304b5eab16e05730d8068cc73d896f1d2eb96c50bc1322464135e677cab59",
       "files": {
-        "component.json": "c9501c27ad3a851c9e391c56c434020468edd68a1ca5872cc04f5ae9ec1366ed",
+        "component.json": "6dcbc6eeaa4e9c8c1f285b90429c8f71576a11055015c247efbdb73dd54ad763",
         "qml/Select.qml": "1323d0696d1dfa822e19849b55beb321c0b75a0bf22ce19b7882dbc077b49431",
         "react/select.tsx": "21e86eedd4bc0fb8c1fc591d34130ed5d2e87097c8221f7f1c8a773d08efa5fc",
         "rune/select.rs": "a3143e3b72eed2e9b041e4b86c69cd6c1d72d428a442fdc310f4257cf761edd4"

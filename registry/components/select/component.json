@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "select",
   "version": "0.1.0",
-  "intent": "Choose one of a few known options.",
+  "intent": "Pick one option from a short list, such as a language or a time zone.",
   "aliases": [
     "dropdown",
     "combobox",

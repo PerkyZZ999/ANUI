@@ -52,7 +52,7 @@ S6 can run beside S4 and S5. Everything else is sequential.
 - Acceptance: the fixed query set ranks correctly; the smallest budget keeps critical constraints.
 - Requirements: R-008
 - Main risk: low; the registry is small.
-- Status: todo
+- Status: done
 
 ## S7 Compose the settings application
 - Outcome: one specification generates a working settings application on three targets.

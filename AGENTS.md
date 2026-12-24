@@ -6,7 +6,7 @@ ANUI verifies and supplies UI for React, QML and RUNE. Data flow: scenario → a
 
 | Path | Content |
 |---|---|
-| `crates/anui-core` | All logic. `contract` (types), `project` (`anui.json`), `verify` (adapters, checks), `tokens` (DTCG compiler), `registry` (manifests, digests), `install` (plans, transactions, merge), `schema` |
+| `crates/anui-core` | All logic. `contract` (types), `project` (`anui.json`), `verify` (adapters, checks), `tokens` (DTCG compiler), `discover` (search, context), `registry` (manifests, digests), `install` (plans, transactions, merge), `schema` |
 | `crates/anui` | CLI only: parse, call one core function, print |
 | `adapters/react` | Playwright driver (Bun, TypeScript) |
 | `adapters/qml` | C++ harness (CMake). `build/` is generated |
@@ -37,7 +37,8 @@ ANUI_BLESS=1 cargo test -p anui-core golden            # accept reviewed changes
 2. Add a fixture with the same name to `examples/react/src/fixtures.tsx`, `examples/qml/fixtures/` and `examples/rune/src/fixtures.rs`.
 3. Write `scenarios/<id>.json`. It must check a role and a name, and use pointer and keyboard.
 4. Run `anui schema`, then `anui add <id> --allow-deps --apply --workspace examples/<target>` for each target.
-5. Run the scenario on each target and **look at the images**. They show faults that no assertion covers.
+5. If people would use other words for it, add them to `aliases` and to the query set in `discover.rs`.
+6. Run the scenario on each target and **look at the images**. They show faults that no assertion covers.
 
 Icons come from `scripts/icons.ts`. Do not edit the icon component by hand.
 

@@ -3,6 +3,7 @@
 use crate::{Command, Outcome};
 use anui_core::contract::Context;
 use anui_core::contract::{Step, Target};
+use anui_core::discover::{self, Level};
 use anui_core::install::{self, Action, Plan, Request};
 use anui_core::project::{Project, anui_home};
 use anui_core::registry;
@@ -54,6 +55,36 @@ pub struct InitArgs {
 }
 
 #[derive(Args)]
+pub struct SearchArgs {
+    /// What the interface needs, in your own words. Lists everything when omitted.
+    query: Vec<String>,
+    /// Only components that work on this target. Taken from anui.json when there is one.
+    #[arg(long)]
+    target: Option<Target>,
+    #[arg(long, default_value_t = 5)]
+    limit: usize,
+}
+
+#[derive(Args)]
+pub struct ContextArgs {
+    /// Component IDs.
+    #[arg(required = true)]
+    components: Vec<String>,
+    /// L0 purpose and rules, L1 contract, L2 native usage, L3 behavior, L4 source.
+    #[arg(long, default_value = "L2")]
+    level: Level,
+    /// Most bytes to return. Four bytes are roughly one token of English.
+    #[arg(long, default_value_t = 16_000)]
+    budget: usize,
+    /// Continue from the `next` value of an earlier result.
+    #[arg(long, default_value_t = 0)]
+    start: usize,
+    /// Taken from anui.json when omitted.
+    #[arg(long)]
+    target: Option<Target>,
+}
+
+#[derive(Args)]
 pub struct AddArgs {
     /// Component IDs.
     #[arg(required = true)]
@@ -87,6 +118,8 @@ pub struct ApplyArgs {
 pub fn dispatch(command: Command, workspace: &Path) -> Result<Outcome> {
     match command {
         Command::Init(a) => init(a, workspace),
+        Command::Search(a) => search(a, workspace),
+        Command::Context(a) => context(a, workspace),
         Command::Add(a) => plan(a.components, false, a.plan, workspace),
         Command::Update(a) => plan(vec![], true, a.plan, workspace),
         Command::Apply(a) => {
@@ -111,6 +144,62 @@ fn init(a: InitArgs, workspace: &Path) -> Result<Outcome> {
     let text = format!("created anui.json for {}; components go to {}", config.target, config.dir());
     let mut out = Outcome::new(Status::Pass, &config, text);
     out.artifacts = vec!["anui.json".into()];
+    Ok(out)
+}
+
+/// The project's target, unless the caller named one or there is no project.
+fn target(given: Option<Target>, workspace: &Path) -> Result<Option<Target>> {
+    match (given, Project::open(workspace)) {
+        (Some(t), _) => Ok(Some(t)),
+        (None, Ok(p)) => Ok(Some(p.config.target)),
+        (None, Err(e)) if e.0[0].code == "project.missing" => Ok(None),
+        (None, Err(e)) => Err(e),
+    }
+}
+
+fn search(a: SearchArgs, workspace: &Path) -> Result<Outcome> {
+    let target = target(a.target, workspace)?;
+    // One more than asked for, to tell whether results were cut.
+    let mut hits = discover::search(&install::open_registry()?, &a.query.join(" "), target, a.limit.saturating_add(1))?;
+    let truncated = hits.len() > a.limit;
+    hits.truncate(a.limit);
+    let mut text = String::new();
+    for h in &hits {
+        let _ = writeln!(text, "{} {}: {}\n  {}", h.id, h.version, h.intent, h.rationale);
+        for l in &h.limitations {
+            let _ = writeln!(text, "  - {l}");
+        }
+        for o in &h.alternatives {
+            let _ = writeln!(text, "  or {} {}", o.id, o.when);
+        }
+    }
+    let mut out = Outcome::new(Status::Pass, json!({ "hits": hits, "target": target, "truncated": truncated }), text);
+    if hits.is_empty() {
+        out.diagnostics.push(
+            Diagnostic::new("search.empty", "no component matches")
+                .fix("use other words, or list everything with `anui search --limit 50`"),
+        );
+    } else if truncated {
+        out.diagnostics.push(
+            Diagnostic::new("search.truncated", format!("more than {} components match", a.limit)).fix("raise --limit"),
+        );
+    }
+    Ok(out)
+}
+
+fn context(a: ContextArgs, workspace: &Path) -> Result<Outcome> {
+    let target = target(a.target, workspace)?
+        .ok_or_else(|| Diagnostic::new("target.missing", "which target?").fix("pass --target react, qml or rune"))?;
+    let pack = discover::context(&install::open_registry()?, &a.components, target, a.level, a.budget, a.start)?;
+    let text = pack.text.clone();
+    let mut out = Outcome::new(Status::Pass, &pack, text);
+    if let Some(next) = pack.next {
+        let message = format!("left out for lack of space: {}", pack.omitted.join(", "));
+        out.diagnostics.push(
+            Diagnostic::new("context.truncated", message)
+                .fix(format!("continue with --start {next}, or raise --budget")),
+        );
+    }
     Ok(out)
 }
 

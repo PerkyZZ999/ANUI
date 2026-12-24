@@ -4,6 +4,12 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### S6: Find components within a budget (2026-12-24)
+
+**Added**
+- `anui search` finds components by what they are for. Results give the reason, the rules, the gaps on the chosen target, and alternatives. It works offline.
+- `anui context` describes components at five levels of detail within a byte budget. Rules and target gaps are never cut; anything left out is listed, with the way to continue.
+
 ### S5: Add surfaces and overlays (2026-12-24)
 
 **Added**

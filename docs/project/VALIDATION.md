@@ -74,3 +74,8 @@
 - Result: pass locally
 - Evidence: 13 scenarios on three targets. All pass, except `text-input` and `dialog` on QML, each `unsupported` for one state that the manifest declares.
 - CI on S3: all four jobs passed.
+
+### 2026-12-24 Slice S6
+- Result: pass locally
+- Evidence: 16 everyday queries each find the expected component first. A small budget keeps every rule, lists what it left out, and following the pages returns each section once.
+- Measured: a search takes about 5 ms. Native usage of all 12 components is 9.6 KB for React; with full source it is 27 KB.
