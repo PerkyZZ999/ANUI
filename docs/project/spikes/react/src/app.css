@@ -1,0 +1,4 @@
+@import "tailwindcss";
+:root{--anui-canvas:#fafafa;--anui-surface:#fff;--anui-text:#17181c;--anui-accent:#4169e1;--anui-on-accent:#fff}
+[data-theme=dark]{--anui-canvas:#0c0d10;--anui-surface:#15171c;--anui-text:#f4f4f5}
+@theme inline{--color-canvas:var(--anui-canvas);--color-surface:var(--anui-surface);--color-fg:var(--anui-text);--color-accent:var(--anui-accent);--color-on-accent:var(--anui-on-accent)}

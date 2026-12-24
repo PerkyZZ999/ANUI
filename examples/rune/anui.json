@@ -1,0 +1,1 @@
+{ "schemaVersion": 1, "target": "rune", "app": { "bin": "anui-example-rune" } }

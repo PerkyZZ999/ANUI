@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tree",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "target": {
+      "$ref": "#/$defs/Target"
+    },
+    "viewport": {
+      "$ref": "#/$defs/Viewport"
+    },
+    "roots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Node"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "target",
+    "viewport",
+    "roots"
+  ],
+  "$defs": {
+    "Target": {
+      "type": "string",
+      "enum": [
+        "react",
+        "qml",
+        "rune"
+      ]
+    },
+    "Viewport": {
+      "description": "Logical pixels. Scale is always 1.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "height": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ]
+    },
+    "Node": {
+      "description": "One element, in the same terms on every target. Bounds are `[x, y, width, height]` in\nlogical pixels from the top left corner of the window.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "role": {
+          "description": "ARIA role name, or `none` when the element has no semantics.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "text": {
+          "description": "Text this element paints itself, without its children.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bounds": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "ink": {
+          "description": "Area covered by the element's own painted text.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "states": {
+          "description": "`checked`, `disabled`, `expanded`, `selected`, `invalid`, `readonly`, `modal`.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "focusable": {
+          "type": "boolean"
+        },
+        "focused": {
+          "type": "boolean"
+        },
+        "clips": {
+          "description": "The element hides what its children paint outside its bounds.",
+          "type": "boolean",
+          "default": false
+        },
+        "truncated": {
+          "description": "The element's text was shortened with an ellipsis or cut.",
+          "type": "boolean",
+          "default": false
+        },
+        "color": {
+          "description": "Text color as `#rrggbbaa`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "background": {
+          "description": "Fill color as `#rrggbbaa`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fontSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Node"
+          }
+        },
+        "native": {
+          "description": "Target data with no shared meaning, passed through unchanged."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role",
+        "bounds",
+        "visible",
+        "focusable",
+        "focused"
+      ]
+    }
+  }
+}

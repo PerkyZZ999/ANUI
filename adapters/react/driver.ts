@@ -1,0 +1,116 @@
+// Plays one ANUI scenario against a built web application.
+// Usage: bun driver.ts <request.json>   writes session.json and images next to it
+//        bun driver.ts --browser        prints the browser it would use
+import { existsSync } from 'node:fs'
+import { extname, join, normalize, sep } from 'node:path'
+import { chromium, type Page } from 'playwright'
+import { readTree, type Node } from './tree.ts'
+
+type Step =
+  | { click: string } | { key: string } | { type: string } | { wait: number }
+  | { snapshot: string } | { expect: { id: string } }
+interface Request {
+  app: string
+  out: string
+  scenario: { fixture: string; theme: 'dark' | 'light'; viewport: { width: number; height: number }; steps: Step[] }
+}
+
+const MIME: Record<string, string> = {
+  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.ttf': 'font/ttf', '.woff2': 'font/woff2',
+}
+
+const arg = process.argv[2]
+if (arg === '--browser') {
+  const path = chromium.executablePath()
+  // The headless shell is a separate download that executablePath() does not report.
+  const shell = path.replace(/chromium-(\d+)/, 'chromium_headless_shell-$1')
+  const root = shell.slice(0, shell.search(/chromium_headless_shell-\d+/) + (shell.match(/chromium_headless_shell-\d+/)?.[0].length ?? 0))
+  if (!existsSync(root)) {
+    console.error(`Playwright browser is not installed: ${root}`)
+    process.exit(1)
+  }
+  console.log(root)
+  process.exit(0)
+}
+if (!arg) throw new Error('usage: driver.ts <request.json>')
+
+const request: Request = await Bun.file(arg).json()
+const { scenario, out } = request
+const ORIGIN = 'http://app.anui.test'
+const browser = await chromium.launch()
+const session: { captures: { step: number; roots: Node[] }[]; stopped?: { step: number; message: string }; environment: object } = {
+  captures: [],
+  environment: { browser: `chromium ${browser.version()}`, renderer: 'software', scale: 1 },
+}
+
+try {
+  const context = await browser.newContext({
+    viewport: scenario.viewport, deviceScaleFactor: 1, locale: 'en-US', timezoneId: 'UTC',
+    colorScheme: scenario.theme, reducedMotion: 'reduce',
+  })
+  // The page can only reach its own build output. Everything else is refused.
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url())
+    const path = normalize(join(request.app, decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname)))
+    if (url.origin !== ORIGIN || !path.startsWith(request.app + sep) || !existsSync(path)) return route.abort()
+    await route.fulfill({ path, contentType: MIME[extname(path)] ?? 'application/octet-stream' })
+  })
+  const page = await context.newPage()
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto(`${ORIGIN}/?fixture=${scenario.fixture}&theme=${scenario.theme}`)
+  await page.waitForFunction(() => document.querySelector('[data-anui-id]'), undefined, { timeout: 10_000 }).catch(() => {
+    throw new Error(`the application rendered no element with data-anui-id. ${errors.join('; ')}`)
+  })
+  await page.evaluate(() => document.fonts.ready)
+
+  for (const [step, action] of scenario.steps.entries()) {
+    if ('snapshot' in action || 'expect' in action) {
+      session.captures.push({ step, roots: await readTree(page) })
+      if ('snapshot' in action) await page.screenshot({ path: join(out, `${action.snapshot}.png`), animations: 'disabled', caret: 'hide' })
+      continue
+    }
+    try {
+      await perform(page, action)
+    } catch (e) {
+      session.stopped = { step, message: String(e instanceof Error ? e.message : e).split('\n')[0]! }
+      break
+    }
+    await settle(page)
+  }
+  if (errors.length) console.error(errors.join('\n'))
+} finally {
+  await browser.close()
+}
+await Bun.write(join(out, 'session.json'), JSON.stringify(session))
+
+async function perform(page: Page, action: Exclude<Step, { snapshot: string } | { expect: { id: string } }>) {
+  if ('click' in action) {
+    const target = page.locator(`[data-anui-id="${CSS_ESCAPE(action.click)}"]`)
+    if ((await target.count()) === 0) throw new Error(`cannot click \`${action.click}\`: no such element`)
+    // Real pointer events at the center, without Playwright's scroll and enabled checks, so that
+    // disabled controls can be tested too.
+    const box = await target.first().boundingBox()
+    if (!box) throw new Error(`cannot click \`${action.click}\`: it is not visible`)
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  } else if ('key' in action) await page.keyboard.press(action.key)
+  else if ('type' in action) await page.keyboard.type(action.type)
+  else await page.waitForTimeout(action.wait)
+}
+
+/** Let React render and finite animations finish. */
+async function settle(page: Page) {
+  await page.evaluate(async () => {
+    const frame = () => new Promise((r) => requestAnimationFrame(r))
+    await frame()
+    await frame()
+    const finite = document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+    await Promise.race([Promise.allSettled(finite.map((a) => a.finished)), new Promise((r) => setTimeout(r, 1000))])
+    await frame()
+  })
+}
+
+function CSS_ESCAPE(s: string) {
+  return s.replace(/["\\]/g, '\\$&')
+}

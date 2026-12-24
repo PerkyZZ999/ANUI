@@ -1,0 +1,47 @@
+# Validation
+
+### 2026-12-24 Gate 0, Intake
+- Result: pass
+- Evidence: the folder held only `docs/PROJECT_BRIEF.md` and `docs/PROJECT_SPECIFICATIONS.md`; both read in full and unchanged. Not a git repository. `STATE.md` records profile, goal and next action.
+- Follow-up: none
+
+### 2026-12-24 Spike, React
+- Result: pass
+- Evidence: `node check.mjs`, exit 0. Repeat hash equal, tree with bounds, Tab and Space, click, theme, seeded overflow found, no axe violations. `spikes/evidence/react.json`.
+- Follow-up: ran on headless shell 1255 because build 1260 is not installed. The first run failed for that reason.
+
+### 2026-12-24 Spike, QML
+- Result: pass
+- Evidence: harness exit 0; `qmltestrunner` 6 passed, 0 failed, with no display variables. `spikes/evidence/qml.json`.
+- Follow-up: the first harness missed the seeded defect; fixed by separating item and ink rectangles. GPU rendering not tested.
+
+### 2026-12-24 Spike, RUNE at `fe9b5cf`
+- Result: pass
+- Evidence: built offline in a sandbox; three identical render hashes; tap, Tab with Enter, and Space each changed the state; overflow in `warnings`. `spikes/evidence/rune-*.json`.
+- Follow-up: upstream tests fail at this commit. Runtime theme change not tested.
+
+### 2026-12-24 Spike, Code Mode engine and search
+- Result: pass
+- Evidence: four resource attacks stopped, no host globals, FTS5 query correct. `spikes/evidence/sandbox.txt`.
+- Follow-up: ran in-process. Child process, Landlock and seccomp are untested design.
+
+### 2026-12-24 Gate 2, Discovery
+- Result: pass, go-with-conditions
+- Evidence: five risks with mitigations in `BRIEF.md`; sources and labels in `CAPABILITIES.md`; no show-stopper found.
+- Follow-up: conditions listed in `BRIEF.md`
+
+### 2026-12-24 Gates 1, 3, 4 and 5
+- Result: pass
+- Evidence: the human answered "Approve, start S1" to the combined checkpoint, which locks the proposed decisions. They supplied the GitHub repository and asked for an autonomous build with one commit per slice.
+- Follow-up: none
+
+### 2026-12-24 Planning artifacts
+- Result: pass
+- Evidence: all relative links and anchors resolve; every cited ID exists; all 17 requirements map to a slice and to work items; 127 work items are 25 words or fewer. The saved React, QML and RUNE spikes were rebuilt from fresh copies and gave identical output.
+- Follow-up: none
+
+### 2026-12-24 Slice S1
+- Result: pass locally; CI result recorded with S2
+- Evidence: format and Clippy clean; 10 unit tests; target tests `react`, `qml` and `rune` pass. Each also proves that a button without a handler fails and that a missing element stops the run. `cargo deny check` clean.
+- Finding: Qt buttons ignore Enter. Fixed in the QML component.
+- Incident: installing Playwright's browser removed build 1255, which a global install used. It was restored and checked. `doctor` now recommends `PLAYWRIGHT_SKIP_BROWSER_GC=1`.

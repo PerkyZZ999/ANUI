@@ -1,0 +1,149 @@
+{
+    "a11y": {
+        "bounds": [
+            2,
+            2,
+            640,
+            400
+        ],
+        "children": [
+            {
+                "actions": [
+                ],
+                "bounds": [
+                    162,
+                    129,
+                    320,
+                    145
+                ],
+                "children": [
+                    {
+                        "actions": [
+                            "Press",
+                            "Set Focus"
+                        ],
+                        "bounds": [
+                            178,
+                            222,
+                            288,
+                            36
+                        ],
+                        "focusable": true,
+                        "focused": false,
+                        "id": "save",
+                        "name": "Save changes",
+                        "role": "Button"
+                    }
+                ],
+                "focusable": false,
+                "focused": false,
+                "id": "card",
+                "name": "Preferences",
+                "role": "Grouping"
+            }
+        ],
+        "focusable": false,
+        "focused": false,
+        "id": "",
+        "name": "",
+        "role": "Window"
+    },
+    "deterministic": true,
+    "dpr": 1,
+    "focusAfterTab": "save",
+    "graphicsApi": 1,
+    "items": [
+        {
+            "bounds": [
+                0,
+                0,
+                640,
+                400
+            ],
+            "focusable": false,
+            "id": "root",
+            "type": "App_QMLTYPE_2",
+            "visible": true
+        },
+        {
+            "bounds": [
+                160,
+                127,
+                320,
+                145
+            ],
+            "focusable": false,
+            "id": "card",
+            "type": "QQuickRectangle",
+            "visible": true
+        },
+        {
+            "bounds": [
+                176,
+                143,
+                288,
+                113
+            ],
+            "focusable": false,
+            "id": "column",
+            "type": "QQuickColumn",
+            "visible": true
+        },
+        {
+            "bounds": [
+                176,
+                143,
+                100.09375,
+                25
+            ],
+            "focusable": false,
+            "id": "title",
+            "type": "QQuickText",
+            "visible": true
+        },
+        {
+            "bounds": [
+                176,
+                184,
+                115.6875,
+                20
+            ],
+            "focusable": false,
+            "id": "status",
+            "type": "QQuickText",
+            "visible": true
+        },
+        {
+            "bounds": [
+                176,
+                220,
+                288,
+                36
+            ],
+            "focusable": true,
+            "id": "save",
+            "type": "Button_QMLTYPE_1",
+            "visible": true
+        }
+    ],
+    "platform": "offscreen",
+    "savedByClick": true,
+    "savedByKey": true,
+    "seededOverflow": [
+        {
+            "bounds": [
+                176,
+                184,
+                460.125,
+                20
+            ],
+            "focusable": false,
+            "id": "status",
+            "inkOverflows": "column",
+            "overflows": "column",
+            "type": "QQuickText",
+            "visible": true
+        }
+    ],
+    "themeChanges": true
+}

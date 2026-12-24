@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.21)
+project(anui_spike_qml LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 Test)
+add_executable(harness main.cpp)
+target_link_libraries(harness PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Test)

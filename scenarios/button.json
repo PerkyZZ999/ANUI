@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "button",
+  "fixture": "button",
+  "steps": [
+    { "snapshot": "initial" },
+    { "expect": { "id": "save", "role": "button", "name": "Save", "focused": false } },
+    { "expect": { "id": "status", "role": "status", "text": "Pressed 0" } },
+    { "click": "save" },
+    { "expect": { "id": "status", "text": "Pressed 1" } },
+    { "key": "Space" },
+    { "expect": { "id": "status", "text": "Pressed 2" } },
+    { "key": "Enter" },
+    { "expect": { "id": "status", "text": "Pressed 3" } },
+    { "expect": { "id": "save", "focused": true } },
+    { "snapshot": "focused" }
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "t": 0.0,
+  "anim_t": 0.0,
+  "viewport": [
+    640.0,
+    400.0
+  ],
+  "scale": 2.0,
+  "dark_system": true,
+  "reduced_motion": false,
+  "time_scale": 1.0,
+  "animating": false,
+  "elements": [
+    {
+      "path": "root",
+      "role": "group",
+      "rect": [
+        0.0,
+        0.0,
+        640.0,
+        400.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#0c0d10ff",
+      "key": "root",
+      "baseline": 162.25
+    },
+    {
+      "path": "root/card",
+      "role": "group",
+      "rect": [
+        160.0,
+        133.75,
+        320.0,
+        132.5
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 8.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#15171cff",
+      "key": "card",
+      "label": "Preferences",
+      "baseline": 162.25
+    },
+    {
+      "path": "root/card/title",
+      "role": "heading",
+      "rect": [
+        176.0,
+        149.75,
+        288.0,
+        16.25
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "title",
+      "text": "Preferences",
+      "color": "#f4f4f5ff",
+      "textStyle": {
+        "size": 13.0,
+        "weight": 600.0,
+        "lineHeight": 16.25,
+        "tracking": 0.0,
+        "italic": false,
+        "family": "Inter"
+      },
+      "textSize": [
+        76.3,
+        16.25
+      ],
+      "baseline": 162.25,
+      "inkBounds": [
+        176.0,
+        149.75,
+        76.29,
+        16.25
+      ]
+    },
+    {
+      "path": "root/card/status",
+      "role": "status",
+      "rect": [
+        176.0,
+        182.0,
+        288.0,
+        16.25
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "status",
+      "text": "Unsaved changes in appearance, notifications and keyboard shortcuts",
+      "color": "#f4f4f5ff",
+      "textStyle": {
+        "size": 13.0,
+        "weight": 400.0,
+        "lineHeight": 16.25,
+        "tracking": 0.0,
+        "italic": false,
+        "family": "Inter"
+      },
+      "textSize": [
+        433.09,
+        16.25
+      ],
+      "baseline": 194.5,
+      "inkBounds": [
+        176.0,
+        182.0,
+        288.0,
+        16.25
+      ]
+    },
+    {
+      "path": "root/card/save",
+      "role": "button",
+      "rect": [
+        176.0,
+        214.25,
+        288.0,
+        36.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 6.0,
+      "focusable": true,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#4169e1ff",
+      "key": "save",
+      "label": "Save changes",
+      "baseline": 236.63
+    },
+    {
+      "path": "root/card/save/save-label",
+      "role": "text",
+      "rect": [
+        276.88,
+        224.13,
+        86.25,
+        16.25
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "save-label",
+      "text": "Save changes",
+      "color": "#ffffffff",
+      "textStyle": {
+        "size": 13.0,
+        "weight": 400.0,
+        "lineHeight": 16.25,
+        "tracking": 0.0,
+        "italic": false,
+        "family": "Inter"
+      },
+      "textSize": [
+        86.25,
+        16.25
+      ],
+      "baseline": 236.63,
+      "inkBounds": [
+        276.88,
+        224.13,
+        86.25,
+        16.25
+      ]
+    }
+  ],
+  "warnings": [
+    "overflow: root/card/status 145.1pt unwrapped text past its box"
+  ],
+  "title": "ANUI spike",
+  "accessibility": {
+    "bounds": [
+      0.0,
+      0.0,
+      640.0,
+      400.0
+    ],
+    "children": [
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          640.0,
+          400.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              160.0,
+              133.8,
+              320.0,
+              132.5
+            ],
+            "children": [
+              {
+                "bounds": [
+                  176.0,
+                  149.8,
+                  288.0,
+                  16.3
+                ],
+                "key": "title",
+                "name": "Preferences",
+                "role": "heading"
+              },
+              {
+                "bounds": [
+                  176.0,
+                  182.0,
+                  288.0,
+                  16.3
+                ],
+                "key": "status",
+                "name": "Unsaved changes in appearance, notifications and keyboard shortcuts",
+                "role": "status",
+                "states": [
+                  "live-polite"
+                ]
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus"
+                ],
+                "bounds": [
+                  176.0,
+                  214.3,
+                  288.0,
+                  36.0
+                ],
+                "key": "save",
+                "name": "Save changes",
+                "role": "button"
+              }
+            ],
+            "key": "card",
+            "name": "Preferences",
+            "role": "group"
+          }
+        ],
+        "key": "root",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "role": "status",
+        "states": [
+          "live-polite"
+        ]
+      }
+    ],
+    "name": "ANUI spike",
+    "role": "window"
+  }
+}

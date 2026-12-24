@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scenario",
+  "description": "A scripted session: what to open, what to do, what must be true.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "id": {
+      "type": "string"
+    },
+    "fixture": {
+      "description": "Name the application uses to choose what to show.",
+      "type": "string"
+    },
+    "theme": {
+      "$ref": "#/$defs/ThemeMode",
+      "default": "dark"
+    },
+    "viewport": {
+      "$ref": "#/$defs/Viewport",
+      "default": {
+        "width": 640,
+        "height": 400
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Step"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "fixture",
+    "steps"
+  ],
+  "$defs": {
+    "ThemeMode": {
+      "type": "string",
+      "enum": [
+        "dark",
+        "light"
+      ]
+    },
+    "Viewport": {
+      "description": "Logical pixels. Scale is always 1.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "height": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ]
+    },
+    "Step": {
+      "oneOf": [
+        {
+          "description": "Press and release the pointer on an element, by ID.",
+          "type": "object",
+          "properties": {
+            "click": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "click"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Press one key: a name from [`KEYS`] or a single printable character.",
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Send text to the focused element.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Let time pass, in milliseconds.",
+          "type": "object",
+          "properties": {
+            "wait": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "wait"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Save an image and a tree under this name.",
+          "type": "object",
+          "properties": {
+            "snapshot": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "snapshot"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Compare one element with what it should be.",
+          "type": "object",
+          "properties": {
+            "expect": {
+              "$ref": "#/$defs/Expect"
+            }
+          },
+          "required": [
+            "expect"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Expect": {
+      "description": "Every given field must match. An absent field is not checked.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "exists": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "focused": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "states": {
+          "description": "State names mapped to whether they must be present.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    }
+  }
+}

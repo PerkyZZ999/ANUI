@@ -1,0 +1,78 @@
+{
+ "chromium": "159.0.8154.6",
+ "deterministic": true,
+ "tree": [
+  {
+   "role": "main",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 640,
+    "height": 400
+   },
+   "children": [
+    {
+     "role": "region",
+     "name": "Preferences",
+     "box": {
+      "x": 160,
+      "y": 124,
+      "width": 320,
+      "height": 152
+     },
+     "children": [
+      {
+       "role": "heading",
+       "name": "Preferences",
+       "level": 1,
+       "box": {
+        "x": 176,
+        "y": 140,
+        "width": 288,
+        "height": 28
+       }
+      },
+      {
+       "role": "status",
+       "box": {
+        "x": 176,
+        "y": 184,
+        "width": 288,
+        "height": 24
+       },
+       "text": "Unsaved changes"
+      },
+      {
+       "role": "button",
+       "name": "Save changes",
+       "box": {
+        "x": 176,
+        "y": 224,
+        "width": 288,
+        "height": 36
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "focus": "save",
+ "afterKey": "Saved",
+ "afterClick": "Saved",
+ "themeChanges": true,
+ "cleanOverflow": [],
+ "seededOverflow": [
+  {
+   "id": "card",
+   "in": "root",
+   "by": 32.578125
+  },
+  {
+   "id": "status",
+   "in": "card",
+   "by": 192.578125
+  }
+ ],
+ "axe": []
+}

@@ -1,0 +1,8 @@
+[package]
+name = "anui-spike-sandbox"
+version = "0.0.0"
+edition = "2024"
+publish = false
+[dependencies]
+rquickjs = "0.15"
+rusqlite = { version = "0.44", features = ["bundled"] }

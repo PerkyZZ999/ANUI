@@ -1,0 +1,311 @@
+//! RUNE adapter. RUNE applications carry a headless driver in debug builds, so this file only
+//! translates: scenario to timed script, element tree to normalized nodes.
+
+use super::process::Job;
+use super::*;
+use serde_json::json;
+use std::collections::BTreeMap;
+
+pub fn commands(_: &Project) -> Vec<String> {
+    vec![
+        "cargo build --locked --offline".into(),
+        "<binary> --script <script> --tree-at <times>".into(),
+        "<binary> --script <script> --snap <image>".into(),
+    ]
+}
+
+pub fn build(project: &Project, dir: &Path) -> Result<PathBuf> {
+    let messages = dir.join("build.jsonl");
+    let mut job = Job::new("cargo", &project.root, dir.join("build.log"))
+        .args(["build", "--locked", "--offline", "--message-format=json-render-diagnostics"])
+        .timeout(900);
+    job.stdout = Some(messages.clone());
+    job.run().map_err(|mut e| {
+        if e.0[0].message.contains("--offline") {
+            e.0[0].remediation = Some("run `cargo fetch --locked` in the project, then try again".into());
+        }
+        e
+    })?;
+    let text = std::fs::read_to_string(&messages).context("io.read", messages.display())?;
+    let wanted = project.config.app.bin.as_deref();
+    let bins: Vec<PathBuf> = text
+        .lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|m| wanted.is_none_or(|w| m["target"]["name"] == w))
+        .filter_map(|m| Some(PathBuf::from(m["executable"].as_str()?)))
+        .collect();
+    match bins.as_slice() {
+        [one] => Ok(one.clone()),
+        _ => Err(Diagnostic::new("project.entry", format!("expected one binary, found {}", bins.len()))
+            .subject("Cargo.toml")
+            .fix("set `app.bin` in anui.json")
+            .into()),
+    }
+}
+
+/// Seconds to let an action finish before the next one or a capture.
+const SETTLE: f64 = 0.3;
+
+struct Script {
+    events: Vec<Value>,
+    /// Step index and time of each observation.
+    captures: Vec<(usize, f64)>,
+    /// Time just before each click, to tell a missing element from a failed run.
+    clicks: Vec<(usize, f64, String)>,
+}
+
+fn script(steps: &[Step]) -> Script {
+    let mut s = Script { events: vec![], captures: vec![], clicks: vec![] };
+    let mut t = SETTLE;
+    for (i, step) in steps.iter().enumerate() {
+        match step {
+            Step::Snapshot(_) | Step::Expect(_) => {
+                s.captures.push((i, t));
+                continue;
+            }
+            Step::Click(id) => {
+                s.clicks.push((i, t, id.clone()));
+                s.events.push(json!({ "t": t + 0.05, "type": "tap", "key": id }));
+            }
+            Step::Key(k) => {
+                let (name, shift) = match k.as_str() {
+                    "Shift+Tab" => ("Tab", true),
+                    "Space" => (" ", false),
+                    k => (k, false),
+                };
+                s.events.push(json!({ "t": t + 0.05, "type": "key", "name": name, "shift": shift }));
+            }
+            Step::Type(text) => {
+                s.events.push(json!({ "t": t + 0.05, "type": "type", "text": text, "every": 0.01 }));
+                t += text.chars().count() as f64 * 0.01;
+            }
+            Step::Wait(ms) => t += f64::from(*ms) / 1000.0,
+        }
+        t += SETTLE;
+    }
+    s
+}
+
+pub fn drive(project: &Project, app: &Path, scenario: &Scenario, dir: &Path) -> Result<Session> {
+    let s = script(&scenario.steps);
+    let script_path = dir.join("script.json");
+    write_json(&script_path, &s.events)?;
+    let job = |log: String| {
+        Job::new(app, &project.root, dir.join(log))
+            .args(["--size", &format!("{}x{}", scenario.viewport.width, scenario.viewport.height)])
+            .args([
+                "--scale",
+                "1",
+                "--theme",
+                scenario.theme.name(),
+                "--prefer",
+                "reduce-motion",
+                "--settle",
+                "--script",
+            ])
+            .args([&script_path])
+            .env("ANUI_FIXTURE", scenario.fixture.clone())
+            .env("ANUI_THEME", scenario.theme.name())
+    };
+
+    // One run writes every tree; each image needs its own.
+    let mut times: Vec<f64> = s.captures.iter().map(|c| c.1).chain(s.clicks.iter().map(|c| c.1)).collect();
+    times.sort_by(f64::total_cmp);
+    times.dedup();
+    let list: Vec<_> = times.iter().map(|t| format!("{t:.3}")).collect();
+    let tree_path = dir.join("rune.json");
+    let ran = job("driver.log".into())
+        .args(["--tree".as_ref(), tree_path.as_os_str()])
+        .args(["--tree-at", &list.join(",")])
+        .run();
+    let tree_at = |t: f64| -> Result<Option<Value>> {
+        let i = times.iter().position(|x| *x == t).expect("time was planned");
+        let path = dir.join(format!("rune.{i}.json"));
+        if !path.is_file() {
+            return Ok(None);
+        }
+        let text = std::fs::read_to_string(&path).context("io.read", path.display())?;
+        serde_json::from_str(&text).map(Some).context("adapter.protocol", path.display())
+    };
+
+    let mut session = Session { environment: json!({ "renderer": "rune headless", "scale": 1 }), ..Default::default() };
+    for (step, t, id) in &s.clicks {
+        let Some(tree) = tree_at(*t)? else { break };
+        if !normalize(&tree).iter().flat_map(Node::walk).any(|n| n.id == *id) {
+            session.stopped = Some(Stopped { step: *step, message: format!("cannot click `{id}`: no such element") });
+            break;
+        }
+    }
+    let end = session.stopped.as_ref().map_or(usize::MAX, |s| s.step);
+    if session.stopped.is_none() {
+        ran?;
+    }
+    for (step, t) in s.captures.iter().filter(|c| c.0 < end) {
+        let tree = tree_at(*t)?
+            .ok_or_else(|| Diagnostic::new("adapter.protocol", format!("RUNE wrote no tree for step {step}")))?;
+        session.captures.push(Capture { step: *step, roots: normalize(&tree) });
+        if let Step::Snapshot(name) = &scenario.steps[*step] {
+            job(format!("{name}.log"))
+                .args(["--at", &format!("{t:.3}"), "--snap"])
+                .args([dir.join(format!("{name}.png"))])
+                .run()?;
+        }
+    }
+    Ok(session)
+}
+
+fn rect(v: &Value) -> Option<[f64; 4]> {
+    let mut out = [0.0; 4];
+    let a = v.as_array().filter(|a| a.len() == 4)?;
+    for (o, x) in out.iter_mut().zip(a) {
+        *o = x.as_f64()?;
+    }
+    Some(out)
+}
+
+fn union(a: Option<[f64; 4]>, b: [f64; 4]) -> [f64; 4] {
+    let Some(a) = a else { return b };
+    let (x, y) = (a[0].min(b[0]), a[1].min(b[1]));
+    [x, y, (a[0] + a[2]).max(b[0] + b[2]) - x, (a[1] + a[3]).max(b[1] + b[3]) - y]
+}
+
+/// Turn RUNE's flat element list into nested nodes. Elements with a key are nodes; text in
+/// elements without a key belongs to the nearest keyed ancestor.
+fn normalize(tree: &Value) -> Vec<Node> {
+    let mut a11y = BTreeMap::new();
+    let mut stack = vec![&tree["accessibility"]];
+    while let Some(v) = stack.pop() {
+        if let Some(k) = v["key"].as_str() {
+            a11y.insert(k, v);
+        }
+        stack.extend(v["children"].as_array().into_iter().flatten());
+    }
+
+    // (path, parent, node) in document order.
+    let mut nodes: Vec<(String, Option<usize>, Node)> = vec![];
+    for e in tree["elements"].as_array().into_iter().flatten() {
+        let path = e["path"].as_str().unwrap_or_default();
+        let owner = nodes
+            .iter()
+            .enumerate()
+            .filter(|(_, (p, ..))| path.strip_prefix(p.as_str()).is_some_and(|r| r.starts_with('/')))
+            .max_by_key(|(_, (p, ..))| p.len())
+            .map(|(i, _)| i);
+        let text = e["text"].as_str().filter(|t| !t.is_empty());
+        let fill = e["fill"].as_str().filter(|c| !c.ends_with("00")).map(String::from);
+        let index = if let Some(id) = e["key"].as_str() {
+            let a = a11y.get(id).copied().unwrap_or(&Value::Null);
+            let has = |s: &str| e[s] == true || a["states"].as_array().is_some_and(|v| v.iter().any(|x| x == s));
+            let states = ["checked", "disabled", "expanded", "selected", "invalid", "readonly", "modal"];
+            nodes.push((
+                path.into(),
+                owner,
+                Node {
+                    id: id.into(),
+                    role: a["role"].as_str().or(e["role"].as_str()).unwrap_or("none").into(),
+                    name: a["name"].as_str().or(e["label"].as_str()).unwrap_or_default().into(),
+                    value: a["value"].as_str().map(String::from),
+                    bounds: rect(&e["rect"]).unwrap_or_default(),
+                    states: states.into_iter().filter(|s| has(s)).map(String::from).collect(),
+                    visible: e["opacity"].as_f64().unwrap_or(1.0) > 0.0,
+                    focusable: e["focusable"] == true && e["disabled"] != true,
+                    focused: e["focused"] == true,
+                    clips: e["clips"] == true,
+                    native: json!({ "path": path }),
+                    ..Default::default()
+                },
+            ));
+            Some(nodes.len() - 1)
+        } else {
+            owner
+        };
+        let Some(node) = index.map(|i| &mut nodes[i].2) else { continue };
+        if node.background.is_none() {
+            node.background = fill;
+        }
+        if let Some(t) = text {
+            node.text = Some(node.text.take().map_or(t.to_string(), |old| format!("{old} {t}")));
+            node.color = e["color"].as_str().map(String::from);
+            node.font_size = e["textStyle"]["size"].as_f64();
+            node.truncated |= e["textCut"] == true;
+            if let Some(r) = rect(&e["inkBounds"]) {
+                node.ink = Some(union(node.ink, r));
+            }
+        }
+    }
+
+    // Children come after their parents, so folding from the end builds the tree.
+    let mut roots = vec![];
+    while let Some((_, parent, mut node)) = nodes.pop() {
+        node.children.reverse();
+        match parent {
+            Some(p) => nodes[p].2.children.push(node),
+            None => roots.push(node),
+        }
+    }
+    roots.reverse();
+    roots
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_scenario_key_has_a_rune_name() {
+        // Names RUNE accepts, checked against fe9b5cf. It exits with code 2 on any other.
+        let known = [
+            "Tab",
+            "Enter",
+            " ",
+            "Escape",
+            "ArrowUp",
+            "ArrowDown",
+            "ArrowLeft",
+            "ArrowRight",
+            "Home",
+            "End",
+            "Backspace",
+        ];
+        for k in KEYS {
+            let s = script(&[Step::Key(k.into())]);
+            assert!(known.contains(&s.events[0]["name"].as_str().unwrap()), "{k}");
+            assert_eq!(s.events[0]["shift"], k == "Shift+Tab");
+        }
+    }
+
+    #[test]
+    fn captures_see_the_action_before_them_and_not_the_one_after() {
+        let s = script(&[
+            Step::Click("a".into()),
+            Step::Snapshot("x".into()),
+            Step::Type("hello".into()),
+            Step::Snapshot("y".into()),
+        ]);
+        let t = |i: usize| s.events[i]["t"].as_f64().unwrap();
+        assert!(t(0) < s.captures[0].1 && s.captures[0].1 < t(1) && t(1) + 0.05 < s.captures[1].1);
+    }
+
+    #[test]
+    fn text_without_a_key_belongs_to_its_keyed_ancestor() {
+        let tree = json!({
+            "elements": [
+                { "path": "root", "key": "root", "rect": [0, 0, 100, 100], "fill": "#0c0d10ff" },
+                { "path": "root/save", "key": "save", "rect": [10, 10, 80, 20], "focusable": true, "fill": "#4169e1ff" },
+                { "path": "root/save/0", "rect": [20, 12, 40, 16], "text": "Save", "color": "#ffffffff", "inkBounds": [20, 12, 40, 16], "fill": "#00000000" },
+                { "path": "root/saved", "key": "saved", "rect": [10, 40, 80, 20] }
+            ],
+            "accessibility": { "children": [{ "key": "save", "role": "button", "name": "Save", "states": ["disabled"] }] }
+        });
+        let roots = normalize(&tree);
+        assert_eq!(roots.len(), 1);
+        let ids: Vec<_> = roots[0].children.iter().map(|n| n.id.as_str()).collect();
+        assert_eq!(ids, ["save", "saved"]);
+        let save = &roots[0].children[0];
+        assert_eq!(
+            (save.role.as_str(), save.text.as_deref(), save.ink),
+            ("button", Some("Save"), Some([20.0, 12.0, 40.0, 16.0]))
+        );
+        assert!(save.states.contains("disabled") && save.background.as_deref() == Some("#4169e1ff"));
+    }
+}

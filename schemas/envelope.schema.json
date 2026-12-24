@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Envelope",
+  "description": "The only thing a command writes to stdout with `--json`.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "requestId": {
+      "type": "string"
+    },
+    "command": {
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/Status"
+    },
+    "result": {
+      "default": null
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Diagnostic"
+      },
+      "default": []
+    },
+    "artifacts": {
+      "description": "Paths of files the command produced.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "requestId",
+    "command",
+    "status"
+  ],
+  "$defs": {
+    "Status": {
+      "description": "Outcome of a check. Only `Pass` counts as passing.",
+      "type": "string",
+      "enum": [
+        "pass",
+        "unsupported",
+        "not_run",
+        "fail",
+        "error"
+      ]
+    },
+    "Diagnostic": {
+      "description": "A problem with enough detail to act on.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "Stable machine code, for example `project.missing`.",
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "subject": {
+          "description": "File, token path or element the problem is about.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "remediation": {
+          "description": "What to do next.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ]
+    }
+  }
+}

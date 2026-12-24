@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProjectConfig",
+  "description": "Contents of `anui.json`.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "target": {
+      "$ref": "#/$defs/Target"
+    },
+    "app": {
+      "$ref": "#/$defs/AppConfig",
+      "default": {}
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "target"
+  ],
+  "$defs": {
+    "Target": {
+      "type": "string",
+      "enum": [
+        "react",
+        "qml",
+        "rune"
+      ]
+    },
+    "AppConfig": {
+      "description": "How to start the application. Commands themselves are fixed by ANUI, never configured.",
+      "type": "object",
+      "properties": {
+        "entry": {
+          "description": "QML: file to load. Defaults to `Main.qml`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bin": {
+          "description": "RUNE: binary to run. Defaults to the only binary in the package.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

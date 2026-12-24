@@ -1,0 +1,12 @@
+target/
+node_modules/
+dist/
+build/
+**/.anui/runs/
+**/.anui/plans/
+**/.anui/reviews/
+**/.anui/staging/
+.env
+.env.*
+*.pem
+*.key
