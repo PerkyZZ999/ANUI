@@ -62,7 +62,8 @@ impl<'a> Job<'a> {
     }
 
     /// Run to completion. A nonzero exit or a timeout is an error that quotes the log.
-    pub fn run(self) -> Result<()> {
+    /// Returns the most memory the process itself used, in megabytes, where the system tells.
+    pub fn run(self) -> Result<Option<f64>> {
         let name = self.program.file_name().unwrap_or_default().to_string_lossy().into_owned();
         let log = File::create(&self.log).context("io.write", self.log.display())?;
         let err = log.try_clone().context("io.write", self.log.display())?;
@@ -83,7 +84,9 @@ impl<'a> Job<'a> {
         })?;
 
         let deadline = Instant::now() + self.timeout;
+        let mut peak = None;
         let status = loop {
+            peak = peak_memory(child.id()).or(peak);
             if let Some(status) = child.try_wait().context("process.wait", &name)? {
                 break Some(status);
             }
@@ -95,7 +98,7 @@ impl<'a> Job<'a> {
         // Also after a normal exit: a driver must not leave helpers behind.
         kill_group(&mut child);
         match status {
-            Some(s) if s.success() => Ok(()),
+            Some(s) if s.success() => Ok(peak),
             Some(s) => Err(Diagnostic::new("process.failed", format!("`{name}` failed ({s})\n{}", tail(&self.log)))
                 .subject(name)
                 .into()),
@@ -122,6 +125,13 @@ fn kill_group(child: &mut Child) {
 fn kill_group(child: &mut Child) {
     let _ = child.kill();
     let _ = child.wait();
+}
+
+/// Highest resident memory so far, from Linux's process table.
+fn peak_memory(pid: u32) -> Option<f64> {
+    let text = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
+    let line = text.lines().find_map(|l| l.strip_prefix("VmHWM:"))?;
+    Some((line.trim().strip_suffix(" kB")?.trim().parse::<f64>().ok()? / 1024.0 * 10.0).round() / 10.0)
 }
 
 /// Last lines of a log, enough to act on without flooding the caller.

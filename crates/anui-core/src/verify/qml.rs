@@ -44,7 +44,7 @@ pub fn build_harness(log_dir: &Path) -> Result<PathBuf> {
 pub fn drive(project: &Project, app: &Path, scenario: &Scenario, dir: &Path) -> Result<Session> {
     let harness = anui_home()?.join("adapters/qml/build/anui-qml-harness");
     let request = write_request(dir, app, scenario, false)?;
-    Job::new(harness, &project.root, dir.join("driver.log"))
+    let peak = Job::new(harness, &project.root, dir.join("driver.log"))
         .args([request])
         .env("QT_QPA_PLATFORM", "offscreen")
         .env("QT_QUICK_BACKEND", "software")
@@ -53,5 +53,7 @@ pub fn drive(project: &Project, app: &Path, scenario: &Scenario, dir: &Path) -> 
         .env("QT_LOGGING_TO_CONSOLE", "1")
         .timeout(90)
         .run()?;
-    read_session(&dir.join("session.json"))
+    let mut session = read_session(&dir.join("session.json"))?;
+    session.environment["peakMemoryMb"] = peak.into();
+    Ok(session)
 }

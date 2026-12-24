@@ -91,3 +91,10 @@
 - Found by the seeded defects: RUNE reports spilled text only as a warning, so the first version missed it. The capability matrix claimed otherwise and is corrected.
 - Limits: spacing is not compared with tokens, because no target exposes gaps. Baselines are compared on one machine only and are not part of CI. No agent has repaired a defect yet; S10 tests that.
 - Time: all checks for all targets take about 25 s on this machine.
+
+### 2026-12-24 Slice S9
+- Result: pass locally
+- Evidence: bundles were made for the settings application on three targets. Hostile text in every field appears as text. Five kinds of later change turn an approval stale, and old evidence cannot be approved again. Bundles hold no absolute path and no value of an environment variable, checked on every target.
+- The page was opened in Chromium in light and dark, and at 390 px width: no scripts, no requests, no sideways scrolling.
+- Measured differently per target: React reports script memory only, QML and RUNE the peak memory of the process, and RUNE reports no startup time. The numbers are not comparable between targets.
+- Not tested: the terminal prompt of `anui review approve`. Only a person should answer it, so only the logic behind it has tests.

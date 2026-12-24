@@ -16,6 +16,8 @@ pub fn all() -> Vec<(&'static str, String)> {
         ("lockfile", schema_for!(Lockfile)),
         ("plan", schema_for!(Plan)),
         ("project", schema_for!(ProjectConfig)),
+        ("review-approval", schema_for!(crate::review::Approval)),
+        ("review-bundle", schema_for!(crate::review::Bundle)),
         ("registry-index", schema_for!(Index)),
         ("scenario", schema_for!(Scenario)),
         ("tree", schema_for!(Tree)),

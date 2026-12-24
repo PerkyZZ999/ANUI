@@ -6,6 +6,7 @@ use anui_core::contract::{Scenario, Status, Step, Target};
 use anui_core::install;
 use anui_core::project::Project;
 use anui_core::registry::Support;
+use anui_core::review;
 use anui_core::validate::{Check, validate};
 use anui_core::verify;
 use std::path::{Path, PathBuf};
@@ -106,11 +107,33 @@ fn validate_target(target: Target) {
     assert_eq!(gaps, if target == Target::React { vec![] } else { vec![Check::AxeRules] });
 }
 
+/// A bundle describes the machine and the run, but gives nothing private away.
+fn review_target(target: Target) {
+    let project = Project::open(&repo().join("examples").join(target.name())).unwrap();
+    let (id, bundle) = review::create(&project, "Check the button", &[scenario("button")], None).unwrap();
+    assert!(bundle.validation.findings.is_empty());
+    let dir = project.root.join(".anui/reviews").join(id);
+    // Cargo's own variables repeat public facts, such as the license.
+    let private: Vec<(String, String)> =
+        std::env::vars().filter(|(k, v)| v.len() > 11 && !k.starts_with("CARGO")).collect();
+    let mut texts = vec!["bundle.json".to_string(), "index.html".into()];
+    texts.extend(bundle.artifacts.keys().filter(|n| n.ends_with(".tree.json")).cloned());
+    for name in texts {
+        let text = std::fs::read_to_string(dir.join(&name)).unwrap();
+        assert!(!text.contains(repo().to_str().unwrap()), "{target}: {name} holds an absolute path");
+        for (key, value) in &private {
+            assert!(!text.contains(value.as_str()), "{target}: {name} holds the value of {key}");
+        }
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
 #[test]
 #[ignore = "needs Bun, Node and the Playwright browser"]
 fn react() {
     verify_target(Target::React);
     validate_target(Target::React);
+    review_target(Target::React);
 }
 
 #[test]
@@ -118,6 +141,7 @@ fn react() {
 fn qml() {
     verify_target(Target::Qml);
     validate_target(Target::Qml);
+    review_target(Target::Qml);
 }
 
 #[test]
@@ -125,4 +149,5 @@ fn qml() {
 fn rune() {
     verify_target(Target::Rune);
     validate_target(Target::Rune);
+    review_target(Target::Rune);
 }

@@ -43,7 +43,7 @@ const { scenario, out } = request
 const ORIGIN = 'http://app.anui.test'
 const browser = await chromium.launch()
 interface Rule { rule: string; element: string; message: string; help: string }
-const session: { captures: { step: number; roots: Node[]; rules: Rule[] }[]; stopped?: { step: number; message: string }; environment: object } = {
+const session: { captures: { step: number; roots: Node[]; rules: Rule[] }[]; stopped?: { step: number; message: string }; environment: Record<string, unknown> } = {
   captures: [],
   environment: { browser: `chromium ${browser.version()}`, renderer: 'software', scale: 1 },
 }
@@ -65,11 +65,13 @@ try {
   page.on('pageerror', (e) => errors.push(e.message))
   // The clock keeps running; `wait` moves it ahead at once, so long timeouts cost no time.
   await page.clock.install()
+  const started = performance.now()
   await page.goto(`${ORIGIN}/?fixture=${scenario.fixture}&theme=${scenario.theme}`)
   await page.waitForFunction(() => document.querySelector('[data-anui-id]'), undefined, { timeout: 10_000 }).catch(() => {
     throw new Error(`the application rendered no element with data-anui-id. ${errors.join('; ')}`)
   })
   await page.evaluate(() => document.fonts.ready)
+  session.environment.startupMs = Math.round(performance.now() - started)
 
   for (const [step, action] of scenario.steps.entries()) {
     if ('snapshot' in action || 'expect' in action) {
@@ -86,6 +88,8 @@ try {
     await settle(page)
   }
   if (errors.length) console.error(errors.join('\n'))
+  const cdp = await context.newCDPSession(page)
+  session.environment.scriptMemoryMb = Math.round(((await cdp.send('Runtime.getHeapUsage')).usedSize / 1024 / 1024) * 10) / 10
 } finally {
   await browser.close()
 }

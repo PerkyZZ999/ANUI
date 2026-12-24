@@ -121,14 +121,14 @@ Status: approved 2026-12-24. Slices and acceptance criteria are in [ROADMAP.md](
 - [x] W-102 Add `anui validate` with capability-aware results (R-010)
 
 ## S9 Deliver reviewable evidence
-- [ ] W-103 Write bundle.json with hashes, versions, fixture settings and all five check states (R-011)
-- [ ] W-104 Render the static escaped HTML report with diff, screenshots and unchecked items (R-011)
-- [ ] W-105 Test: markup in labels, names and diffs appears as text in the report; catches script injection (R-015)
-- [ ] W-106 Test: the bundle contains no environment values or absolute paths; catches leaked secrets (R-015)
-- [ ] W-107 Test: changing source or evidence turns an approval stale; catches approval of unseen changes (R-011)
-- [ ] W-108 Add interactive approval that refuses non-interactive use (R-011)
-- [ ] W-109 Record build time, startup time and memory with hardware details (R-011)
-- [ ] W-110 Add `anui review`, `review status` and structured change requests (R-011)
+- [x] W-103 Write bundle.json with hashes, versions, fixture settings and all five check states (R-011)
+- [x] W-104 Render the static escaped HTML report with diff, screenshots and unchecked items (R-011)
+- [x] W-105 Test: markup in labels, names and diffs appears as text in the report; catches script injection (R-015)
+- [x] W-106 Test: the bundle contains no environment values or absolute paths; catches leaked secrets (R-015)
+- [x] W-107 Test: changing source or evidence turns an approval stale; catches approval of unseen changes (R-011)
+- [x] W-108 Add interactive approval that refuses non-interactive use (R-011)
+- [x] W-109 Record build time, startup time and memory with hardware details (R-011)
+- [x] W-110 Add `anui review`, `review status` and structured change requests (R-011)
 
 ## S10 Serve agents through MCP and skills
 - [ ] W-111 Serve MCP over stdio with search, execute and apply (R-012)

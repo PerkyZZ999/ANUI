@@ -4,6 +4,14 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### S9: Deliver reviewable evidence (2026-12-24)
+
+**Added**
+- `anui review create` validates scenarios and packs the result into one offline HTML page: the request, faults, what was not checked, images, the source diff, every step, and where it was measured.
+- `anui review approve` and `anui review request` record a person's decision. They work only at a terminal, so an agent cannot use them by accident.
+- `anui review status` tells an agent whether the work is approved, needs changes, or is stale. Any change to the source or the evidence ends an approval.
+- Runs record startup time and memory where the target reports them.
+
 ### S8: Detect defects and guide repair (2026-12-24)
 
 **Added**

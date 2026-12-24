@@ -59,6 +59,9 @@ pub enum Command {
     Theme(commands::ThemeArgs),
     /// Play scenarios, then look for faults in layout, contrast, names, focus and token use.
     Validate(commands::ValidateArgs),
+    /// Pack evidence for a person, and record or read their decision.
+    #[command(subcommand)]
+    Review(commands::ReviewCommand),
     /// Write the JSON Schemas and the registry index, or check that they are current.
     Schema(commands::SchemaArgs),
 }
@@ -79,6 +82,7 @@ impl Command {
             Command::Run(_) => "run",
             Command::Schema(_) => "schema",
             Command::Validate(_) => "validate",
+            Command::Review(_) => "review",
             Command::Theme(_) => "theme",
         }
     }

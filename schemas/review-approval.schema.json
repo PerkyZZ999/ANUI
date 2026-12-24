@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Approval",
+  "description": "Contents of `approval.json`: a person's decision about one exact bundle.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "decision": {
+      "$ref": "#/$defs/Decision"
+    },
+    "bundle": {
+      "description": "SHA-256 of `bundle.json`.",
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "date": {
+      "type": "string"
+    },
+    "comment": {
+      "type": "string",
+      "default": ""
+    },
+    "requests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ChangeRequest"
+      },
+      "default": []
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "decision",
+    "bundle",
+    "source",
+    "date"
+  ],
+  "$defs": {
+    "Decision": {
+      "type": "string",
+      "enum": [
+        "approved",
+        "changes_requested"
+      ]
+    },
+    "ChangeRequest": {
+      "type": "object",
+      "properties": {
+        "element": {
+          "description": "ID of the element, or empty for the whole view.",
+          "type": "string"
+        },
+        "snapshot": {
+          "description": "Image that shows the problem, if the person named one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "comment": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "element",
+        "comment",
+        "severity"
+      ]
+    },
+    "Severity": {
+      "type": "string",
+      "enum": [
+        "must",
+        "should"
+      ]
+    }
+  }
+}

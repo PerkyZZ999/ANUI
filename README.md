@@ -6,7 +6,7 @@ ANUI helps coding agents build interfaces they can prove work. It renders an app
 
 It runs locally. It needs no AI service, adds no runtime to your application, and leaves plain source in your project.
 
-> **Status: early development.** Verification, design tokens and safe installation work on all three targets. All twelve planned components are ready and can be found by what they are for, and one specification generates a working settings application for all three, and faults in layout, contrast, names, focus and token use are found automatically; review bundles are being built. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
+> **Status: early development.** Verification, design tokens and safe installation work on all three targets. All twelve planned components are ready and can be found by what they are for, and one specification generates a working settings application for all three, and faults in layout, contrast, names, focus and token use are found automatically, and the evidence is packed into one page for a person to approve. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
 
 ## Try it
 
@@ -52,6 +52,24 @@ anui compose settings
 ```
 
 This copies a settings specification into your project and plans native source for it: a view that ANUI can generate again, and a handlers file that is yours. Edit `settings.ui.json` and run `anui compose settings.ui.json` to change the view.
+
+## Review
+
+```bash
+anui review create --intent "Build a settings screen" scenarios/settings.json
+```
+
+Open the printed page in a browser. Then decide in a terminal:
+
+```bash
+anui review approve
+```
+
+```bash
+anui review request "save: use the primary button" "theme@light: the border is too faint"
+```
+
+`anui review status` shows the decision. It becomes `stale` as soon as the source or the evidence changes. An approval is a record, not a signature: another program running as you could write the same file.
 
 ## Exit codes
 

@@ -148,7 +148,10 @@ fn play(
         serde_json::from_str(&text).map(Some).context("adapter.protocol", path.display())
     };
 
-    let mut session = Session { environment: json!({ "renderer": "rune headless", "scale": 1 }), ..Default::default() };
+    let mut session = Session {
+        environment: json!({ "renderer": "rune headless", "scale": 1, "startupMs": "not reported by RUNE" }),
+        ..Default::default()
+    };
     for (step, t, id) in &s.clicks {
         let Some(tree) = tree_at(*t)? else { break };
         let elements = tree["elements"].as_array().into_iter().flatten();
@@ -164,7 +167,7 @@ fn play(
     }
     let end = session.stopped.as_ref().map_or(usize::MAX, |s| s.step);
     if session.stopped.is_none() {
-        ran?;
+        session.environment["peakMemoryMb"] = ran?.into();
     }
     for (step, t) in s.captures.iter().filter(|c| c.0 < end) {
         let tree = tree_at(*t)?

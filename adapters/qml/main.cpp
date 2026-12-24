@@ -198,6 +198,8 @@ int main(int argc, char **argv)
     QLocale::setDefault(QLocale(QLocale::English, QLocale::UnitedStates));
     QAccessible::setActive(true);
 
+    QElapsedTimer clock;
+    clock.start();
     QQuickView view;
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     const auto size = scenario[u"viewport"_s].toObject();
@@ -214,12 +216,13 @@ int main(int argc, char **argv)
     view.requestActivate();
     if (!QTest::qWaitForWindowActive(&view))
         return fail(u"the window never became active"_s);
+    const auto startup = clock.elapsed();
     // A blinking cursor would never settle.
     app.styleHints()->setCursorFlashTime(0);
     settle(view);
 
     QJsonArray captures;
-    QJsonObject session{{u"environment"_s, QJsonObject{{u"qt"_s, QString::fromLatin1(qVersion())}, {u"renderer"_s, u"software"_s}, {u"scale"_s, view.devicePixelRatio()}}}};
+    QJsonObject session{{u"environment"_s, QJsonObject{{u"qt"_s, QString::fromLatin1(qVersion())}, {u"renderer"_s, u"software"_s}, {u"scale"_s, view.devicePixelRatio()}, {u"startupMs"_s, startup}}}};
     const auto steps = scenario[u"steps"_s].toArray();
     for (int i = 0; i < steps.size(); ++i) {
         const auto step = steps[i].toObject();

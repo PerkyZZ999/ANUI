@@ -6,6 +6,7 @@ pub mod discover;
 pub mod install;
 pub mod project;
 pub mod registry;
+pub mod review;
 pub mod schema;
 pub mod tokens;
 pub mod validate;

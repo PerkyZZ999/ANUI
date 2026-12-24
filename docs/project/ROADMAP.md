@@ -73,7 +73,7 @@ S6 can run beside S4 and S5. Everything else is sequential.
 - Acceptance: unchecked items are as visible as failures; changes make approvals stale; hostile text stays text.
 - Requirements: R-011, R-015
 - Main risk: a report too long to read.
-- Status: todo
+- Status: done
 
 ## S10 Serve agents through MCP and skills
 - Outcome: an agent completes the settings task on each target with no human UI code.

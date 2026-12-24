@@ -7,8 +7,9 @@ use anui_core::discover::{self, Level};
 use anui_core::install::{self, Action, Plan, Request};
 use anui_core::project::{Project, anui_home};
 use anui_core::registry;
+use anui_core::review::{self, ChangeRequest, Decision, ReviewStatus, Severity, State};
 use anui_core::{Diagnostic, Result, Status, schema, tokens, validate, verify};
-use clap::Args;
+use clap::{Args, Subcommand};
 use serde_json::json;
 use std::fmt::Write;
 use std::path::{Path, PathBuf};
@@ -38,6 +39,37 @@ pub struct ValidateArgs {
     /// Accept the new images as the ones to compare with from now on.
     #[arg(long)]
     accept_baseline: bool,
+}
+
+#[derive(Subcommand)]
+pub enum ReviewCommand {
+    /// Validate, then write one offline page with images, faults, gaps and the source diff.
+    Create {
+        /// What was asked for, in the person's words.
+        #[arg(long)]
+        intent: String,
+        /// Scenario files.
+        #[arg(required = true)]
+        scenarios: Vec<PathBuf>,
+        /// Git revision to compare with. Defaults to the last approved one, else the last commit.
+        #[arg(long)]
+        since: Option<String>,
+    },
+    /// Is the newest bundle approved, and does the approval still count?
+    Status,
+    /// Approve the newest bundle. Asks a person at a terminal.
+    Approve {
+        #[arg(long, default_value = "")]
+        comment: String,
+    },
+    /// Ask for changes, each as "element-id: what should change" or "element-id@image: ...". Asks a person at a terminal.
+    Request {
+        #[arg(required = true)]
+        changes: Vec<String>,
+        /// These are wishes, not conditions.
+        #[arg(long)]
+        optional: bool,
+    },
 }
 
 #[derive(Args)]
@@ -159,6 +191,7 @@ pub fn dispatch(command: Command, workspace: &Path) -> Result<Outcome> {
         Command::Run(a) => run(a, workspace),
         Command::Schema(a) => schema(a),
         Command::Validate(a) => validate(a, workspace),
+        Command::Review(a) => review(a, workspace),
         Command::Theme(a) => theme(a, workspace),
     }
 }
@@ -343,6 +376,64 @@ fn validate(a: ValidateArgs, workspace: &Path) -> Result<Outcome> {
     out.artifacts = v.runs.iter().flat_map(|r| r.snapshots.iter().map(|s| s.image.clone())).collect();
     out.diagnostics = diagnostics;
     Ok(out)
+}
+
+fn review(a: ReviewCommand, workspace: &Path) -> Result<Outcome> {
+    let project = Project::open(workspace)?;
+    match a {
+        ReviewCommand::Create { intent, scenarios, since } => {
+            let scenarios = scenarios.iter().map(|p| verify::load_scenario(p)).collect::<Result<Vec<_>>>()?;
+            let (id, b) = review::create(&project, &intent, &scenarios, since.as_deref())?;
+            let page = format!(".anui/reviews/{id}/index.html");
+            let text =
+                format!("{page}\n{} faults, {} files changed", b.validation.findings.len(), b.changed_files.len());
+            let result =
+                json!({ "id": id, "page": page, "findings": b.validation.findings, "checks": b.validation.checks });
+            let mut out = Outcome::new(b.validation.status, result, text);
+            out.artifacts = vec![page, format!(".anui/reviews/{id}/bundle.json")];
+            Ok(out)
+        }
+        ReviewCommand::Status => Ok(describe_review(&review::status(&project)?)),
+        ReviewCommand::Approve { comment } => {
+            Ok(describe_review(&review::decide(&project, Decision::Approved, &comment, vec![])?))
+        }
+        ReviewCommand::Request { changes, optional } => {
+            let severity = if optional { Severity::Should } else { Severity::Must };
+            let requests = changes
+                .iter()
+                .map(|c| match c.split_once(':') {
+                    Some((at, text)) if !at.contains(' ') => {
+                        let (element, snapshot) = at.split_once('@').map_or((at, None), |(e, s)| (e, Some(s.into())));
+                        ChangeRequest { element: element.into(), snapshot, comment: text.trim().into(), severity }
+                    }
+                    _ => ChangeRequest { element: String::new(), snapshot: None, comment: c.trim().into(), severity },
+                })
+                .collect();
+            Ok(describe_review(&review::decide(&project, Decision::ChangesRequested, "", requests)?))
+        }
+    }
+}
+
+/// Only a decision that still counts is a pass.
+fn describe_review(s: &ReviewStatus) -> Outcome {
+    let status = match s.state {
+        State::Approved => Status::Pass,
+        State::ChangesRequested => Status::Fail,
+        State::None | State::Stale => Status::NotRun,
+    };
+    let name = serde_json::to_value(s.state).expect("states serialize");
+    let mut text = format!("{}\n", name.as_str().unwrap_or_default());
+    s.reasons.iter().for_each(|r| text += &format!("  {r}\n"));
+    for r in &s.requests {
+        let severity = serde_json::to_value(r.severity).expect("severities serialize");
+        text += &format!(
+            "  {} {}: {}\n",
+            severity.as_str().unwrap_or_default(),
+            if r.element.is_empty() { "view" } else { &r.element },
+            r.comment
+        );
+    }
+    Outcome::new(status, s, text)
 }
 
 /// Steps that did not pass, as diagnostics.
