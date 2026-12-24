@@ -4,6 +4,27 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### Review against agent skills (2026-12-24)
+
+The project was checked against about 40 published agent skills for Rust, React, Qt, RUNE, MCP, accessibility, security and CI.
+
+**Security**
+- QML components show text exactly as given. Before, Qt read text such as `<b>` or `<img src=...>` as markup, which can load images from the network.
+
+**Added**
+- Dialogs scroll their content when the window is too small. The title, the close button and the actions stay in sight.
+- `anui validate` reports dialogs, lists and messages that leave the window. Content that scrolls is no longer mistaken for content that is cut off.
+- Scenarios for a long list, a long dialog, a long message and text that looks like markup.
+- `bun audit` runs in CI beside `cargo deny`, and Clippy refuses `unwrap()` outside tests.
+
+**Fixed**
+- Select lists longer than the window ran out of it on all targets, so the last options could not be reached with the pointer.
+- Long messages in a toast ran out of the window on QML and now wrap on RUNE too.
+- QML buttons and checkboxes lost each `&` in their accessible name.
+- The QML focus ring was drawn wrong around anything but a rectangle.
+- A click on an element outside the window now fails on every target. Before, QML clicked where no person could.
+- The QML tree reports the text a person sees, not its source.
+
 ### S11: Measure agent experience (in progress)
 
 **Added**

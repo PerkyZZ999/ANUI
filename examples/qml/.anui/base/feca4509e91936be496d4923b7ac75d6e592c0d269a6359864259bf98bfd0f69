@@ -13,12 +13,15 @@ Basic.Button {
     rightPadding: Theme.spaceLg
     font: Theme.textLabel
     opacity: enabled ? 1 : 0.5
+    // Qt would drop each "&" from the name.
+    Accessible.name: text
 
     // Qt activates buttons with Space only; the other targets also accept Enter.
     Keys.onReturnPressed: click()
     Keys.onEnterPressed: click()
 
     contentItem: Text {
+        textFormat: Text.PlainText
         text: control.text
         font: control.font
         color: control.filled ? Theme.colorOnAccent : Theme.colorText

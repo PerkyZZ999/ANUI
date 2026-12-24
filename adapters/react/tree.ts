@@ -5,7 +5,7 @@ import type { Page } from 'playwright'
 export interface Node {
   id: string; role: string; name: string; text?: string; value?: string
   bounds: number[]; ink?: number[]; states: string[]
-  visible: boolean; focusable: boolean; focused: boolean; clips: boolean; truncated: boolean
+  visible: boolean; focusable: boolean; focused: boolean; clips: boolean; scrolls: boolean; truncated: boolean
   color?: string; background?: string; fontSize?: number; children: Node[]
 }
 interface Ax {
@@ -87,7 +87,7 @@ function walk(): Node[] {
         visible: el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && r.width > 0 && r.height > 0,
         focusable: html.tabIndex >= 0 && !el.matches(':disabled'),
         focused: document.activeElement === el,
-        clips, truncated: false, children: [],
+        clips, scrolls: /auto|scroll/.test(style.overflowY), truncated: false, children: [],
       }
       ;(owner?.children ?? roots).push(node)
       owner = node

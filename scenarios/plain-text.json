@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "plain-text",
+  "fixture": "plain-text",
+  "steps": [
+    {"snapshot": "shown"},
+    {"expect": {"id": "card-title", "text": "<b>Ada</b> &amp; co"}},
+    {"expect": {"id": "label", "text": "<b>Ada</b> &amp; co"}},
+    {"expect": {"id": "field-error", "text": "<b>Ada</b> &amp; co"}},
+    {"expect": {"id": "button", "role": "button", "name": "<b>Ada</b> &amp; co"}},
+    {"expect": {"id": "box", "role": "checkbox", "name": "<b>Ada</b> &amp; co"}}
+  ]
+}

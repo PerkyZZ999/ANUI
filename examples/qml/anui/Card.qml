@@ -25,6 +25,7 @@ Rectangle {
 
         Text {
             objectName: card.objectName + "-title"
+            textFormat: Text.PlainText
             width: parent.width
             text: card.title
             wrapMode: Text.Wrap

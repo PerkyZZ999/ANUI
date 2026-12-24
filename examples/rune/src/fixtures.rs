@@ -90,6 +90,19 @@ pub fn show(s: &State, t: &Tokens, cx: &mut Cx<State>, layer: &mut Vec<El>) -> V
                 .disabled(true)
                 .build(cx, layer),
         ],
+        // More options than fit in the window.
+        "select-long" => {
+            let years: Vec<_> = (2000..2040).map(|y| (y.to_string(), format!("Year {y}"))).collect();
+            let options: Vec<_> = years.iter().map(|(v, l)| (v.as_str(), l.as_str())).collect();
+            vec![
+                status(format!("Year {}", s.year)),
+                Select::new(t, "year", "Year", &options, &s.year, &s.language_open, |s: &mut State| {
+                    &mut s.language_open
+                })
+                .on_change(|s: &mut State, value, _| s.year = value.into())
+                .build(cx, layer),
+            ]
+        }
         "separator" => vec![
             status("Above".into()),
             separator::horizontal(t, "line"),
@@ -140,12 +153,52 @@ pub fn show(s: &State, t: &Tokens, cx: &mut Cx<State>, layer: &mut Vec<El>) -> V
                 Button::new(t, "open", "Delete project").on_press(|s: &mut State| s.confirm = true).build(),
             ]
         }
-        "toast" => {
+        // Taller than the window.
+        "dialog-long" => {
+            let accept = |s: &mut State| {
+                s.confirm = false;
+                s.result = "Accepted";
+            };
+            (1..=30)
+                .map(|i| {
+                    text(format!("Paragraph {i}")).key(format!("paragraph-{i}")).font(t.text_body).color(t.color_text)
+                })
+                .fold(Dialog::new(t, "terms", "Terms", |s: &mut State| s.confirm = false), Dialog::child)
+                .action(Button::new(t, "accept", "Accept").on_press(accept).build())
+                .build(s.confirm, "open", layer);
+            vec![
+                status(s.result.into()),
+                Button::new(t, "open", "Read terms").on_press(|s: &mut State| s.confirm = true).build(),
+            ]
+        }
+        // Text from users may look like markup. It must appear as typed.
+        "plain-text" => {
+            const MARKUP: &str = "<b>Ada</b> &amp; co";
+            vec![card(
+                t,
+                "card",
+                MARKUP,
+                [
+                    label_for(t, "label", MARKUP, |_: &mut State, tx: &mut Tx| tx.focus("field", false)),
+                    TextInput::new(t, "field", "Name", &s.name, |s: &mut State| &mut s.name)
+                        .error(Some(MARKUP))
+                        .build(),
+                    Button::new(t, "button", MARKUP).build(),
+                    Checkbox::new(t, "box", MARKUP, s.on).on_toggle(flip).build(),
+                ],
+            )]
+        }
+        // The long text is wider than the window without a line break.
+        "toast" | "toast-long" => {
+            let long = s.fixture == "toast-long";
+            let message =
+                if long { "Your settings are saved on this device. ".repeat(4) } else { "Settings saved".into() };
+            let message = message.trim().to_string();
             toast(t, "saved", &s.saved, |s: &mut State| &mut s.saved, layer);
             vec![
                 Button::new(t, "save", "Save")
                     .variant(Variant::Primary)
-                    .on_press(|s: &mut State, tx: &mut Tx| s.saved.show(tx, "Settings saved", Kind::Success, 3.0))
+                    .on_press(move |s: &mut State, tx: &mut Tx| s.saved.show(tx, message.clone(), Kind::Success, 3.0))
                     .build(),
             ]
         }

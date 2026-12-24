@@ -44,6 +44,7 @@ Basic.TextField {
         id: message
 
         objectName: control.objectName + "-error"
+        textFormat: Text.PlainText
         anchors.bottom: parent.bottom
         visible: control.error !== ""
         width: parent.width

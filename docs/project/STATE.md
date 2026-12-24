@@ -8,6 +8,7 @@
 
 ## Open loops
 - The human has not tried the review prompt yet: `anui review create`, then `anui review approve` in a terminal.
+- The generated settings view does not adapt to narrow windows (seen at 480 px). Decide after the MVP whether composition gets responsive layouts.
 - An agent that did not build ANUI has not used it yet. The pilot would be the first.
 
 ## Blockers

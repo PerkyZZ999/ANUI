@@ -55,6 +55,10 @@
       "description": "The description, if any."
     },
     {
+      "name": "<id>-content",
+      "description": "The content, if any. It scrolls when the window is too small."
+    },
+    {
       "name": "<id>-close",
       "description": "The close button."
     }
@@ -66,10 +70,12 @@
     "role": "dialog",
     "keyboard": {
       "Escape": "close",
-      "Tab": "next control inside the dialog"
+      "Tab": "next control inside the dialog",
+      "Home": "start of content that scrolls",
+      "End": "end of content that scrolls"
     },
     "notes": [
-      "Focus moves to the first control, stays inside, and returns to the control that opened it."
+      "Focus moves to the first control, or to the content if it scrolls on React and QML. It stays inside, and returns to the control that opened it."
     ]
   },
   "constraints": [

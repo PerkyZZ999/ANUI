@@ -111,3 +111,15 @@
 - Found by the self-test: two faults in the graders. One clicked at 0,0 whenever a coordinate had a fraction; the other did not see painted text in RUNE. Both would have made wrong results look right.
 - Found by the graders in ANUI: "Reset" in the settings recipe emptied the display name.
 - Not done: W-126 and W-127, which cost money.
+
+### 2026-12-24 Review against agent skills (W-128 to W-132)
+- Result: pass locally
+- Method: 514 installed skills were listed, about 40 fit the project. Their bundled checkers and two installed scanners ran offline, and the components were read against their rules. Each suspected fault was reproduced before it was fixed.
+- Evidence: the four new scenarios fail with the old components on every target and pass with the new ones. Before the fix, `anui validate` found none of these faults, and two QML runs passed by clicking outside the window.
+- Not adopted, with reasons:
+  - `[patch.crates-io]` entries for RUNE: the README of our revision says that none are needed.
+  - Prefixes on the MCP tool names: the names come from the specification, and clients already add the server's name.
+  - About 700 pedantic Clippy hints and the QML ordering rules: matters of style, no fault behind them.
+  - Two React warnings: one is a label that does wrap its control, the other is a seeded defect.
+- Known limit: the generated settings view does not adapt to a window 480 px wide. ANUI reports it on all three targets.
+- Not covered: tool tips on QML. The headless window never keeps the pointer over a button long enough. The new one was looked at once by forcing it open.

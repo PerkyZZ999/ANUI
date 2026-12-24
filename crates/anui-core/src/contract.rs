@@ -299,6 +299,9 @@ pub struct Node {
     /// The element hides what its children paint outside its bounds.
     #[serde(default)]
     pub clips: bool,
+    /// The element scrolls up and down, so children above or below its bounds can be reached.
+    #[serde(default)]
+    pub scrolls: bool,
     /// The element's text was shortened with an ellipsis or cut.
     #[serde(default)]
     pub truncated: bool,

@@ -5,12 +5,13 @@ Item {
     id: fixture
 
     property string message: ""
+    property string shown: "Settings saved"
 
     Anui.Button {
         objectName: "save"
         variant: "primary"
         text: "Save"
-        onClicked: fixture.message = "Settings saved"
+        onClicked: fixture.message = fixture.shown
     }
     Anui.Toast {
         objectName: "saved"

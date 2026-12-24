@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "dialog-long",
+  "fixture": "dialog-long",
+  "steps": [
+    {"click": "open"},
+    {"expect": {"id": "terms", "role": "dialog", "name": "Terms"}},
+    {"snapshot": "open"},
+    {"key": "End"},
+    {"snapshot": "end"},
+    {"click": "paragraph-30"},
+    {"click": "terms-close"},
+    {"expect": {"id": "terms", "exists": false}},
+    {"click": "open"},
+    {"click": "accept"},
+    {"expect": {"id": "status", "text": "Accepted"}},
+    {"expect": {"id": "terms", "exists": false}}
+  ]
+}

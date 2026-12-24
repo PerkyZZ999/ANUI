@@ -159,6 +159,14 @@ fn play(
             session.stopped = Some(Stopped { step: *step, message: format!("cannot click `{id}`: no such element") });
             break;
         };
+        let [x, y, w, h] = rect(&found["rect"]).unwrap_or_default();
+        let (x, y) = (x + w / 2.0, y + h / 2.0);
+        let window = scenario.viewport;
+        if x < 0.0 || y < 0.0 || x >= f64::from(window.width) || y >= f64::from(window.height) {
+            let message = format!("cannot click `{id}`: it is outside the window");
+            session.stopped = Some(Stopped { step: *step, message });
+            break;
+        }
         let key = found["key"].as_str().unwrap_or(id);
         if keys.get(id).map_or(id.as_str(), String::as_str) != key {
             keys.insert(id.clone(), key.into());
@@ -278,6 +286,7 @@ fn normalize(tree: &Value) -> Vec<Node> {
                     focusable: e["focusable"] == true && e["disabled"] != true,
                     focused: e["focused"] == true,
                     clips: e["clips"] == true,
+                    scrolls: a["role"] == "scroll-view",
                     native: json!({ "path": path }),
                     ..Default::default()
                 },
@@ -287,6 +296,13 @@ fn normalize(tree: &Value) -> Vec<Node> {
             owner
         };
         let Some(node) = index.map(|i| &mut nodes[i].2) else { continue };
+        // The rows of a select scroll in an element of their own, which has no ID.
+        if e["clips"] == true
+            && a11y.get(e["key"].as_str().unwrap_or_default()).is_some_and(|a| a["role"] == "scroll-view")
+            && covers(rect(&e["rect"]).unwrap_or_default(), node.bounds)
+        {
+            (node.clips, node.scrolls) = (true, true);
+        }
         // An inner shape, such as the box of a checkbox, is not what the text stands on.
         if node.background.is_none() && covers(rect(&e["rect"]).unwrap_or_default(), node.bounds) {
             node.background = fill;

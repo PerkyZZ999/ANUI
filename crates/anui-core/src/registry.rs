@@ -497,4 +497,22 @@ pub mod tests {
         });
         assert!(base(gap).unwrap_err().to_string().contains("neither maps nor excludes `press`"));
     }
+
+    /// Qt guesses the format of text by default, and markup may load images from the network.
+    #[test]
+    fn qml_text_is_never_read_as_markup() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../registry/components");
+        let mut texts = 0;
+        for component in std::fs::read_dir(root).unwrap() {
+            for file in std::fs::read_dir(component.unwrap().path().join("qml")).unwrap() {
+                let path = file.unwrap().path();
+                let source = std::fs::read_to_string(&path).unwrap();
+                let count = |what: &str| source.lines().filter(|l| l.trim_start().ends_with(what)).count();
+                let here = source.lines().filter(|l| l.trim().trim_start_matches("contentItem: ") == "Text {").count();
+                assert_eq!(count("textFormat: Text.PlainText"), here, "{}", path.display());
+                texts += here;
+            }
+        }
+        assert!(texts > 10, "found only {texts} texts");
+    }
 }

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "toast-long",
+  "fixture": "toast-long",
+  "steps": [
+    {"click": "save"},
+    {"expect": {"id": "saved", "role": "status"}},
+    {"snapshot": "shown"},
+    {"click": "saved-dismiss"},
+    {"expect": {"id": "saved", "exists": false}}
+  ]
+}

@@ -1,0 +1,2 @@
+# Tests may stop at the first surprise. Elsewhere, `expect` says why it cannot fail.
+allow-unwrap-in-tests = true

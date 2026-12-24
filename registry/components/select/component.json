@@ -63,6 +63,8 @@
       "Enter": "open or choose",
       "ArrowDown": "open, then next option",
       "ArrowUp": "previous option",
+      "Home": "first option",
+      "End": "last option",
       "Escape": "close"
     },
     "notes": []

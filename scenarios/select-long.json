@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "select-long",
+  "fixture": "select-long",
+  "steps": [
+    {"click": "year"},
+    {"expect": {"id": "year-listbox", "role": "listbox"}},
+    {"snapshot": "open"},
+    {"key": "End"},
+    {"snapshot": "end"},
+    {"click": "year-option-2039"},
+    {"expect": {"id": "status", "text": "Year 2039"}},
+    {"key": "Space"},
+    {"expect": {"id": "year-option-2039", "states": {"selected": true}}},
+    {"key": "Home"},
+    {"click": "year-option-2000"},
+    {"expect": {"id": "status", "text": "Year 2000"}}
+  ]
+}

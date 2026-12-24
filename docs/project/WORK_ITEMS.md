@@ -144,6 +144,13 @@ Status: approved 2026-12-24. Slices and acceptance criteria are in [ROADMAP.md](
 - [x] W-121 Generate llms.txt from the registry and validate all skills with skills-ref (R-013)
 - [x] W-122 Record one agent completing the settings task on each target from clean projects (R-013)
 
+## Review against agent skills
+- [x] W-128 Keep long lists, dialogs and messages inside the window on three targets (R-007)
+- [x] W-129 Test: long content is reachable by keyboard and pointer; catches components that only suit short text (R-010)
+- [x] W-130 Test: QML text is never read as markup; catches injected formatting and remote images (R-015)
+- [x] W-131 Report layers that leave the window, and tell scrolling from cutting (R-010)
+- [x] W-132 Audit JavaScript packages in CI and refuse `unwrap()` outside tests (R-015)
+
 ## S11 Measure against ordinary workflows
 - [x] W-123 Write task definitions and hidden graders that do not use ANUI validation (R-014)
 - [x] W-124 Test: graders fail an empty project and pass a reference solution; catches graders that always agree (R-014)

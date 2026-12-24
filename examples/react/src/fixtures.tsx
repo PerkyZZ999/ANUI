@@ -114,6 +114,19 @@ function SelectFixture() {
   )
 }
 
+// More options than fit in the window.
+const years = Array.from({ length: 40 }, (_, i) => ({ value: `${2000 + i}`, label: `Year ${2000 + i}` }))
+
+function SelectLongFixture() {
+  const [year, setYear] = useState('2000')
+  return (
+    <>
+      <Status>{`Year ${year}`}</Status>
+      <Select id="year" label="Year" options={years} value={year} onValueChange={setYear} />
+    </>
+  )
+}
+
 function SeparatorFixture() {
   return (
     <>
@@ -181,12 +194,46 @@ function DialogFixture() {
   )
 }
 
-function ToastFixture() {
+// Taller than the window.
+function DialogLongFixture() {
+  const [open, setOpen] = useState(false)
+  const [status, setStatus] = useState('Waiting')
+  const accept = () => {
+    setStatus('Accepted')
+    setOpen(false)
+  }
+  return (
+    <>
+      <Status>{status}</Status>
+      <Button id="open" onClick={() => setOpen(true)}>Read terms</Button>
+      <Dialog id="terms" open={open} onOpenChange={setOpen} title="Terms" actions={<Button id="accept" onClick={accept}>Accept</Button>}>
+        {Array.from({ length: 30 }, (_, i) => <p key={i} data-anui-id={`paragraph-${i + 1}`}>{`Paragraph ${i + 1}`}</p>)}
+      </Dialog>
+    </>
+  )
+}
+
+// Text from users may look like markup. It must appear as typed.
+const markup = '<b>Ada</b> &amp; co'
+
+function PlainTextFixture() {
+  const [checked, setChecked] = useState(false)
+  return (
+    <Card id="card" title={markup}>
+      <Label id="label" htmlFor="field">{markup}</Label>
+      <TextInput id="field" label="Name" value="" error={markup} onChange={nothing} />
+      <Button id="button">{markup}</Button>
+      <Checkbox id="box" label={markup} checked={checked} onCheckedChange={setChecked} />
+    </Card>
+  )
+}
+
+function ToastFixture({ text = 'Settings saved' }) {
   const [message, setMessage] = useState('')
   const dismiss = useCallback(() => setMessage(''), [])
   return (
     <>
-      <Button id="save" variant="primary" onClick={() => setMessage('Settings saved')}>Save</Button>
+      <Button id="save" variant="primary" onClick={() => setMessage(text)}>Save</Button>
       <Toast id="saved" kind="success" message={message} duration={3000} onDismiss={dismiss} />
     </>
   )
@@ -203,11 +250,16 @@ export const fixtures: Record<string, () => ReactNode> = {
   switch: () => <SwitchFixture />,
   'text-input': () => <TextInputFixture />,
   select: () => <SelectFixture />,
+  'select-long': () => <SelectLongFixture />,
   separator: () => <SeparatorFixture />,
   card: () => <CardFixture />,
   sidebar: () => <SidebarFixture />,
   dialog: () => <DialogFixture />,
+  'dialog-long': () => <DialogLongFixture />,
+  'plain-text': () => <PlainTextFixture />,
   toast: () => <ToastFixture />,
+  // Wider than the window without a line break.
+  'toast-long': () => <ToastFixture text={'Your settings are saved on this device. '.repeat(4).trim()} />,
   settings: () => <Settings />,
   ...defects,
 }

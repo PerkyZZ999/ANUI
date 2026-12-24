@@ -10,6 +10,8 @@ Basic.CheckBox {
     spacing: Theme.spaceSm
     font: Theme.textBody
     opacity: enabled ? 1 : 0.5
+    // Qt would drop each "&" from the name.
+    Accessible.name: text
 
     indicator: Rectangle {
         anchors.verticalCenter: parent.verticalCenter
@@ -33,6 +35,7 @@ Basic.CheckBox {
         }
     }
     contentItem: Text {
+        textFormat: Text.PlainText
         leftPadding: control.indicator.width + control.spacing
         text: control.text
         font: control.font

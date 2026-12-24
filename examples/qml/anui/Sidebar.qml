@@ -77,6 +77,7 @@ Rectangle {
                     color: item.current ? Theme.colorText : Theme.colorTextMuted
                 }
                 Text {
+                    textFormat: Text.PlainText
                     x: 2 * Theme.spaceSm + Theme.sizeIcon
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x - Theme.spaceSm

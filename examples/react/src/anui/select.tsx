@@ -32,7 +32,7 @@ export function Select({ id, label, options, value, onValueChange, ...props }: S
         <Base.Positioner sideOffset={4} alignItemWithTrigger={false} className="z-50">
           <Base.Popup
             data-anui-id={`${id}-listbox`}
-            className="min-w-(--anchor-width) rounded-anui-md border border-anui-control-border bg-anui-surface-raised p-anui-xs text-anui-body text-anui-text shadow-anui-overlay outline-none"
+            className="max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto overscroll-contain rounded-anui-md border border-anui-control-border bg-anui-surface-raised p-anui-xs text-anui-body text-anui-text shadow-anui-overlay outline-none"
           >
             {options.map((o) => (
               <Base.Item

@@ -66,15 +66,22 @@ Basic.Popup {
                 color: toast.kind === "danger" ? Theme.colorDangerText : toast.kind === "success" ? Theme.colorSuccessText : Theme.colorAccentText
             }
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
+                // As wide as the text, up to 384 for the whole message, and never wider than the window.
+                width: Math.min(implicitWidth, 300, (toast.parent?.width ?? 384) - 132)
+                wrapMode: Text.Wrap
                 text: toast.message
                 font: Theme.textBody
+                lineHeight: Theme.textBodyLine
+                lineHeightMode: Text.FixedHeight
                 color: Theme.colorText
             }
             IconButton {
                 id: dismiss
 
                 objectName: toast.objectName + "-dismiss"
+                anchors.verticalCenter: parent.verticalCenter
                 iconName: "x"
                 label: qsTr("Dismiss")
                 onClicked: toast.dismissed()

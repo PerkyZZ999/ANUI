@@ -5,6 +5,7 @@
 // The application's root item may have the properties `fixture` and `theme`, both strings.
 #include <QAccessible>
 #include <QFontDatabase>
+#include <QTextDocumentFragment>
 #include <QtQuick/QtQuick>
 #include <QtTest/QtTest>
 
@@ -52,6 +53,21 @@ QString roleName(QAccessible::Role role)
     }
 }
 
+// The text a person sees: markup in it is gone unless the item shows plain text.
+QString painted(QQuickItem *item)
+{
+    const auto text = item->property("text").toString();
+    switch (item->property("textFormat").toInt()) {
+    case Qt::PlainText: return text;
+    case Qt::MarkdownText: return QTextDocumentFragment::fromMarkdown(text).toPlainText();
+    case Qt::AutoText:
+        if (!Qt::mightBeRichText(text))
+            return text;
+        [[fallthrough]];
+    default: return QTextDocumentFragment::fromHtml(text).toPlainText();
+    }
+}
+
 QJsonObject describe(QQuickItem *item)
 {
     QJsonObject n{
@@ -62,6 +78,7 @@ QJsonObject describe(QQuickItem *item)
         {u"focusable"_s, item->activeFocusOnTab() && item->isEnabled()},
         {u"focused"_s, item->hasActiveFocus() && item->window()->activeFocusItem() == item},
         {u"clips"_s, item->clip()},
+        {u"scrolls"_s, item->inherits("QQuickFlickable") && item->property("interactive").toBool()},
         {u"native"_s, QJsonObject{{u"type"_s, QString::fromLatin1(item->metaObject()->className()).section(u"_QML"_s, 0, 0)}}},
     };
     if (auto *a = QAccessible::queryAccessibleInterface(item)) {
@@ -97,7 +114,7 @@ void addPaint(QJsonObject &n, QQuickItem *item)
             n[u"background"_s] = hex(c);
     }
     const bool isText = item->inherits("QQuickText"), isInput = item->inherits("QQuickTextInput");
-    const auto text = item->property("text").toString();
+    const auto text = isText ? painted(item) : item->property("text").toString();
     if ((!isText && !isInput) || text.isEmpty() || !item->isVisible())
         return;
     n[u"text"_s] = n.contains(u"text"_s) ? n[u"text"_s].toString() + u' ' + text : text;
@@ -252,6 +269,11 @@ int main(int argc, char **argv)
                 break;
             }
             const auto point = item->mapToScene({item->width() / 2, item->height() / 2}).toPoint();
+            // Qt would deliver the click even where no person could point.
+            if (!QRect({0, 0}, view.size()).contains(point)) {
+                session[u"stopped"_s] = QJsonObject{{u"step"_s, i}, {u"message"_s, u"cannot click `%1`: it is outside the window"_s.arg(value.toString())}};
+                break;
+            }
             QTest::mouseMove(&view, point);
             QTest::mouseClick(&view, Qt::LeftButton, {}, point);
         } else if (kind == u"key"_s) {

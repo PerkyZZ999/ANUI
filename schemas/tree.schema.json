@@ -129,6 +129,11 @@
           "type": "boolean",
           "default": false
         },
+        "scrolls": {
+          "description": "The element scrolls up and down, so children above or below its bounds can be reached.",
+          "type": "boolean",
+          "default": false
+        },
         "truncated": {
           "description": "The element's text was shortened with an ellipsis or cut.",
           "type": "boolean",

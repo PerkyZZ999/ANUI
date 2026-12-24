@@ -42,6 +42,7 @@ Basic.ComboBox {
     Keys.onEnterPressed: event => openWith(event)
 
     contentItem: Text {
+        textFormat: Text.PlainText
         text: control.displayText
         font: control.font
         color: Theme.colorText
@@ -82,6 +83,7 @@ Basic.ComboBox {
         Accessible.selected: control.currentIndex === index
 
         contentItem: Text {
+            textFormat: Text.PlainText
             text: option.text
             font: option.font
             color: Theme.colorText
@@ -103,11 +105,17 @@ Basic.ComboBox {
     popup: Basic.Popup {
         y: control.height + 4
         width: control.width
+        // A long list scrolls instead of leaving the window. The margin also moves it up when space is short.
+        height: Math.min(implicitHeight, (Basic.Overlay.overlay?.height ?? Infinity) - 2 * margins)
+        margins: Theme.spaceSm
         padding: Theme.spaceXs
 
         contentItem: ListView {
             objectName: control.objectName + "-listbox"
             implicitHeight: contentHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            highlightMoveDuration: 0
             model: control.delegateModel
             currentIndex: control.highlightedIndex
             Accessible.role: Accessible.List

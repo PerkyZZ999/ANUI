@@ -1,7 +1,7 @@
 use super::icon::IconName;
 use super::icon_button::IconButton;
 use super::theme::Tokens;
-use rune::{El, IntoPressHandler, TxHandler, col, el, row, text};
+use rune::{El, IntoPressHandler, ScrollSpec, TxHandler, col, el, row, text};
 
 pub struct Dialog<'a> {
     t: &'a Tokens,
@@ -70,13 +70,19 @@ impl<'a> Dialog<'a> {
         let mut panel = col()
             .w(420.0)
             .max_w_frac(0.95)
+            .max_h_frac(0.92)
             .padding(t.space_xl)
             .gap(t.space_lg)
             .radius(t.radius_lg)
             .fill(t.color_surface_raised)
             .border(1.0, t.color_border)
-            .child(head)
-            .children(self.content);
+            .child(head);
+        if !self.content.is_empty() {
+            // Only the content scrolls. The padding leaves room for focus rings, which would be cut off.
+            let content = col().w_full().padding(t.space_xs).gap(t.space_lg).children(self.content);
+            let view = col().key(format!("{id}-content")).mx(-t.space_xs).my(-t.space_xs);
+            panel = panel.child(view.shrink().min_h(0.0).scroll(ScrollSpec::default()).child(content));
+        }
         if !self.actions.is_empty() {
             panel = panel.child(row().w_full().justify_end().gap(t.space_sm).children(self.actions));
         }

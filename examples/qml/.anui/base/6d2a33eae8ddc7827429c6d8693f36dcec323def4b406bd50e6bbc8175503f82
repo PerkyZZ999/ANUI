@@ -7,6 +7,7 @@ Text {
     // Control this text names. Clicking the label activates it.
     required property Item control
 
+    textFormat: Text.PlainText
     font: Theme.textLabel
     lineHeight: Theme.textLabelLine
     lineHeightMode: Text.FixedHeight

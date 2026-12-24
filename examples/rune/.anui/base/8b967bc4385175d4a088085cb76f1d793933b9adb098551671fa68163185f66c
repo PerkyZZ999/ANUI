@@ -69,6 +69,7 @@ pub fn toast<S: 'static>(
     };
     let dismiss = lens.clone();
     let panel = row()
+        .max_w(384.0)
         .items_center()
         .gap(t.space_sm)
         .py(t.space_xs)
@@ -78,7 +79,7 @@ pub fn toast<S: 'static>(
         .fill(t.color_surface_raised)
         .border(1.0, t.color_border)
         .child(icon(t, name, color))
-        .child(text(message.clone()).font(t.text_body).color(t.color_text))
+        .child(text(message.clone()).font(t.text_body).color(t.color_text).wrap().shrink())
         .child(
             IconButton::new(t, format!("{id}-dismiss"), IconName::X, "Dismiss")
                 .on_press(move |s: &mut S| dismiss(s).dismiss())

@@ -103,7 +103,10 @@ async function perform(page: Page, action: Exclude<Step, { snapshot: string } | 
     // disabled controls can be tested too.
     const box = await target.first().boundingBox()
     if (!box) throw new Error(`cannot click \`${action.click}\`: it is not visible`)
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+    const { width, height } = page.viewportSize()!
+    if (x < 0 || y < 0 || x >= width || y >= height) throw new Error(`cannot click \`${action.click}\`: it is outside the window`)
+    await page.mouse.click(x, y)
   } else if ('key' in action) await page.keyboard.press(action.key)
   else if ('type' in action) await page.keyboard.type(action.type)
   else await page.clock.runFor(action.wait)

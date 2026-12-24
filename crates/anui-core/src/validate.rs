@@ -271,10 +271,16 @@ fn visit<'a>(n: &'a Node, mut around: Around<'a>, window: [f64; 4], palette: &Pa
     let leading = 0.25 * n.font_size.unwrap_or(0.0);
     let ink = n.ink.filter(|_| !n.clips).map(|[x, y, w, h]| [x, y + leading, w, (h - 2.0 * leading).max(1.0)]);
     let shown = ink.map_or(n.bounds, |ink| union(n.bounds, ink));
-    let inside = around.container.map_or(("the window", window), |c| (c.id.as_str(), c.bounds));
-    let beyond = excess(shown, inside.1);
+    // Layers leave their container on purpose, but not the window.
+    let container = around.container.filter(|_| !is_layer(n));
+    let inside = container.map_or(("the window", window), |c| (c.id.as_str(), c.bounds));
+    let mut beyond = excess(shown, inside.1);
+    // What scrolls can be reached. A layer inside a clipping element may be scrolled out of the window.
+    if container.is_some_and(|c| c.scrolls) || is_layer(n) && around.clip.is_some() {
+        (beyond[1], beyond[3]) = (0.0, 0.0);
+    }
     let own_ink = ink.map_or([0.0; 4], |ink| excess(ink, n.bounds));
-    if let Some((side, by)) = worst(beyond).filter(|_| !is_layer(n)) {
+    if let Some((side, by)) = worst(beyond) {
         let message = format!("`{}` extends {by:.0} px beyond the {side} of `{}`", n.id, inside.0);
         if around.clip.is_some_and(|c| excess(shown, c.bounds).iter().any(|e| *e > SLACK)) {
             out.push((
@@ -285,6 +291,7 @@ fn visit<'a>(n: &'a Node, mut around: Around<'a>, window: [f64; 4], palette: &Pa
             ));
         } else {
             let repair = match (n.ink.is_some(), side) {
+                _ if is_layer(n) => "limit its size to the window, and let its content scroll",
                 (true, "left" | "right") => {
                     "let the text wrap, shorten it, or give it a width; in a row, let it shrink"
                 }
@@ -403,31 +410,37 @@ fn union(a: [f64; 4], b: [f64; 4]) -> [f64; 4] {
     [x, y, (a[0] + a[2]).max(b[0] + b[2]) - x, (a[1] + a[3]).max(b[1] + b[3]) - y]
 }
 
+/// The part that both cover. Its size is zero or less if they are apart.
+fn common(a: [f64; 4], b: [f64; 4]) -> [f64; 4] {
+    let (x, y) = (a[0].max(b[0]), a[1].max(b[1]));
+    [x, y, (a[0] + a[2]).min(b[0] + b[2]) - x, (a[1] + a[3]).min(b[1] + b[3]) - y]
+}
+
 /// Controls and texts that cover each other without one containing the other.
 fn overlaps(roots: &[&Node], out: &mut Vec<Raw>) {
-    fn collect<'a>(n: &'a Node, path: &mut Vec<&'a str>, all: &mut Vec<(&'a Node, Vec<&'a str>)>) {
+    type Shown<'a> = (&'a Node, Vec<&'a str>, [f64; 4]);
+    fn collect<'a>(n: &'a Node, clip: Option<[f64; 4]>, path: &mut Vec<&'a str>, all: &mut Vec<Shown<'a>>) {
         if !n.visible || is_layer(n) && !path.is_empty() {
             return;
         }
         path.push(&n.id);
         if n.focusable || n.text.is_some() {
-            all.push((n, path.clone()));
+            // Text only takes the space it paints; its box may be much wider.
+            let area = if n.focusable { n.bounds } else { n.ink.unwrap_or(n.bounds) };
+            all.push((n, path.clone(), clip.map_or(area, |c| common(area, c))));
         }
-        n.children.iter().for_each(|c| collect(c, path, all));
+        let clip = if n.clips { Some(clip.map_or(n.bounds, |c| common(n.bounds, c))) } else { clip };
+        n.children.iter().for_each(|c| collect(c, clip, path, all));
         path.pop();
     }
     let mut all = vec![];
-    roots.iter().filter(|r| roots.len() == 1 || !is_layer(r)).for_each(|r| collect(r, &mut vec![], &mut all));
-    // Text only takes the space it paints; its box may be much wider.
-    let area = |n: &Node| if n.focusable { n.bounds } else { n.ink.unwrap_or(n.bounds) };
-    for (i, (a, path_a)) in all.iter().enumerate() {
-        for (b, path_b) in &all[i + 1..] {
+    roots.iter().filter(|r| roots.len() == 1 || !is_layer(r)).for_each(|r| collect(r, None, &mut vec![], &mut all));
+    for (i, (a, path_a, x)) in all.iter().enumerate() {
+        for (b, path_b, y) in &all[i + 1..] {
             if path_a.contains(&b.id.as_str()) || path_b.contains(&a.id.as_str()) {
                 continue;
             }
-            let (x, y) = (area(a), area(b));
-            let w = (x[0] + x[2]).min(y[0] + y[2]) - x[0].max(y[0]);
-            let h = (x[1] + x[3]).min(y[1] + y[3]) - x[1].max(y[1]);
+            let [.., w, h] = common(*x, *y);
             if w > SLACK && h > SLACK {
                 out.push((
                     Check::Overlap,
@@ -728,6 +741,25 @@ mod tests {
             ..node("d", [20.0, 0.0, 100.0, 50.0])
         });
         assert_eq!(found(roots), []);
+        // Not even a dialog may leave the window.
+        let mut roots = page(vec![]);
+        roots.push(Node { role: "dialog".into(), ..node("d", [20.0, -30.0, 100.0, 160.0]) });
+        assert_eq!(found(roots), [(Check::Overflow, "d".into())]);
+    }
+
+    #[test]
+    fn scrolled_content_can_be_reached() {
+        let below = text("a", [0.0, 60.0, 200.0, 20.0], [0.0, 60.0, 50.0, 20.0]);
+        let button = text("b", [0.0, 60.0, 200.0, 20.0], [0.0, 60.0, 50.0, 20.0]);
+        let list = |scrolls| Node {
+            clips: true,
+            scrolls,
+            children: vec![below.clone()],
+            ..node("list", [0.0, 0.0, 200.0, 50.0])
+        };
+        // It covers nothing while it is scrolled out of sight.
+        assert_eq!(found(page(vec![list(true), button])), []);
+        assert_eq!(found(page(vec![list(false)])), [(Check::Clipping, "a".into())]);
     }
 
     #[test]

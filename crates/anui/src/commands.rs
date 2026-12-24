@@ -611,17 +611,16 @@ fn llms(home: &Path, index: &registry::Index) -> Result<String> {
 
 /// Check the tokens the project uses, or ANUI's own outside a project.
 fn theme(a: ThemeArgs, workspace: &Path) -> Result<Outcome> {
-    let project = Project::open(workspace);
     if a.eject {
-        let files = install::eject_tokens(&project?)?;
+        let files = install::eject_tokens(&Project::open(workspace)?)?;
         let mut out = Outcome::new(Status::Pass, json!({ "files": files }), files.join("\n"));
         out.artifacts = files;
         return Ok(out);
     }
-    let source = match &project {
-        Ok(p) => install::token_source(p)?,
+    let source = match Project::open(workspace) {
+        Ok(p) => install::token_source(&p)?,
         Err(e) if e.0[0].code == "project.missing" => anui_home()?.join("registry/tokens/anui.resolver.json"),
-        Err(_) => return Err(project.unwrap_err()),
+        Err(e) => return Err(e),
     };
     let set = tokens::load(&source)?;
     let pairs = set.check_contrast()?;

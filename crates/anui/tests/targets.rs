@@ -2,6 +2,8 @@
 //! ignored by default:
 //!     cargo test -p anui --test targets -- --ignored react
 
+#![allow(clippy::unwrap_used)]
+
 use anui_core::contract::{Scenario, Status, Step, Target};
 use anui_core::install;
 use anui_core::project::Project;
@@ -101,7 +103,9 @@ fn validate_target(target: Target) {
         );
     }
 
-    let clean = validate(&project, &[scenario("settings")], true).unwrap();
+    // Long content must scroll or wrap, and must not look like a fault while it does.
+    let sound = ["settings", "select-long", "dialog-long", "toast-long", "plain-text"].map(scenario);
+    let clean = validate(&project, &sound, true).unwrap();
     assert!(clean.findings.is_empty(), "{target}: {:#?}", clean.findings);
     let gaps: Vec<_> = clean.checks.iter().filter(|c| c.status != Status::Pass).map(|c| c.check).collect();
     assert_eq!(gaps, if target == Target::React { vec![] } else { vec![Check::AxeRules] });

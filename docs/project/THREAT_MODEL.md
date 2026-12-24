@@ -35,6 +35,7 @@ Assets: user source and local edits, secrets in the environment, integrity of ev
 | T-14 | Evidence or approval is forged or stale | Hash every artifact; bind approval to source and bundle hashes | W-107 |
 | T-15 | Agent approves its own work | Approval needs a terminal and is absent from MCP | W-108 |
 | T-16 | Compromised upstream RUNE commit | Exact revision and lockfile; bump only as a reviewed change; build in CI without secrets | D-004 |
+| T-18 | Text from a user is rendered as markup, and loads images from the network | React and RUNE show text as it is. QML guesses the format by default, so every QML text sets `Text.PlainText` | Test `qml_text_is_never_read_as_markup`, scenario `plain-text` |
 | T-17 | Secrets leak into logs or bundles | Child environments use an allowlist; bundles record tool versions, not environment variables; paths are workspace-relative | W-106 |
 
 ## Accepted limits

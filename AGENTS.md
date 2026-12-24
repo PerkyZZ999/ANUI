@@ -38,7 +38,7 @@ ANUI_BLESS=1 cargo test -p anui-core golden            # accept reviewed changes
 
 1. Write `registry/components/<id>/component.json` and one folder of source per target. Copy the shape of `button`.
 2. Add a fixture with the same name to `examples/react/src/fixtures.tsx`, `examples/qml/fixtures/` and `examples/rune/src/fixtures.rs`.
-3. Write `scenarios/<id>.json`. It must check a role and a name, and use pointer and keyboard.
+3. Write `scenarios/<id>.json`. It must check a role and a name, and use pointer and keyboard. Add an `<id>-long` fixture and scenario if its content can outgrow the window, and list it in `validate_target`.
 4. Run `anui schema`, then `anui add <id> --allow-deps --apply --workspace examples/<target>` for each target.
 5. If people would use other words for it, add them to `aliases` and to the query set in `discover.rs`.
 6. Run the scenario on each target and **look at the images**. They show faults that no assertion covers.
@@ -67,6 +67,9 @@ Add a line to `SDK` in `sdk.rs`. It must build an existing `Command`, so the CLI
 - No secrets in files, logs or reports. Child processes get an environment allowlist (`verify/process.rs`).
 - ANUI never runs a package manager by itself. Install JavaScript packages with `--ignore-scripts`.
 - Set `PLAYWRIGHT_SKIP_BROWSER_GC=1` when installing browsers, or Playwright deletes builds that other tools use.
+- Popups, lists and dialogs stay inside the window: their content scrolls, and the keyboard can reach all of it.
+- Every QML `Text` sets `textFormat: Text.PlainText`. The default reads user text as markup and can load remote images.
+- No `unwrap()` outside tests. Use `expect("why it cannot fail")` for invariants, `?` for the rest.
 - Components use semantic tokens only, never raw colors or sizes. New color pairs go into the contrast list in `registry/tokens/anui.resolver.json`.
 - Tailwind names from ANUI start with `anui-`, so a project's own scale is untouched.
 - All writes to a consumer project go through `install::txn`. It refuses symbolic links and rolls back when interrupted.
@@ -82,11 +85,14 @@ Add a line to `SDK` in `sdk.rs`. It must build an existing `Command`, so the CLI
 ## Known platform traps
 
 - Qt buttons react to Space but not Enter. ANUI components add Enter.
+- Qt drops `&` from the accessible name of buttons and checkboxes. Set `Accessible.name: text`.
+- Qt delivers simulated clicks outside the window. The harness refuses them, and so do the other adapters.
 - `boundingRect()` of a QML text item is the painted text, not the item.
 - QML text is missing from the accessibility tree unless `Accessible.role` is set.
 - `qmllint` needs absolute paths to recognize singletons listed in `qmldir`.
 - Qt's `invalid` accessibility state means a dead object, not failed validation. Qt has no equivalent of `aria-invalid`.
 - RUNE's `Select` fixes its trigger key to `<key>-trigger`, so the ID goes into `test_id`.
 - The runner may not write to regular files, not even as stdout. Pipe its output when you try it by hand.
+- RUNE needs no `[patch.crates-io]` entries at our revision. Older guides, including some agent skills, say otherwise.
 - RUNE clamps `inkBounds` to the element. Spilled text appears only in the tree's `warnings`.
 - RUNE's script calls Space `" "` and exits with code 2 on unknown keys. Default capture scale is 2; ANUI passes `--scale 1`.

@@ -1,6 +1,6 @@
 use super::icon::{IconName, icon};
 use super::theme::Tokens;
-use rune::{Cx, El, Tx, col, row, text};
+use rune::{Cx, El, ScrollSpec, Tx, col, row, text};
 use rune_headless::{SelectOption, SelectState};
 
 /// The application owns the open state, a `rune_headless::SelectState`.
@@ -73,7 +73,10 @@ impl<'a> Select<'a> {
             .border(1.0, t.color_control_border);
         let surface = t.shadow_overlay.iter().fold(surface, |s, shadow| s.box_shadow(*shadow));
         let value = self.value;
+        // A long list scrolls instead of leaving the window.
+        let rows = col().key("rows").w_full().shrink().min_h(0.0).scroll(ScrollSpec::default());
         self.inner
+            .rows_container(rows)
             .disabled(self.disabled)
             .trigger(trigger)
             .surface(surface)
