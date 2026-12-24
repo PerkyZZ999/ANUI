@@ -114,8 +114,11 @@ fn review_target(target: Target) {
     assert!(bundle.validation.findings.is_empty());
     let dir = project.root.join(".anui/reviews").join(id);
     // Cargo's own variables repeat public facts, such as the license.
-    let private: Vec<(String, String)> =
-        std::env::vars().filter(|(k, v)| v.len() > 11 && !k.starts_with("CARGO")).collect();
+    let private: Vec<(String, String)> = std::env::vars()
+        .filter(|(k, v)| v.len() > 11 && !k.starts_with("CARGO"))
+        // The bundle names the commit on purpose, and CI has the same value in a variable.
+        .filter(|(_, v)| Some(v) != bundle.commit.as_ref())
+        .collect();
     let mut texts = vec!["bundle.json".to_string(), "index.html".into()];
     texts.extend(bundle.artifacts.keys().filter(|n| n.ends_with(".tree.json")).cloned());
     for name in texts {
