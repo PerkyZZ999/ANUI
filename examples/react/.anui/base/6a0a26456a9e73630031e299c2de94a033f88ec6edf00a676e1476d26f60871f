@@ -170,8 +170,8 @@ export function SettingsView({ state, update, handlers }: SettingsViewProps) {
               id="reset-now"
               variant="danger"
               onClick={() => {
-                update({ theme: "dark", density: "comfortable", sounds: true, summary: false, name: "", confirmReset: false, notice: "Settings reset" })
-                handlers.reset({ ...state, theme: "dark", density: "comfortable", sounds: true, summary: false, name: "" }, update)
+                update({ theme: "dark", density: "comfortable", sounds: true, summary: false, name: "Ada Lovelace", confirmReset: false, notice: "Settings reset" })
+                handlers.reset({ ...state, theme: "dark", density: "comfortable", sounds: true, summary: false, name: "Ada Lovelace" }, update)
               }}
             >
               Reset

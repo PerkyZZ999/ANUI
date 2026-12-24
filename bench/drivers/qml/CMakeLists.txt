@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.21)
+project(grader_qml LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2 Test)
+add_executable(grader-qml main.cpp)
+target_compile_options(grader-qml PRIVATE -Wall -Wextra)
+target_link_libraries(grader-qml PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Test)

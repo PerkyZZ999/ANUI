@@ -186,7 +186,7 @@ pub fn view(s: &SettingsState, cx: &mut Cx<SettingsState>) -> El {
                     s.density = "comfortable".into();
                     s.sounds = true;
                     s.summary = false;
-                    s.name = TextEdit::new("");
+                    s.name = TextEdit::new("Ada Lovelace");
                     on::reset(s, tx);
                     s.confirm_reset = false;
                     s.notice.show(tx, "Settings reset", Kind::Success, 4.0);

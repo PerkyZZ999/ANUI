@@ -23,6 +23,14 @@ rune() {
     cargo test --locked -p anui --test targets -- --ignored rune
 }
 
+# The graders of the benchmark, one target at a time: scripts/check.sh bench-react
+bench() {
+  (cd bench && bun install --ignore-scripts --frozen-lockfile && bun run typecheck && bun selftest.ts "$1")
+}
+bench-react() { bench react; }
+bench-qml() { bench qml; }
+bench-rune() { bench rune; }
+
 jobs=("$@")
 [ ${#jobs[@]} -eq 0 ] && jobs=(core react qml rune)
 declare -A pids

@@ -241,7 +241,7 @@ Rectangle {
                     view.density = "comfortable";
                     view.sounds = true;
                     view.summary = false;
-                    view.name = "";
+                    view.name = "Ada Lovelace";
                     view.reset();
                     view.confirmReset = false;
                     view.notice = "Settings reset";

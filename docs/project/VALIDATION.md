@@ -104,3 +104,10 @@
 - Evidence: 7 tests talk to the built server over the real protocol, in the oldest and the newest supported style. They passed four times in a row. All five skills pass `agentskills validate`. The TypeScript declarations compile. The settings task was completed from clean projects on three targets: [AGENT_RUNS](AGENT_RUNS.md).
 - Found by tests: `anui schema` refused to run after a component was edited, because it read the old index first.
 - Not tested: confinement on macOS and Windows, where there is none beyond QuickJS; ARM processors; a real MCP client application; an agent that did not build ANUI.
+
+### 2026-12-24 Slice S11, part 1 (W-123 to W-125)
+- Result: pass locally. No agent has been measured.
+- Evidence: 20 self-tests of the graders on three targets. Untouched projects fail exactly the seeded checks. Finished ones pass, including settings screens for React and QML that use nothing from ANUI. Trials with a fake agent ran through sandbox, grading and summary, and a false claim of success was flagged.
+- Found by the self-test: two faults in the graders. One clicked at 0,0 whenever a coordinate had a fraction; the other did not see painted text in RUNE. Both would have made wrong results look right.
+- Found by the graders in ANUI: "Reset" in the settings recipe emptied the display name.
+- Not done: W-126 and W-127, which cost money.

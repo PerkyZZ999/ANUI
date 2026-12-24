@@ -50,6 +50,7 @@
     {"expect": {"id": "confirm-reset", "exists": false}},
     {"expect": {"id": "saved", "role": "status", "text": "Settings reset"}},
     {"expect": {"id": "name-label", "color": "#f4f4f5ff"}},
+    {"expect": {"id": "name", "value": "Ada Lovelace"}},
     {"snapshot": "reset"},
     {"wait": 4500},
     {"expect": {"id": "saved", "exists": false}},

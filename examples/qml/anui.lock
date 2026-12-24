@@ -65,7 +65,7 @@
     "anui/Label.qml": "4e418411391ed63f6097b1ec6d65d04c9632066b89788f92f74b9ccfdcd17334",
     "anui/Select.qml": "1323d0696d1dfa822e19849b55beb321c0b75a0bf22ce19b7882dbc077b49431",
     "anui/Separator.qml": "410a93c2f6e3758319e36d5d019244bfc76a2ea5a31a174164a980c005345c05",
-    "anui/SettingsView.qml": "cac0ab0271eee2477ccfdc78bf4922a1e16ef5b339fc1cf8a2a5ea11efc34997",
+    "anui/SettingsView.qml": "8acea471360021dea785b6f77c3d4da4561f1916d72252c9fe798b24c643781c",
     "anui/Sidebar.qml": "0b0e39dfb2d90bfbe6dafd4cef6af7f84a2210f91df17d43009336fa7e0faddf",
     "anui/Switch.qml": "174b092673527197dbbccca2aa92b3328887df6cd701db58073ddcc1e3965095",
     "anui/TextField.qml": "a62f41d0bfdd3af114e6708f8fd359bae8d901a3c410004729345779cceaee12",

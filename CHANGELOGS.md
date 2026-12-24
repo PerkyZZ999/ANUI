@@ -4,6 +4,16 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### S11: Measure agent experience (in progress)
+
+**Added**
+- Three benchmark tasks for each target, and graders that use nothing from ANUI.
+- A self-test for the graders: untouched projects must fail exactly where they should, and finished ones must pass, including two built without ANUI.
+- A trial runner that gives every trial a new sandbox and grades in another. It has only a free fake agent; running real ones needs approval.
+
+**Fixed**
+- "Reset" in the settings recipe emptied the display name instead of restoring it. The new graders found this.
+
 ### S10: Serve agents through MCP and skills (2026-12-24)
 
 **Added**

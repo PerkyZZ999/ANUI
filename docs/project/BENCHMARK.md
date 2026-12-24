@@ -1,6 +1,6 @@
 # UIBench method
 
-Status: draft for S11. Nothing has been measured. Trials use paid agent services and need spending approval.
+Status: tasks, graders and runner are ready in [`bench`](../../bench/README.md). **Nothing has been measured.** Trials use paid agent services and need spending approval.
 
 ## Question
 
@@ -20,6 +20,8 @@ With the same agent, model and budget, does ANUI produce correct UI more often, 
 Three arms, three targets, three tasks and five trials make 135 runs. The pilot decides whether to cut arms or tasks before spending more.
 
 ## Controls
+
+Each trial runs in a new Bubblewrap sandbox: the system can be read, the home folder is empty, and changes to toolchains are thrown away. This replaces a container image, because building one with Qt, Rust and browsers would add gigabytes without separating trials better.
 
 - Identical agent version, model, settings, time limit and token limit; clean container each time.
 - Run order is randomized, and arms are interleaved so service changes affect all equally.

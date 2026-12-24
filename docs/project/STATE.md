@@ -7,10 +7,11 @@
 - **Last updated:** 2026-12-24
 
 ## Open loops
-- None
+- The human has not tried the review prompt yet: `anui review create`, then `anui review approve` in a terminal.
+- An agent that did not build ANUI has not used it yet. The pilot would be the first.
 
 ## Blockers
-- None. S11 trials will need spending approval.
+- W-126 and W-127 run paid agents. They need the human's approval of a spending limit.
 
 ## Next action
-- W-123: write task definitions and hidden graders.
+- W-126: with an approved limit, add a real agent to `bench/trial.ts` and run the pilot.

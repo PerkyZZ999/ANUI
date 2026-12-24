@@ -145,8 +145,8 @@ Status: approved 2026-12-24. Slices and acceptance criteria are in [ROADMAP.md](
 - [x] W-122 Record one agent completing the settings task on each target from clean projects (R-013)
 
 ## S11 Measure against ordinary workflows
-- [ ] W-123 Write task definitions and hidden graders that do not use ANUI validation (R-014)
-- [ ] W-124 Test: graders fail an empty project and pass a reference solution; catches graders that always agree (R-014)
-- [ ] W-125 Build the trial runner with clean containers, fixed budgets and full transcripts (R-014)
+- [x] W-123 Write task definitions and hidden graders that do not use ANUI validation (R-014)
+- [x] W-124 Test: graders fail an empty project and pass a reference solution; catches graders that always agree (R-014)
+- [x] W-125 Build the trial runner with clean containers, fixed budgets and full transcripts (R-014)
 - [ ] W-126 Run a one-trial pilot and set budgets, after spending approval (R-014)
 - [ ] W-127 Run the approved trials and publish raw results with limitations (R-014)

@@ -65,7 +65,7 @@
     "src/anui/mod.rs": "848b2917b3152398bb882c0768a500b73b2e73272467a60e7f7d273198e86a5f",
     "src/anui/select.rs": "a3143e3b72eed2e9b041e4b86c69cd6c1d72d428a442fdc310f4257cf761edd4",
     "src/anui/separator.rs": "af978ee7789df1556c63da72471a0a885bc3a1208de94f80da3cd553c9c26fcc",
-    "src/anui/settings_view.rs": "d647caea4b93c7d276c826df176f144bf2c478eb78dac2859f14c5cdbf9ca5a7",
+    "src/anui/settings_view.rs": "1924631550d81e77b148be28bf6f7e8d382b3c0c9e4c3a776664fd6676f73eda",
     "src/anui/sidebar.rs": "353c62d7d1a1d6508814a39ae1c4dcb8f8bd26899450d5176456045645bf7a71",
     "src/anui/switch.rs": "0b612301755d4795bca5d79284b10818bbc23c89eb4e1337cf85966f9295020c",
     "src/anui/text_input.rs": "6ef6f41ede1114b921c667b8845b62f407a0b0336feed467fde6f34439c0b3fb",
