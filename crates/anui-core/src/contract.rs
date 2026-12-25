@@ -324,6 +324,9 @@ pub struct Node {
     pub native: Value,
 }
 
+/// Stands for the ID of an open modal dialog that has none, so that a tree always shows it.
+pub const NAMELESS_DIALOG: &str = "(dialog without an ID)";
+
 impl Node {
     /// This node and all descendants, parents first.
     pub fn walk(&self) -> impl Iterator<Item = &Node> {

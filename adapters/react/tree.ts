@@ -77,12 +77,21 @@ function walk(): Node[] {
   const set = [page, document.body].map((e) => getComputedStyle(e).overflowY).find((o) => o !== 'visible')
   const pageScrolls = !/hidden|clip/.test(set ?? '') && page.scrollHeight > innerHeight
   const viewOf = (a: Element) => (a === page ? new DOMRect(0, 0, innerWidth, innerHeight) : a.getBoundingClientRect())
+  // An open modal dialog is always in the tree, because it decides what can be used. Libraries that
+  // do not say `aria-modal` hide the rest of the page from assistive technology instead.
+  const blocks = (el: Element) =>
+    el.matches('dialog:modal') || (el.matches('[role=dialog], [role=alertdialog]') && el.checkVisibility({ visibilityProperty: true }) &&
+      (el.getAttribute('aria-modal') === 'true' ||
+        [...document.querySelectorAll('[inert], [aria-hidden=true]')].some((h) => !h.contains(el) && h.querySelector('[data-anui-id]'))))
   // `area` is the closest scrolling element without an ID between `el` and its owner.
   const visit = (el: Element, owner?: Node, area?: Element) => {
     const style = getComputedStyle(el)
     // Closed popups may stay in the DOM without being rendered. They do not exist for a person.
     if (style.display === 'none') return
-    const id = el.getAttribute('data-anui-id')
+    const known = el.getAttribute('data-anui-id')
+    const nameless = known === null && blocks(el)
+    // The same words as `NAMELESS_DIALOG` in contract.rs.
+    const id = nameless ? '(dialog without an ID)' : known
     const html = el as HTMLElement
     // What is positioned against something further out does not scroll along.
     if (/absolute|fixed/.test(style.position) && !area?.contains(html.offsetParent)) area = undefined
@@ -90,10 +99,12 @@ function walk(): Node[] {
     const scrolls = /auto|scroll/.test(style.overflowY)
     const fill = hex(style.backgroundColor)
     if (id !== null) {
-      const r = el.getBoundingClientRect()
+      let r = el.getBoundingClientRect()
+      // A dialog may be an empty box around parts that are placed on the window.
+      if (nameless && !(r.width && r.height)) r = viewOf(page)
       const clips = style.overflowX !== 'visible' || style.overflowY !== 'visible'
       const node: Node = {
-        id, role: 'none', name: '', states: [], bounds: [r.x, r.y, r.width, r.height].map(round),
+        id, role: nameless ? 'dialog' : 'none', name: '', states: nameless ? ['modal'] : [], bounds: [r.x, r.y, r.width, r.height].map(round),
         visible: el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && r.width > 0 && r.height > 0,
         focusable: html.tabIndex >= 0 && !el.matches(':disabled'),
         focused: document.activeElement === el,

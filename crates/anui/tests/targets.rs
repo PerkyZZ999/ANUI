@@ -119,6 +119,7 @@ fn validate_target(target: Target) {
         "settings-narrow",
         "select-long",
         "dialog-long",
+        "dialog-plain",
         "toast-long",
         "plain-text",
         "scroll-area",

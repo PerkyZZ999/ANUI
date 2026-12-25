@@ -13,7 +13,7 @@ use crate::anui::switch::Switch;
 use crate::anui::text_input::TextInput;
 use crate::anui::theme::{Theme, Tokens};
 use crate::anui::toast::{Kind, toast};
-use rune::{Cx, El, ScrollSpec, Tx, col, row, text};
+use rune::{Cx, El, ScrollSpec, Tx, col, el, row, text};
 
 const LANGUAGES: [(&str, &str); 3] = [("en", "English"), ("fr", "French"), ("de", "German")];
 
@@ -157,6 +157,23 @@ pub fn show(s: &State, t: &Tokens, cx: &mut Cx<State>, layer: &mut Vec<El>) -> V
             vec![
                 status(s.result.into()),
                 Button::new(t, "open", "Delete project").on_press(|s: &mut State| s.confirm = true).build(),
+            ]
+        }
+        // RUNE's own modal, without an ID. It covers the controls behind it.
+        "dialog-plain" => {
+            let close = |s: &mut State| s.confirm = false;
+            let sheet = row().padding(t.space_xl).gap(t.space_sm).fill(t.color_surface_raised);
+            let sheet = sheet
+                .child(Button::new(t, "cancel", "Cancel").on_press(close).build())
+                .child(Button::new(t, "delete", "Delete").variant(Variant::Danger).on_press(close).build());
+            if s.confirm {
+                let sheet = sheet.role("dialog").label("Delete files?").modal(true, close);
+                layer.push(el().pin(Some(0.0), Some(0.0), None, None).child(sheet));
+            }
+            vec![
+                status("Two files".into()),
+                Button::new(t, "open", "Delete files").on_press(|s: &mut State| s.confirm = true).build(),
+                Button::new(t, "other", "Rename").on_press(|_: &mut State| {}).build(),
             ]
         }
         // Taller than the window.

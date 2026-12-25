@@ -239,9 +239,15 @@ fn normalize(tree: &Value) -> Vec<Node> {
     let mut stack = vec![&tree["accessibility"]];
     // A scrolling area without a key has no path here, only its bounds.
     let mut views = vec![];
+    // Neither has an open modal dialog without a key.
+    let mut dialogs = vec![];
     while let Some(v) = stack.pop() {
         if v["role"] == "scroll-view" {
             views.extend(rect(&v["bounds"]));
+        }
+        let modal = v["states"].as_array().is_some_and(|s| s.iter().any(|x| x == "modal"));
+        if modal && v["key"].is_null() {
+            dialogs.extend(rect(&v["bounds"]).map(|r| (r, v)));
         }
         if let Some(k) = v["key"].as_str() {
             a11y.insert(k, v);
@@ -279,8 +285,14 @@ fn normalize(tree: &Value) -> Vec<Node> {
         let area = areas.iter().rev().find(|(p, _)| p.len() > depth && within(p)).map(|a| a.1);
         let text = e["text"].as_str().filter(|t| !t.is_empty());
         let fill = e["fill"].as_str().filter(|c| !c.ends_with("00")).map(String::from);
-        let index = if let Some(id) = identity(e) {
-            let a = a11y.get(e["key"].as_str().unwrap_or(id)).copied().unwrap_or(&Value::Null);
+        let same = |r: &[f64; 4], v: &[f64; 4]| r.iter().zip(v).all(|(a, b)| (a - b).abs() <= 1.0);
+        let place = rect(&e["rect"]).unwrap_or_default();
+        let dialog = dialogs.iter().position(|(r, _)| identity(e).is_none() && same(&place, r));
+        // The outermost element with these bounds is the dialog. The others are inside it.
+        let dialog = dialog.map(|i| (NAMELESS_DIALOG, dialogs.remove(i).1));
+        let known = identity(e).map(|id| (id, a11y.get(e["key"].as_str().unwrap_or(id)).copied()));
+        let index = if let Some((id, a)) = known.or(dialog.map(|(id, v)| (id, Some(v)))) {
+            let a = a.unwrap_or(&Value::Null);
             let has = |s: &str| e[s] == true || a["states"].as_array().is_some_and(|v| v.iter().any(|x| x == s));
             let states = ["checked", "disabled", "expanded", "selected", "invalid", "readonly", "modal"];
             nodes.push((
@@ -305,7 +317,6 @@ fn normalize(tree: &Value) -> Vec<Node> {
             ));
             Some(nodes.len() - 1)
         } else {
-            let same = |r: &[f64; 4], v: &[f64; 4]| r.iter().zip(v).all(|(a, b)| (a - b).abs() <= 1.0);
             if let Some(r) = rect(&e["rect"]).filter(|r| e["clips"] == true && views.iter().any(|v| same(r, v))) {
                 areas.push((path, r));
             }
@@ -409,6 +420,28 @@ mod tests {
         assert_eq!(areas, [Some([0.0, 10.0, 100.0, 50.0]), None]);
         // Half of the first line shows, and nothing of the second.
         assert_eq!(root.ink, Some([0.0, 50.0, 50.0, 10.0]));
+    }
+
+    #[test]
+    fn an_open_dialog_without_a_key_is_in_the_tree() {
+        let tree = json!({
+            "elements": [
+                { "path": "root", "key": "root", "rect": [0, 0, 100, 100] },
+                { "path": "layer", "rect": [0, 0, 100, 100] },
+                { "path": "layer/#0", "rect": [10, 10, 50, 50], "text": "Sure?" },
+                { "path": "layer/#0/#0", "rect": [10, 10, 50, 50] },
+                { "path": "layer/#0/#0/yes", "key": "yes", "rect": [20, 20, 20, 20] }
+            ],
+            "accessibility": { "children": [
+                { "role": "dialog", "name": "Delete?", "states": ["modal"], "bounds": [10, 10, 50, 50] }
+            ] }
+        });
+        let roots = normalize(&tree);
+        let seen: Vec<_> = roots.iter().map(|n| (n.id.as_str(), n.children.len())).collect();
+        assert_eq!(seen, [("root", 0), (NAMELESS_DIALOG, 1)]);
+        let dialog = &roots[1];
+        assert_eq!((dialog.role.as_str(), dialog.name.as_str()), ("dialog", "Delete?"));
+        assert!(dialog.states.contains("modal") && dialog.text.as_deref() == Some("Sure?"));
     }
 
     #[test]

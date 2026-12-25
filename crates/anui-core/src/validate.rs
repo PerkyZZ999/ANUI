@@ -259,7 +259,8 @@ fn inspect(tree: &Tree, palette: &Palette) -> Vec<Raw> {
 
 /// What can be used now. While a dialog is open, everything behind it is dimmed and out of reach.
 fn front(tree: &Tree) -> Vec<&Node> {
-    match tree.walk().filter(|n| n.role == "dialog").last() {
+    // One that stays in the tree while it is closed is not visible.
+    match tree.walk().filter(|n| n.visible && ["dialog", "alertdialog"].contains(&n.role.as_str())).last() {
         Some(d) => vec![d],
         None => tree.roots.iter().collect(),
     }
@@ -873,13 +874,19 @@ mod tests {
         let apart = text("b", [40.0, 5.0, 100.0, 20.0], [80.0, 5.0, 50.0, 20.0]);
         assert_eq!(found(page(vec![ok, apart])), []);
         // A dialog covers the page on purpose, and hides faults behind it.
-        let mut roots = page(vec![over.clone(), over]);
+        let mut roots = page(vec![over.clone(), Node { id: "c".into(), ..over }]);
         roots.push(Node {
             role: "dialog".into(),
             background: Some("#1e2128ff".into()),
             ..node("d", [20.0, 0.0, 100.0, 50.0])
         });
-        assert_eq!(found(roots), []);
+        assert_eq!(found(roots.clone()), []);
+        let dialog = roots.pop().unwrap();
+        roots.push(Node { role: "alertdialog".into(), ..dialog.clone() });
+        assert_eq!(found(roots.clone()), []);
+        // One that is closed but still in the tree hides nothing.
+        *roots.last_mut().unwrap() = Node { visible: false, ..dialog };
+        assert!(!found(roots).is_empty());
         // Not even a dialog may leave the window.
         let mut roots = page(vec![]);
         roots.push(Node { role: "dialog".into(), ..node("d", [20.0, -30.0, 100.0, 160.0]) });

@@ -170,3 +170,12 @@
 - Found on the way: false findings behind a dialog without an ID (W-142). Reproduced on a repaired copy: 18 findings without an ID on the dialog, none with one. The earlier try by hand missed this because its dialog had an ID. Seen on React; QML and RUNE were not tried.
 - Checks after this change: core only, because only documents and one skill changed.
 - Known limits: one run per arm, one model, one task that ANUI was improved with.
+
+### 2026-12-25 Open dialogs without an ID (W-142)
+- Result: pass locally: core and three targets. The grader self-tests were not run, because they use nothing from ANUI.
+- Evidence: one new sound screen per target, with the platform's own dialog over other controls. The build before this change gives five false findings on React and one on RUNE. QML gave none before either.
+- Tried on the audit task with the dialog's ID removed: no findings on the repaired copy (before: 18). On the faulty copy the same 10 findings with and without the ID.
+- Tried by hand on React: a Base UI dialog without an ID and without `aria-modal` is noticed, and a popover that is not modal hides nothing.
+- Found on the way: an older unit test about faults behind a dialog could not fail, because its two texts had the same ID. It can now.
+- Found on the way: the first React run failed on `toast-long` while three targets ran at once. The message disappeared just before the click. The screen now shows it for 60 seconds.
+- Known limits: a dialog made by hand, without a modal role or state, cannot be told from the page.

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "dialog-plain",
+  "fixture": "dialog-plain",
+  "steps": [
+    {"click": "open"},
+    {"expect": {"id": "delete", "role": "button", "name": "Delete"}},
+    {"snapshot": "open"}
+  ]
+}

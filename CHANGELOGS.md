@@ -4,13 +4,24 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### No false alarms behind an open dialog (2026-12-25)
+
+**Fixed**
+- `anui validate` reported the controls behind an open modal dialog as faults if the dialog had no ID: on React as unnamed, never reached by Tab and covered, on RUNE as covered. QML was not affected, because Qt names its popups itself.
+- The same happened behind a dialog with the role `alertdialog`, even with an ID.
+- A closed dialog that stays in the tree but is not visible no longer hides the page from the checks.
+- A React test screen could fail on a busy computer, because its message disappeared after three seconds.
+
+**Changed**
+- On React and RUNE, an open modal dialog without an ID is in the tree as `(dialog without an ID)`. Its own text, colors and size are checked too. On QML it has the name Qt gives it, such as `Popup`.
+
 ### Audit task with a real agent (2026-12-25)
 
 **Measured**
 - Two runs with Claude Opus 5.6, one without ANUI and one with it. Both repaired all nine faults and passed 12 of 12 checks. No benefit from ANUI is visible, and the task is too easy for this model. Numbers and limits are in the [benchmark notes](docs/project/BENCHMARK.md).
 
 **Known gaps**
-- `anui validate` reports the controls behind an open dialog as faults if the dialog has no ID. Until that is repaired, give dialogs an ID.
+- `anui validate` reports the controls behind an open dialog as faults if the dialog has no ID. Repaired in the entry above.
 
 ### No false alarms about content that scrolls (2026-12-25)
 

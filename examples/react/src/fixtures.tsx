@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { Button } from './anui/button.tsx'
 import { Card } from './anui/card.tsx'
 import { Checkbox } from './anui/checkbox.tsx'
@@ -195,6 +195,23 @@ function DialogFixture() {
 }
 
 // Taller than the window.
+// The browser's own dialog, without an ID. It covers the controls behind it.
+function DialogPlainFixture() {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const close = () => dialog.current?.close()
+  return (
+    <>
+      <Status>Two files</Status>
+      <Button id="open" onClick={() => dialog.current?.showModal()}>Delete files</Button>
+      <Button id="other">Rename</Button>
+      <dialog ref={dialog} aria-label="Delete files?" className="fixed top-0 left-0 bg-anui-surface-raised p-anui-xl">
+        <Button id="cancel" onClick={close}>Cancel</Button>
+        <Button id="delete" variant="danger" onClick={close}>Delete</Button>
+      </dialog>
+    </>
+  )
+}
+
 function DialogLongFixture() {
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState('Waiting')
@@ -228,13 +245,13 @@ function PlainTextFixture() {
   )
 }
 
-function ToastFixture({ text = 'Settings saved' }) {
+function ToastFixture({ text = 'Settings saved', duration = 3000 }) {
   const [message, setMessage] = useState('')
   const dismiss = useCallback(() => setMessage(''), [])
   return (
     <>
       <Button id="save" variant="primary" onClick={() => setMessage(text)}>Save</Button>
-      <Toast id="saved" kind="success" message={message} duration={3000} onDismiss={dismiss} />
+      <Toast id="saved" kind="success" message={message} duration={duration} onDismiss={dismiss} />
     </>
   )
 }
@@ -256,6 +273,7 @@ export const fixtures: Record<string, () => ReactNode> = {
   sidebar: () => <SidebarFixture />,
   dialog: () => <DialogFixture />,
   'dialog-long': () => <DialogLongFixture />,
+  'dialog-plain': () => <DialogPlainFixture />,
   'plain-text': () => <PlainTextFixture />,
   // The scrolling area has no ID, and neither has half of its text.
   'scroll-area': () => (
@@ -278,7 +296,8 @@ export const fixtures: Record<string, () => ReactNode> = {
     </main>
   ),
   // Wider than the window without a line break.
-  'toast-long': () => <ToastFixture text={'Your settings are saved on this device. '.repeat(4).trim()} />,
+  // It must outlast the image and the accessibility rules, also on a busy computer.
+  'toast-long': () => <ToastFixture duration={60_000} text={'Your settings are saved on this device. '.repeat(4).trim()} />,
   settings: () => <Settings />,
   ...defects,
 }

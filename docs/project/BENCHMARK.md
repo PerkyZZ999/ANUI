@@ -107,7 +107,7 @@ One run per arm, so this is an anecdote too. Agent: Claude Code 2.1.352 with Cla
 - **No benefit from ANUI is visible.** Both agents repaired all nine faults, and the differences in time and cost are too small to mean anything with one run each.
 - **The task is still too easy for this model.** Both read all 17 files at once, repaired from the source, then wrote their own browser checks for clipping, contrast, names and focus. The agent in arm B wrote: "The causes are visible in the source."
 - **This time the agent in arm B used ANUI**, once, as a second opinion after its repair. It copied the project, ran `anui init`, added IDs to the controls and ran seven scenarios. ANUI found no fault that was left, which agrees with the grader.
-- **ANUI also gave 18 false findings**, all with the dialog open: the nine controls behind it had "no role" and were "never reached" with Tab. The dialog had no ID, and ANUI knows an open dialog only by its ID (W-142). The agent saw that these were no faults.
+- **ANUI also gave 18 false findings**, all with the dialog open: the nine controls behind it had "no role" and were "never reached" with Tab. The dialog had no ID, and ANUI knows an open dialog only by its ID. The agent saw that these were no faults. Repaired after the trials (W-142).
 - **What this means for the claim:** in four paid runs on two repair tasks, ANUI has not changed a result. These tasks have no room left to show a benefit with this model. A smaller model, or a target that models know less well, such as RUNE, might have room; that is a guess.
 
 ## Possible outcomes
