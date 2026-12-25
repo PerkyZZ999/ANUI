@@ -15,4 +15,4 @@
 - W-126 and W-127 run paid agents. They need the human's approval of a spending limit.
 
 ## Next action
-- W-126: with an approved limit, add a real agent to `bench/trial.ts` and run the pilot.
+- W-126: the runner is ready for a real agent. After approval, a person starts the pilot with their own login (command in `bench/README.md`). Then record the results.
