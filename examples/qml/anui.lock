@@ -51,7 +51,7 @@
     },
     "toast": {
       "version": "0.1.0",
-      "digest": "b8aa9923307a79b3777849b19ecfb5944bcb708417f14c7b9bf5791ac28b7882"
+      "digest": "401c9b3215b4aa5ab62c77dc88c9e204478abd809be15856ff89e51c0e9f72af"
     }
   },
   "files": {
@@ -71,7 +71,7 @@
     "anui/Switch.qml": "174b092673527197dbbccca2aa92b3328887df6cd701db58073ddcc1e3965095",
     "anui/TextField.qml": "1a0ac0cc57c8a2a75d6ad8ba2ce8164b27ef3e75851a745cdf717c6ec8c701e5",
     "anui/Theme.qml": "110aaa13976946133f0d9536d451d6a310e755284ff7dc4aac8b4b29bdb8885a",
-    "anui/Toast.qml": "3bab2149f57bfab8ef3b41594ec757e16b1c4f8e47719574451af56dd7bf6945",
+    "anui/Toast.qml": "9f29e0126d3716da58c5a3636dccc89ffaef5ebfedea686db323b6b0bfa6e9a4",
     "anui/qmldir": "26162935068718c7a594696d08417a4db1002a49e4d82e814f25902dd83b805a"
   },
   "compositions": [

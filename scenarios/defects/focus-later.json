@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "defect-focus-later",
+  "fixture": "defect-focus-later",
+  "steps": [
+    {
+      "click": "open"
+    },
+    {
+      "snapshot": "seeded"
+    }
+  ]
+}

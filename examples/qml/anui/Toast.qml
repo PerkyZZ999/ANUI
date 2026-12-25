@@ -1,8 +1,8 @@
 import QtQuick
-import QtQuick.Controls.Basic as Basic
 
 // Shown while `message` is not empty. Clear it in onDismissed.
-Basic.Popup {
+// Not a Popup: Tab cannot enter one from outside, so the keyboard could not dismiss it.
+Item {
     id: toast
 
     property string message: ""
@@ -13,14 +13,7 @@ Basic.Popup {
 
     signal dismissed
 
-    parent: Basic.Overlay.overlay
-    x: parent ? parent.width - width - Theme.spaceXl : 0
-    y: parent ? parent.height - height - Theme.spaceXl : 0
-    padding: 0
-    modal: false
-    focus: false
-    closePolicy: Basic.Popup.NoAutoClose
-    visible: message !== ""
+    visible: false
     onMessageChanged: {
         if (message === "")
             return;
@@ -32,17 +25,22 @@ Basic.Popup {
         id: timer
 
         interval: toast.duration
-        running: toast.visible && !hover.hovered && !dismiss.activeFocus
+        running: panel.visible && !hover.hovered && !dismiss.activeFocus
         onTriggered: toast.dismissed()
     }
 
-    background: Item {}
-    contentItem: Rectangle {
+    Rectangle {
         id: panel
 
         objectName: toast.objectName
-        implicitWidth: row.implicitWidth + Theme.spaceMd + Theme.spaceXs
-        implicitHeight: row.implicitHeight + 2 * Theme.spaceXs
+        // In the corner of the window, above the page and below dialogs.
+        parent: toast.Window.contentItem ?? toast
+        x: parent.width - width - Theme.spaceXl
+        y: parent.height - height - Theme.spaceXl
+        z: 1000
+        visible: toast.message !== ""
+        width: row.implicitWidth + Theme.spaceMd + Theme.spaceXs
+        height: row.implicitHeight + 2 * Theme.spaceXs
         radius: Theme.radiusLg
         color: Theme.colorSurfaceRaised
         border.width: 1
@@ -69,7 +67,7 @@ Basic.Popup {
                 textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 // As wide as the text, up to 384 for the whole message, and never wider than the window.
-                width: Math.min(implicitWidth, 300, (toast.parent?.width ?? 384) - 132)
+                width: Math.min(implicitWidth, 300, panel.parent.width - 132)
                 wrapMode: Text.Wrap
                 text: toast.message
                 font: Theme.textBody

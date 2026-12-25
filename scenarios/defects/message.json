@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "defect-message",
+  "fixture": "defect-message",
+  "steps": [
+    {
+      "snapshot": "seeded"
+    }
+  ]
+}

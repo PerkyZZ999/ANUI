@@ -90,6 +90,8 @@ Add a line to `SDK` in `sdk.rs`. It must build an existing `Command`, so the CLI
 - Qt buttons react to Space but not Enter. ANUI components add Enter.
 - Qt drops `&` from the accessible name of buttons and checkboxes. Set `Accessible.name: text`.
 - Qt delivers simulated clicks outside the window. The harness refuses them, and so do the other adapters.
+- Tab never enters a Qt `Popup` from outside. Use one only if it takes the focus itself, such as a dialog; a toast must be an ordinary item.
+- Axe takes long enough for a message to disappear. Take the image before the rules run.
 - `boundingRect()` of a QML text item is the painted text, not the item.
 - QML text is missing from the accessibility tree unless `Accessible.role` is set.
 - `qmllint` needs absolute paths to recognize singletons listed in `qmldir`.

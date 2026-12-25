@@ -208,6 +208,6 @@ pub fn show(s: &State, t: &Tokens, cx: &mut Cx<State>, layer: &mut Vec<El>) -> V
                     .build(),
             ]
         }
-        other => vec![crate::defects::show(other, t).unwrap_or_else(|| status(format!("Unknown fixture {other}")))],
+        other => vec![crate::defects::show(s, t).unwrap_or_else(|| status(format!("Unknown fixture {other}")))],
     }
 }

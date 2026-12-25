@@ -106,10 +106,12 @@ pub fn validate(project: &Project, scenarios: &[Scenario], accept_baseline: bool
     let target = project.config.target;
     let set = tokens::load(&token_source(project)?)?;
     let palette = Palette::new(&set);
+    let themed = project.config.tokens.is_some()
+        || tokens::emit(&set, target).iter().any(|f| project.root.join(project.config.dir()).join(f.path).is_file());
     let mut findings: Vec<Finding> = vec![];
     let mut runs = vec![];
     let mut baseline = (0, 0); // compared, missing
-    let mut walk_cut = false;
+    let mut walk_gap = None;
     let app = verify::build(project)?;
     let played =
         verify::parallel(scenarios, |s| Ok((verify::play(project, &app, s, true)?, tab_walk(project, &app, s)?)))?;
@@ -127,7 +129,9 @@ pub fn validate(project: &Project, scenarios: &[Scenario], accept_baseline: bool
         };
         for s in &report.snapshots {
             let tree: Tree = read_json(&project.root.join(&s.tree))?;
-            add(&s.name, inspect(&tree, &palette));
+            let mut faults = inspect(&tree, &palette);
+            faults.retain(|f| themed || f.0 != Check::Tokens);
+            add(&s.name, faults);
             add(
                 &s.name,
                 s.rules
@@ -154,7 +158,7 @@ pub fn validate(project: &Project, scenarios: &[Scenario], accept_baseline: bool
                 }
             }
         }
-        walk_cut |= walk.cut;
+        walk_gap = walk_gap.or(walk.gap);
         add("tab-walk", walk.findings);
         runs.push(report);
     }
@@ -181,10 +185,14 @@ pub fn validate(project: &Project, scenarios: &[Scenario], accept_baseline: bool
                 (Status::NotRun, "no accepted images yet; run with --accept-baseline once they look right".into())
             } else if check == Check::Baseline && baseline.1 > 0 {
                 (Status::NotRun, format!("{} images have no accepted version", baseline.1))
+            } else if check == Check::Tokens && !themed {
+                let why =
+                    "this project does not use ANUI's theme; add a component, or name your own `tokens` in anui.json";
+                (Status::NotRun, why.into())
             } else if !walk && snapshots == 0 {
                 (Status::NotRun, "the scenarios take no snapshot".into())
-            } else if walk && walk_cut {
-                (Status::NotRun, format!("only the first {MAX_STOPS} Tab stops were visited"))
+            } else if let Some(gap) = walk_gap.as_ref().filter(|_| walk) {
+                (Status::NotRun, gap.clone())
             } else {
                 (Status::Pass, String::new())
             };
@@ -240,18 +248,21 @@ fn is_layer(n: &Node) -> bool {
 fn inspect(tree: &Tree, palette: &Palette) -> Vec<Raw> {
     let mut out = vec![];
     let window = [0.0, 0.0, f64::from(tree.viewport.width), f64::from(tree.viewport.height)];
-    // While a dialog is open, everything behind it is dimmed and out of reach.
-    let dialog = tree.roots.iter().flat_map(Node::walk).filter(|n| n.role == "dialog").last();
-    let roots: Vec<&Node> = match dialog {
-        Some(d) => vec![d],
-        None => tree.roots.iter().collect(),
-    };
+    let roots = front(tree);
     for root in &roots {
         let top = Around { container: None, clip: None, background: None };
         visit(root, top, window, palette, &mut out);
     }
     overlaps(&roots, &mut out);
     out
+}
+
+/// What can be used now. While a dialog is open, everything behind it is dimmed and out of reach.
+fn front(tree: &Tree) -> Vec<&Node> {
+    match tree.walk().filter(|n| n.role == "dialog").last() {
+        Some(d) => vec![d],
+        None => tree.roots.iter().collect(),
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -451,47 +462,139 @@ fn overlaps(roots: &[&Node], out: &mut Vec<Raw>) {
             }
         }
     }
+    // Popups that a person opened close again. A message comes by itself, and stays in the way.
+    for m in roots.iter().flat_map(|r| r.walk()).filter(|n| n.visible && ["status", "alert"].contains(&n.role.as_str()))
+    {
+        // Its box may be a wide invisible frame, so only what it paints counts.
+        let painted: Vec<[f64; 4]> = m
+            .walk()
+            .filter(|n| n.visible)
+            .filter_map(|n| if n.background.is_some() { Some(n.bounds) } else { n.ink })
+            .collect();
+        let covered: Vec<String> = all
+            .iter()
+            .filter(|(c, path, _)| c.focusable && !path.contains(&m.id.as_str()) && c.walk().all(|n| n.id != m.id))
+            .filter(|(.., area)| {
+                painted.iter().any(|p| {
+                    let [.., w, h] = common(*area, *p);
+                    w > SLACK && h > SLACK
+                })
+            })
+            .map(|(c, ..)| format!("`{}`", c.id))
+            .collect();
+        if !covered.is_empty() {
+            out.push((
+                Check::Overlap,
+                m.id.clone(),
+                format!("the message `{}` covers {}, so a click there misses", m.id, covered.join(", ")),
+                "show messages where no control is, or keep room for them".into(),
+            ));
+        }
+    }
 }
 
 struct Walk {
     findings: Vec<Raw>,
-    cut: bool,
+    /// Why part of the walk is missing.
+    gap: Option<String>,
 }
 
-/// Press Tab from the start until the focus comes around, and compare the stops with what can be focused.
-fn tab_walk(project: &Project, app: &verify::App, scenario: &Scenario) -> Result<Walk> {
-    let steps = |stops: usize| -> Vec<Step> {
-        let mut s = vec![Step::Snapshot("stop-0".into())];
-        for i in 1..=stops {
-            s.extend([Step::Key("Tab".into()), Step::Snapshot(format!("stop-{i}"))]);
+/// What Tab should reach in a view. Arrow keys move inside lists and menus.
+fn tab_stops(tree: &Tree) -> Vec<&Node> {
+    fn collect<'a>(n: &'a Node, out: &mut Vec<&'a Node>) {
+        if n.visible && !["listbox", "menu"].contains(&n.role.as_str()) {
+            if n.focusable && !n.states.contains("disabled") {
+                out.push(n);
+            }
+            n.children.iter().for_each(|c| collect(c, out));
         }
-        s
-    };
-    let id =
-        |suffix: &str| format!("{}-{suffix}", scenario.id.chars().take(50).collect::<String>().trim_end_matches('-'));
-    // One look tells how many stops to expect; one more shows that the focus moves on.
-    let probe = Scenario { id: id("focus"), steps: steps(0), ..scenario.clone() };
-    let tree = |r: &RunReport, i: usize| read_json::<Tree>(&project.root.join(&r.snapshots[i].tree));
-    let first = tree(&verify::play(project, app, &probe, false)?, 0)?;
-    let focusable: Vec<&Node> =
-        first.walk().filter(|n| n.visible && n.focusable && !n.states.contains("disabled")).collect();
-    let stops = (focusable.len() + 1).min(MAX_STOPS);
-    let mut out = Walk { findings: vec![], cut: focusable.len() + 1 > MAX_STOPS };
-    if focusable.is_empty() {
-        return Ok(out);
     }
-    let report = verify::play(project, app, &Scenario { steps: steps(stops), ..probe }, false)?;
-    let trees: Vec<Tree> = (0..=stops).map(|i| tree(&report, i)).collect::<Result<_>>()?;
-    let focused: Vec<Option<&Node>> = trees.iter().map(|t| t.walk().find(|n| n.focused)).collect();
+    let mut out = vec![];
+    front(tree).into_iter().for_each(|r| collect(r, &mut out));
+    out
+}
 
+/// Walk the view the scenario ends in, and the first one if it has controls that the last one lacks.
+fn tab_walk(project: &Project, app: &verify::App, scenario: &Scenario) -> Result<Walk> {
+    let look = |name: &str| Step::Snapshot(name.into());
+    // Snapshots and expectations stay in, because each waits until the view is still.
+    let rename =
+        |(i, s): (usize, &Step)| if let Step::Snapshot(_) = s { look(&format!("step-{i}")) } else { s.clone() };
+    let acts = scenario.steps.iter().any(|s| !matches!(s, Step::Snapshot(_) | Step::Expect(_)));
+    let moves: Vec<Step> = scenario.steps.iter().enumerate().filter(|_| acts).map(rename).collect();
+    let mut steps = vec![look("first")];
+    if !moves.is_empty() {
+        steps.extend(moves.iter().cloned().chain([look("last")]));
+    }
+    let short = scenario.id.chars().take(50).collect::<String>();
+    let probe = Scenario { id: format!("{}-focus", short.trim_end_matches('-')), steps, ..scenario.clone() };
+    let seen = verify::play(project, app, &probe, false)?;
+    let trees: Vec<Tree> =
+        seen.snapshots.iter().map(|s| read_json(&project.root.join(&s.tree))).collect::<Result<_>>()?;
+    let mut out = Walk { findings: vec![], gap: None };
+    let (Some(first), last) = (trees.first(), trees.get(snapshots(&moves) + 1)) else {
+        out.gap = Some(format!("the first view of `{}` could not be read", scenario.id));
+        return Ok(out);
+    };
+    if last.is_none() && !moves.is_empty() {
+        out.gap = Some(format!("the steps of `{}` did not finish, so its last view was not visited", scenario.id));
+    }
+    if last.is_none_or(|l| tab_stops(first).iter().any(|n| tab_stops(l).iter().all(|m| m.id != n.id))) {
+        walk_view(project, app, &probe, &[], first, &mut out)?;
+    }
+    if let Some(last) = last {
+        walk_view(project, app, &Scenario { id: format!("{}-end", probe.id), ..probe }, &moves, last, &mut out)?;
+    }
+    Ok(out)
+}
+
+fn snapshots(steps: &[Step]) -> usize {
+    steps.iter().filter(|s| matches!(s, Step::Snapshot(_))).count()
+}
+
+/// Press Tab until the focus comes around, and compare the stops with what can be focused.
+fn walk_view(
+    project: &Project,
+    app: &verify::App,
+    scenario: &Scenario,
+    moves: &[Step],
+    view: &Tree,
+    out: &mut Walk,
+) -> Result<()> {
+    let wanted = tab_stops(view);
+    let Some(home) = wanted.first() else { return Ok(()) };
     // A group with arrow keys, such as a sidebar, has one stop for all its items.
     let group = |id: &str| {
-        let owner = first.walk().find(|n| n.children.iter().any(|c| c.id == id && c.role == "tab"));
+        let owner = view.walk().find(|n| n.children.iter().any(|c| c.id == id && c.role == "tab"));
         owner.map(|o| o.id.clone()).unwrap_or(id.to_string())
     };
+    // One more shows that the focus moves on. Browsers also have a stop outside of the page.
+    let mut stops = (wanted.len() + 2).min(MAX_STOPS);
+    let (report, trees, whole) = loop {
+        let mut steps = [moves, &[Step::Snapshot("stop-0".into())]].concat();
+        for i in 1..=stops {
+            steps.extend([Step::Key("Tab".into()), Step::Snapshot(format!("stop-{i}"))]);
+        }
+        let report = verify::play(project, app, &Scenario { steps, ..scenario.clone() }, false)?;
+        let shots = &report.snapshots[snapshots(moves).min(report.snapshots.len())..];
+        let trees: Vec<Tree> = shots.iter().map(|s| read_json(&project.root.join(&s.tree))).collect::<Result<_>>()?;
+        let ids: Vec<&str> = trees.iter().filter_map(|t| t.walk().find(|n| n.focused)).map(|n| n.id.as_str()).collect();
+        let reached: BTreeSet<String> = ids.iter().map(|id| group(id)).collect();
+        let around = ids.iter().collect::<BTreeSet<_>>().len() < ids.len();
+        let whole = around || wanted.iter().all(|n| reached.contains(&group(&n.id)));
+        // Controls without an ID take stops that nobody counted.
+        if whole || stops == MAX_STOPS || trees.len() <= stops {
+            break (report, trees, whole);
+        }
+        stops = MAX_STOPS;
+    };
+    let focused: Vec<Option<&Node>> = trees.iter().map(|t| t.walk().find(|n| n.focused)).collect();
     let reached: BTreeSet<String> = focused.iter().flatten().map(|n| group(&n.id)).collect();
-    if !out.cut {
-        for n in focusable.iter().filter(|n| !reached.contains(&group(&n.id))) {
+    if whole {
+        // What disappears during the walk, such as a message, cannot be missed.
+        let left: BTreeSet<&str> =
+            trees.last().map(tab_stops).unwrap_or_default().iter().map(|n| n.id.as_str()).collect();
+        for n in wanted.iter().filter(|n| left.contains(n.id.as_str()) && !reached.contains(&group(&n.id))) {
             out.findings.push((
                 Check::FocusOrder,
                 n.id.clone(),
@@ -499,33 +602,39 @@ fn tab_walk(project: &Project, app: &verify::App, scenario: &Scenario) -> Result
                 "check for a focus trap before it, and that it takes part in the Tab order".into(),
             ));
         }
+    } else {
+        out.gap =
+            Some(format!("the Tab walk of `{}` ended after {} stops", scenario.id, trees.len().saturating_sub(1)));
     }
     let mut visited = BTreeSet::new();
-    for (i, pair) in focused[1..].windows(2).enumerate() {
+    for (i, pair) in focused.windows(2).enumerate() {
         let (Some(a), Some(b)) = (pair[0], pair[1]) else { continue };
         visited.insert(a.id.clone());
         // Coming around to the start is no jump.
         if visited.contains(&b.id) {
             break;
         }
-        let up = b.bounds[1] + b.bounds[3] <= a.bounds[1] + SLACK;
-        let same_column = b.bounds[0] < a.bounds[0] + a.bounds[2] && a.bounds[0] < b.bounds[0] + b.bounds[2];
-        if up && same_column {
+        // After other steps the walk may begin in the middle, and come around to a new control.
+        if !moves.is_empty() && group(&b.id) == group(&home.id) {
+            continue;
+        }
+        if let Some(way) = backward(a.bounds, b.bounds) {
             out.findings.push((
                 Check::FocusOrder,
                 b.id.clone(),
-                format!("Tab goes from `{}` up to `{}`, against the reading order (stop {})", a.id, b.id, i + 2),
+                format!("Tab goes from `{}` {way} to `{}`, against the reading order (stop {})", a.id, b.id, i + 1),
                 "put the elements in the order in which they are read, and do not reorder them visually".into(),
             ));
         }
     }
 
-    let image = |i: usize| Image::read(&project.root.join(&report.snapshots[i].image));
+    let image = |i: usize| Image::read(&project.root.join(&report.snapshots[snapshots(moves) + i].image));
     let mut checked = BTreeSet::new();
-    for i in 1..=stops {
+    for i in 1..focused.len() {
         let Some(n) = focused[i].filter(|n| checked.insert(n.id.clone())) else { continue };
         // Compare with a neighboring stop where something else has the focus.
-        let other = [i - 1, i + 1].into_iter().find(|j| *j <= stops && focused[*j].is_none_or(|m| m.id != n.id));
+        let other =
+            [i - 1, i + 1].into_iter().find(|j| focused.get(*j).is_some_and(|f| f.is_none_or(|m| m.id != n.id)));
         let Some(other) = other else { continue };
         let around = [n.bounds[0] - 6.0, n.bounds[1] - 6.0, n.bounds[2] + 12.0, n.bounds[3] + 12.0];
         if image(i)?.differing(&image(other)?, Some(around))? < 8 {
@@ -533,11 +642,26 @@ fn tab_walk(project: &Project, app: &verify::App, scenario: &Scenario) -> Result
                 Check::FocusVisible,
                 n.id.clone(),
                 format!("`{}` looks the same with and without focus", n.id),
-                "show a focus ring with the `focus` color, and do not remove outlines".into(),
+                "show a focus ring that stands out from what is around it, and do not remove outlines".into(),
             ));
         }
     }
-    Ok(out)
+    Ok(())
+}
+
+/// How a step from `a` to `b` goes against the reading order: up in a column, or left in a row.
+// shortcut: layouts that read from right to left are reported too; add the direction to the tree when one is needed.
+fn backward(a: [f64; 4], b: [f64; 4]) -> Option<&'static str> {
+    let same_column = b[0] < a[0] + a[2] && a[0] < b[0] + b[2];
+    // A tall neighbor, such as a list next to a form, is another column and not the same row.
+    let holds = |a: [f64; 4], b: [f64; 4]| (a[1]..=a[1] + a[3]).contains(&(b[1] + b[3] / 2.0));
+    if same_column && b[1] + b[3] <= a[1] + SLACK {
+        Some("up")
+    } else if b[0] + b[2] <= a[0] + SLACK && holds(a, b) && holds(b, a) {
+        Some("left")
+    } else {
+        None
+    }
 }
 
 /// 8-bit RGBA image.
@@ -745,6 +869,35 @@ mod tests {
         let mut roots = page(vec![]);
         roots.push(Node { role: "dialog".into(), ..node("d", [20.0, -30.0, 100.0, 160.0]) });
         assert_eq!(found(roots), [(Check::Overflow, "d".into())]);
+    }
+
+    #[test]
+    fn a_message_must_not_cover_controls() {
+        let save = |x: f64| Node {
+            focusable: true,
+            name: "Save".into(),
+            role: "button".into(),
+            ..node("save", [x, 60.0, 50.0, 30.0])
+        };
+        let panel = Node { background: Some("#1e2128ff".into()), ..node("panel", [100.0, 50.0, 90.0, 40.0]) };
+        // The frame is as wide as the window, but paints nothing itself.
+        let message = Node { role: "status".into(), children: vec![panel], ..node("saved", [0.0, 50.0, 200.0, 40.0]) };
+        assert_eq!(found(page(vec![save(120.0), message.clone()])), [(Check::Overlap, "saved".into())]);
+        assert_eq!(found(page(vec![save(10.0), message.clone()])), []);
+        // Its own button is meant to be there.
+        let own = Node { children: vec![save(120.0)], ..message };
+        assert_eq!(found(page(vec![own])), []);
+    }
+
+    #[test]
+    fn backward_steps_are_told_apart_from_a_new_column() {
+        let at = |x: f64, y: f64| [x, y, 50.0, 30.0];
+        assert_eq!(backward(at(0.0, 60.0), at(0.0, 0.0)), Some("up"));
+        assert_eq!(backward(at(100.0, 0.0), at(0.0, 0.0)), Some("left"));
+        assert_eq!(backward(at(0.0, 0.0), at(100.0, 0.0)), None);
+        assert_eq!(backward(at(100.0, 0.0), at(0.0, 40.0)), None);
+        assert_eq!(backward(at(0.0, 60.0), at(100.0, 0.0)), None);
+        assert_eq!(backward([100.0, 0.0, 50.0, 300.0], at(0.0, 200.0)), None);
     }
 
     #[test]

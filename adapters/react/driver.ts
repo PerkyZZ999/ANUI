@@ -41,7 +41,8 @@ if (!arg) throw new Error('usage: driver.ts <request.json>')
 const request: Request = await Bun.file(arg).json()
 const { scenario, out } = request
 const ORIGIN = 'http://app.anui.test'
-const browser = await chromium.launch()
+// The keyboard would scroll with an animation that no event reports as finished.
+const browser = await chromium.launch({ args: ['--disable-smooth-scrolling'] })
 interface Rule { rule: string; element: string; message: string; help: string }
 const session: { captures: { step: number; roots: Node[]; rules: Rule[] }[]; stopped?: { step: number; message: string }; environment: Record<string, unknown> } = {
   captures: [],
@@ -75,8 +76,10 @@ try {
 
   for (const [step, action] of scenario.steps.entries()) {
     if ('snapshot' in action || 'expect' in action) {
-      session.captures.push({ step, roots: await readTree(page), rules: request.rules && 'snapshot' in action ? await rules(page) : [] })
+      const roots = await readTree(page)
+      // The rules take long enough for a message to disappear, so the image comes first.
       if ('snapshot' in action) await page.screenshot({ path: join(out, `${action.snapshot}.png`), animations: 'disabled', caret: 'hide' })
+      session.captures.push({ step, roots, rules: request.rules && 'snapshot' in action ? await rules(page) : [] })
       continue
     }
     try {

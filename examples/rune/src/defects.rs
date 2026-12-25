@@ -9,10 +9,10 @@ use rune::{Color, El, col, el, row, text};
 
 const LONG: &str = "Unsaved changes in appearance, notifications, keyboard shortcuts, connected accounts and privacy";
 
-pub fn show(name: &str, t: &Tokens) -> Option<El> {
+pub fn show(s: &State, t: &Tokens) -> Option<El> {
     let body = |s: &str| text(s).key("culprit").font(t.text_body).color(t.color_text);
     let button = |id: &str, label: &str| Button::new(t, id, label).on_press(|_: &mut State| {}).build();
-    Some(match name {
+    Some(match s.fixture.as_str() {
         "defect-overflow" => el().w(320.0).child(card(t, "card", "Preferences", [body(LONG).nowrap()])),
         "defect-clipping" => body(LONG).truncate().w(160.0),
         "defect-overlap" => {
@@ -32,6 +32,14 @@ pub fn show(name: &str, t: &Tokens) -> Option<El> {
             .h(100.0)
             .child(button("read-last", "Continue").absolute(0.0, 60.0))
             .child(button("culprit", "Back").absolute(0.0, 0.0)),
+        // The fault is only in the view behind the button.
+        "defect-focus-later" if s.count == 0 => {
+            Button::new(t, "open", "Edit").on_press(|s: &mut State| s.count += 1).build()
+        }
+        "defect-focus-later" => col()
+            .h(40.0)
+            .child(button("read-last", "Save").absolute(100.0, 0.0))
+            .child(button("culprit", "Cancel").absolute(0.0, 0.0)),
         "defect-focus-visible" => row().gap(t.space_lg).child(button("fine", "Fine")).child(
             rune_headless::Button::new(
                 el().key("culprit")
@@ -47,6 +55,12 @@ pub fn show(name: &str, t: &Tokens) -> Option<El> {
             .on_press(|_: &mut State| {})
             .build(),
         ),
+        "defect-message" => {
+            let message =
+                el().key("culprit").role("status").label("Saved").padding(t.space_sm).fill(t.color_surface_raised);
+            let words = text("Saved").font(t.text_body).color(t.color_text);
+            col().h(60.0).child(button("save", "Save changes")).child(message.child(words).absolute(12.0, 12.0))
+        }
         "defect-tokens" => {
             body("Off the palette").font(TextStyle::new(15.0, 400.0).lh(20.0)).color(Color::srgb(0xFFC0CB))
         }

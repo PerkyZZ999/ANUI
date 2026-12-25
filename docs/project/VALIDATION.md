@@ -149,3 +149,10 @@
 - Evidence: the untouched project fails exactly the nine seeded checks and passes the three others. Two solutions that repair the faults in different ways pass all twelve; their images were looked at. The fake agent ran through the sandbox: 3 of 12 without a change, 12 of 12 with a solution.
 - Found on the way: three gaps in `anui validate`, now W-138 to W-140.
 - Known limits: there is no version for QML and RUNE, and the runner says so. The grader accepts dates that need sideways scrolling. It looks for the seeded faults, not for new ones of another kind.
+
+### 2026-12-25 Three gaps in validate (W-138 to W-140)
+- Result: pass locally: core, three targets and three grader self-tests
+- Evidence: two new seeded faults per target, a Tab order that is wrong only behind a click and a message on top of a button. The build before this change finds neither on any target; the new one finds both. A project without the theme gets `not_run` for `tokens` and no findings, on every target.
+- Tried on the audit task: 7 of 9 faults with IDs on controls (before: 4), 9 of 9 with IDs on texts too (before: 6). On a repaired copy the keyboard and overlap checks report nothing.
+- Found on the way: the QML toast could not be dismissed with the keyboard, shown by hand before and after the fix. Two races in the React driver.
+- Known limits: views in the middle of a scenario are not walked. The repaired copy gets false alarms about content below the window, because its scrolling area has no ID (W-141).

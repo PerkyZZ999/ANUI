@@ -77,19 +77,18 @@ An application with four views, a dialog and messages, in 17 files. The brief sa
 | A suspended person is too faint | Muted text in a row with opacity | yes | yes |
 | Notes on usage are too faint | Muted text on a tinted panel | yes | yes |
 | A button has no name | One status in the data has no entry in a table | yes | yes |
-| Tab goes backward | The main action is first in the source and last on the screen | no | no |
-| Focus cannot be seen | The ring has the color of the panel around the button | no | no |
+| Tab goes backward | The main action is first in the source and last on the screen | since W-138 | since W-138 |
+| Focus cannot be seen | The ring has the color of the panel around the button | since W-138 | since W-138 |
 | Buttons of the dialog are out of reach | A long list, and a dialog that hides what does not fit | yes | yes |
-| A message covers "Save changes" | Both stand in the same corner | no | no |
+| A message covers "Save changes" | Both stand in the same corner | since W-140 | since W-140 |
 
 The two last columns were tried by hand on 2026-12-25, not by an agent: five scenarios, one per view plus the dialog and the message. They show what ANUI can and cannot do here:
 
-- **It finds 4 of 9 when prepared as the skill says, and 6 of 9 with IDs on all texts.** The task was not changed to raise these numbers. A fair benchmark contains faults that ANUI misses.
-- The keyboard checks start a scenario from its beginning and leave out its steps. They never see a view that needs a click first (W-138).
-- In a project without ANUI's theme, the token check reports every color: 27 and 126 findings that are no faults, between the real ones (W-139).
-- A message on top of a control is not reported (W-140).
+- **At first it found 4 of 9 when prepared as the skill says, and 6 of 9 with IDs on all texts.** The task was not changed to raise these numbers.
+- **Then ANUI was improved because of this list** (W-138 to W-140), and finds 7 and 9 of 9. The token check, which had 27 and 126 findings that were no faults, is now quiet here.
+- **So this task no longer shows how ANUI does on faults it has not seen.** Results of trials must say so. It still shows whether an agent with these checks does better than one without.
 
-Limits of the task: it was made by the authors of ANUI, and nobody knows yet whether it is hard enough. `bun lint` finds nothing in it, but a careful reader might find most faults in the source. Only trials can tell. If ANUI is improved because of this list, the task no longer shows how it does on faults it has not seen, and results must say so.
+Limits of the task: it was made by the authors of ANUI, and nobody knows yet whether it is hard enough. `bun lint` finds nothing in it, but a careful reader might find most faults in the source. Only trials can tell.
 
 ## Possible outcomes
 

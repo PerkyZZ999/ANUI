@@ -89,7 +89,9 @@ fn validate_target(target: Target) {
         ("contrast", Check::Contrast),
         ("name", Check::Name),
         ("focus-order", Check::FocusOrder),
+        ("focus-later", Check::FocusOrder),
         ("focus-visible", Check::FocusVisible),
+        ("message", Check::Overlap),
         ("tokens", Check::Tokens),
     ];
     let scenarios: Vec<_> = seeded.iter().map(|(n, _)| scenario(&format!("defects/{n}"))).collect();
@@ -102,6 +104,13 @@ fn validate_target(target: Target) {
             "{here:#?}"
         );
     }
+
+    // Without ANUI's theme there is nothing to compare colors with. That is no fault, and no pass.
+    let mut foreign = project.clone();
+    foreign.config.dir = Some("elsewhere".into());
+    let v = validate(&foreign, &[scenario("defects/tokens")], false).unwrap();
+    assert!(v.findings.is_empty(), "{target}: {:#?}", v.findings);
+    assert!(v.checks.iter().any(|c| c.check == Check::Tokens && c.status == Status::NotRun));
 
     // Long content must scroll or wrap, and must not look like a fault while it does.
     let sound = ["settings", "settings-narrow", "select-long", "dialog-long", "toast-long", "plain-text"].map(scenario);

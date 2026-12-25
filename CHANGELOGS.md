@@ -4,6 +4,23 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### Three gaps in `anui validate` (2026-12-25)
+
+**Changed**
+- The keyboard checks replay a scenario's steps and walk the view it ends in, for example one behind a click. The first view is walked too if it has controls that the last one lacks. Before, only the first view was walked.
+- Tab that goes to the left within a row is reported, not only Tab that goes up.
+- A message (`status` or `alert`) that covers a control is reported as `overlap`.
+- `tokens` is `not_run` in a project that neither has ANUI's theme nor names its own tokens. Before, it reported every color.
+- A walk that cannot finish is `not_run` and says why. Controls without an ID no longer make it end too early.
+
+**Fixed**
+- **QML:** Tab never reached the "Dismiss" button of a toast, because Qt keeps Tab out of popups. The toast is now an ordinary item above the page, and no longer a `Popup`. The new keyboard check found this.
+- **React:** a snapshot could miss a message that was on screen, because the accessibility rules ran before the image was taken. Scrolling with the keyboard could still be moving when the next step ran.
+
+**Known gaps**
+- Layouts that read from right to left would be reported for going left.
+- Content in a scrolling area without an ID is reported as leaving the window.
+
 ### A harder benchmark task (2026-12-25)
 
 **Added**

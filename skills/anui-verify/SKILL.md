@@ -30,6 +30,8 @@ Run `anui init`. Then give each element that you want to click or check an ID of
 
 Steps are `click`, `key`, `type`, `wait`, `snapshot` and `expect`. Check roles and names, and use the keyboard as well as the pointer. If the application has fixtures, choose one with `"fixture"`.
 
+Write one scenario per view or dialog, and end it there: `validate` presses Tab through the view a scenario ends in, and through the first one. Views in between are not walked. End with the message on screen if a view shows one, so that a message on top of a button is found.
+
 Also cover what real data does: a list or dialog longer than the window, a long message, and text that looks like markup (`<b>Ada</b> & co`). To make the window small, add `"viewport": { "width": 360, "height": 560 }`. A click outside the window fails; scroll there first with the keyboard, for example with `End`.
 
 ## Run it
@@ -47,7 +49,7 @@ anui validate scenarios/save.json
 | `pass` | Checked and right |
 | `fail` | Checked and wrong. Repair it |
 | `unsupported` | This target cannot check it. Report it |
-| `not_run` | Not checked. Report it, or make it run |
+| `not_run` | Not checked. Report it, or make it run. `tokens` stays here in a project without ANUI's theme; do not add the theme only for that |
 | `error` | The tool or the build failed. Read the message |
 
 Only `pass` is success. **Look at the images** listed under `artifacts`: they show faults that no check covers.

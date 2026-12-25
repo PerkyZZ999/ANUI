@@ -123,10 +123,10 @@
     },
     "toast": {
       "version": "0.1.0",
-      "digest": "b8aa9923307a79b3777849b19ecfb5944bcb708417f14c7b9bf5791ac28b7882",
+      "digest": "401c9b3215b4aa5ab62c77dc88c9e204478abd809be15856ff89e51c0e9f72af",
       "files": {
         "component.json": "81cd61469e83fa8c6580983731364e771bbb1c37dd445de4a5075da857e48b78",
-        "qml/Toast.qml": "3bab2149f57bfab8ef3b41594ec757e16b1c4f8e47719574451af56dd7bf6945",
+        "qml/Toast.qml": "9f29e0126d3716da58c5a3636dccc89ffaef5ebfedea686db323b6b0bfa6e9a4",
         "react/toast.tsx": "6f12c910fb56582591ca74a299d4ec6fd4553c2b69f7897fa3f43af0266b54d8",
         "rune/toast.rs": "8b967bc4385175d4a088085cb76f1d793933b9adb098551671fa68163185f66c"
       }

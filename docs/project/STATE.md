@@ -15,4 +15,4 @@
 - W-127 runs paid agents. It needs the human's approval of a spending limit.
 
 ## Next action
-- Ask the human: first close the gaps that the audit task showed in ANUI (W-138 to W-140), or first run the audit task with a real agent (W-127, needs approval). See [BENCHMARK](BENCHMARK.md).
+- Ask the human: run the audit task with a real agent (W-127, needs approval), or first remove the false alarm of W-141. See [BENCHMARK](BENCHMARK.md).
