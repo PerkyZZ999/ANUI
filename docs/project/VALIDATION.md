@@ -128,3 +128,18 @@
 - Result: pass locally
 - Evidence: before the change, `anui validate` found the settings view running out of a 480 px window on every target. Now it finds nothing at 480 and 360 px, and the images were looked at. At 800 px nothing changed.
 - Not covered: short windows, and tool tips on the compact sidebar in QML, which do not appear in a headless window.
+
+### 2026-12-24 Pilot (W-126)
+- Result: pass. The runner works with a real agent. Two runs, both 6 of 6; no conclusion about ANUI. Details and limits: [BENCHMARK](BENCHMARK.md).
+- The transcripts were searched for tokens, the home folder and the person's address: none found. They stay local and are not published.
+
+### 2026-12-24 Bun 1.5 (W-135, W-136)
+- Result: pass locally: core, three targets and three grader self-tests
+- Method: the notes of Bun 1.4 to 1.5 were compared with our code, and candidates were tried on a copy.
+- Evidence: an unawaited promise fails the linter; a wrong type in the SDK declarations fails the check; a package that is too young is refused. A driver survived the death of ANUI before the fix and ends after it, in a test and in runs stopped by hand on three targets.
+- Not adopted, with reasons:
+  - `Bun.WebView` instead of Playwright: it is experimental, uses whichever browser is installed, so images would differ between machines, and may connect to a browser that is already open.
+  - `bun fmt`: it would double the length of our TypeScript in places, and it found no fault.
+  - `bun test`, `Bun.Image`, `Bun.diff`, `Bun.Archive`: the Rust code and its tests already do this work.
+  - `bun build` instead of Vite in the example: projects that use ANUI have Vite.
+- Trap: `bun check` skips a `.d.ts` file and still succeeds, unless `--skipLibCheck false` is given.

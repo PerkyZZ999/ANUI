@@ -1,0 +1,5 @@
+# Bun reads this section only from the folder it installs in, so each project has its own copy.
+[install]
+ignoreScripts = true
+# Malicious releases are mostly found within days.
+minimumReleaseAge = "3d"

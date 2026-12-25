@@ -152,10 +152,13 @@ Status: approved 2026-12-24. Slices and acceptance criteria are in [ROADMAP.md](
 - [x] W-132 Audit JavaScript packages in CI and refuse `unwrap()` outside tests (R-015)
 - [x] W-133 Make composed views fit narrow windows on three targets (R-007)
 - [x] W-134 Test: settings work at 360 px without a fault; catches fixed widths and a sidebar that never gives way (R-010)
+- [x] W-135 Use Bun's type checker, linter and install rules for our TypeScript (R-015)
+- [x] W-136 Test: a driver ends when ANUI is killed; catches programs and browsers left running (R-015)
 
 ## S11 Measure against ordinary workflows
 - [x] W-123 Write task definitions and hidden graders that do not use ANUI validation (R-014)
 - [x] W-124 Test: graders fail an empty project and pass a reference solution; catches graders that always agree (R-014)
 - [x] W-125 Build the trial runner with clean containers, fixed budgets and full transcripts (R-014)
-- [ ] W-126 Run a one-trial pilot and set budgets, after spending approval (R-014)
+- [x] W-126 Run a one-trial pilot after approval: React repair, arms A and B (R-014)
+- [ ] W-137 Make the repair task hard enough to tell the arms apart, before more trials are paid for (R-014)
 - [ ] W-127 Run the approved trials and publish raw results with limitations (R-014)

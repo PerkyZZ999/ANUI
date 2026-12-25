@@ -10,7 +10,8 @@ core() {
     cargo test --workspace --locked && cargo run -q --locked -- schema --check && cargo deny check
 }
 react() {
-  (cd adapters/react && bun audit && bun run typecheck && bunx tsc --noEmit --ignoreConfig ../../schemas/anui-sdk.d.ts) && (cd examples/react && bun audit && bun run typecheck) &&
+  (cd adapters/react && bun audit && bun run typecheck) && (cd examples/react && bun audit && bun run typecheck) &&
+    bun check --skipLibCheck false schemas/anui-sdk.d.ts && bun lint adapters examples/react &&
     cargo test --locked -p anui --test targets -- --ignored react
 }
 qml() {
@@ -25,7 +26,7 @@ rune() {
 
 # The graders of the benchmark, one target at a time: scripts/check.sh bench-react
 bench() {
-  (cd bench && bun install --ignore-scripts --frozen-lockfile && bun audit && bun run typecheck && bun selftest.ts "$1")
+  (cd bench && bun install --ignore-scripts --frozen-lockfile && bun audit && bun run typecheck && bun lint . && bun selftest.ts "$1")
 }
 bench-react() { bench react; }
 bench-qml() { bench qml; }

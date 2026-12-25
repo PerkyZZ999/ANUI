@@ -54,7 +54,7 @@ const redact = (text: string) => (credential ? text.replaceAll(process.env[crede
 /** The same for every arm, except the MCP server. No settings, plugins or servers of the person who runs this. */
 const claude = (arm: Arm) => [
   '/tools/claude', '--print', '--verbose', '--output-format', 'stream-json', '--no-session-persistence',
-  '--model', o.model!, '--max-budget-usd', o.budget!, '--permission-mode', 'bypassPermissions', '--setting-sources', '',
+  '--model', o.model, '--max-budget-usd', o.budget!, '--permission-mode', 'bypassPermissions', '--setting-sources', '',
   '--strict-mcp-config', '--mcp-config', JSON.stringify({ mcpServers: arm === 'C' ? { anui: { command: 'anui', args: ['mcp'] } } : {} }),
 ]
 
@@ -170,7 +170,7 @@ const git = (cwd: string, ...args: string[]) =>
 
 async function trial(r: Run, anui: string, program: string) {
   const name = `${r.task}-${r.target}-${r.arm}-${r.trial}`
-  const out = join(resolve(o.out!), name)
+  const out = join(resolve(o.out), name)
   if (existsSync(out)) stop(`${out} exists; results are never overwritten`)
   const box = join(tmpdir(), `bench-${process.pid}-${name}`)
   const [work, solution, home] = ['work', 'solution', 'anui'].map((d) => join(box, d)) as [string, string, string]
@@ -227,7 +227,7 @@ async function trial(r: Run, anui: string, program: string) {
 }
 
 const pick = <T extends string>(text: string, known: readonly T[]) => text.split(',').map((x) => (known.includes(x as T) ? (x as T) : stop(`unknown: ${x}`)))
-const [tasks, targets, arms] = [pick(o.tasks!, Object.keys(TASKS)), pick(o.targets!, ['react', 'qml', 'rune'] as const), pick(o.arms!, ['A', 'B', 'C'] as const)]
+const [tasks, targets, arms] = [pick(o.tasks, Object.keys(TASKS)), pick(o.targets, ['react', 'qml', 'rune'] as const), pick(o.arms, ['A', 'B', 'C'] as const)]
 const runs = shuffle(
   tasks.flatMap((task) => targets.flatMap((target) => arms.flatMap((arm) => Array.from({ length: Number(o.trials) }, (_, i) => ({ task, target, arm, trial: i + 1 }))))),
   Number(o.seed),

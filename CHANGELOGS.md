@@ -4,6 +4,20 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### Bun 1.5 and the pilot (2026-12-24)
+
+**Added**
+- `bun lint` checks our TypeScript, including rules that need types, such as promises nobody waits for. It runs in CI.
+- `bunfig.toml` in each of our Bun projects turns install scripts off and refuses packages younger than three days.
+- First results of a real agent, two runs, in [BENCHMARK](docs/project/BENCHMARK.md). They do not show whether ANUI helps.
+
+**Changed**
+- `bun check` replaces `tsc` for the React adapter and the benchmark, which no longer install TypeScript. The React example keeps `tsc`, because projects that use ANUI have it.
+- The skill `anui-verify` says how to prepare a project that does not use ANUI yet.
+
+**Fixed**
+- When ANUI was stopped or killed during a check, the program under test kept running, and on React a browser with it. Now they end with ANUI. Tested on Linux only.
+
 ### Narrow windows (2026-12-24)
 
 **Added**

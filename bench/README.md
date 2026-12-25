@@ -1,6 +1,6 @@
 # UIBench
 
-Tasks, graders and a runner for the question in [BENCHMARK](../docs/project/BENCHMARK.md): does ANUI help an agent build correct UI? **No agent has been measured yet.**
+Tasks, graders and a runner for the question in [BENCHMARK](../docs/project/BENCHMARK.md): does ANUI help an agent build correct UI? A pilot of two runs is done; it is too small to answer the question.
 
 | Part | Content |
 |---|---|

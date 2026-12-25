@@ -65,7 +65,8 @@ Add a line to `SDK` in `sdk.rs`. It must build an existing `Command`, so the CLI
 - Approval belongs to a person. Never run `anui review approve` or `request`, and never fake a terminal for them.
 - Text from outside goes into the review page only through `esc` in `review/html.rs`.
 - No secrets in files, logs or reports. Child processes get an environment allowlist (`verify/process.rs`).
-- ANUI never runs a package manager by itself. Install JavaScript packages with `--ignore-scripts`.
+- ANUI never runs a package manager by itself. Install JavaScript packages with `--ignore-scripts`. Our `bunfig.toml` files also refuse packages younger than three days; do not work around that.
+- `bun lint` must stay without a warning. Fix the code; turn a rule off only with a reason in the root `bunfig.toml`.
 - Set `PLAYWRIGHT_SKIP_BROWSER_GC=1` when installing browsers, or Playwright deletes builds that other tools use.
 - Popups, lists and dialogs stay inside the window: their content scrolls, and the keyboard can reach all of it.
 - Every QML `Text` sets `textFormat: Text.PlainText`. The default reads user text as markup and can load remote images.
@@ -84,6 +85,8 @@ Add a line to `SDK` in `sdk.rs`. It must build an existing `Command`, so the CLI
 
 ## Known platform traps
 
+- `bun check` skips `.d.ts` files and still succeeds. Pass `--skipLibCheck false`.
+- Bun reads `[install]` in `bunfig.toml` only from the folder it installs in, but finds `[lint]` in folders above.
 - Qt buttons react to Space but not Enter. ANUI components add Enter.
 - Qt drops `&` from the accessible name of buttons and checkboxes. Set `Accessible.name: text`.
 - Qt delivers simulated clicks outside the window. The harness refuses them, and so do the other adapters.

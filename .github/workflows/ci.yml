@@ -53,10 +53,11 @@ jobs:
         working-directory: adapters/react
       - run: bun audit && bun run typecheck
         working-directory: examples/react
+      - run: bun check --skipLibCheck false schemas/anui-sdk.d.ts && bun lint adapters examples/react
       - run: cargo run --locked -- doctor --target react
       - run: cargo test --locked -p anui --test targets -- --ignored react
       # The benchmark's graders must fail and pass the right projects.
-      - run: bun install --ignore-scripts --frozen-lockfile && bun audit && bun run typecheck && bun selftest.ts react
+      - run: bun install --ignore-scripts --frozen-lockfile && bun audit && bun run typecheck && bun lint . && bun selftest.ts react
         working-directory: bench
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: failure()

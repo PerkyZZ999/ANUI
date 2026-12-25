@@ -10,7 +10,7 @@ export interface Node {
 }
 interface Ax {
   ignored: boolean; backendDOMNodeId?: number; role?: { value: string }; name?: { value: string }
-  value?: { value: unknown }; properties?: { name: string; value: { value: unknown } }[]
+  value?: { value: string | number | boolean }; properties?: { name: string; value: { value: unknown } }[]
 }
 interface Dom { backendNodeId: number; attributes?: string[]; children?: Dom[]; shadowRoots?: Dom[] }
 
@@ -27,7 +27,7 @@ export async function readTree(page: Page): Promise<Node[]> {
       n.children?.forEach(visit)
       n.shadowRoots?.forEach(visit)
     }
-    visit((await cdp.send('DOM.getDocument', { depth: -1, pierce: true })).root as Dom)
+    visit((await cdp.send('DOM.getDocument', { depth: -1, pierce: true })).root)
     const ax = new Map<string, Ax>()
     for (const n of (await cdp.send('Accessibility.getFullAXTree')).nodes as Ax[]) {
       const id = ids.get(n.backendDOMNodeId ?? -1)

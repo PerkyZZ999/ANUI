@@ -1,0 +1,15 @@
+# `bun lint` finds this section from any folder of the repository.
+[lint]
+typeAware = true
+maxWarnings = 0
+
+# JSON from other programs is `any` here on purpose: graders and scripts read what they need from it.
+[lint.rules]
+"@typescript-eslint/no-explicit-any" = "off"
+"@typescript-eslint/no-unsafe-argument" = "off"
+"@typescript-eslint/no-unsafe-assignment" = "off"
+"@typescript-eslint/no-unsafe-call" = "off"
+"@typescript-eslint/no-unsafe-member-access" = "off"
+"@typescript-eslint/no-unsafe-return" = "off"
+# The three target drivers share one interface, and not all of them have to wait.
+"@typescript-eslint/require-await" = "off"

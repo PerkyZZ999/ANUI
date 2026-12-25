@@ -6,6 +6,10 @@ license: MIT OR Apache-2.0
 
 # Verify a view
 
+## Prepare a project that does not use ANUI yet
+
+Run `anui init`. Then give each element that you want to click or check an ID of its own: `data-anui-id` in React, `objectName` in QML, `.key()` in RUNE. This works with any code, not only with ANUI components.
+
 ## Write a scenario
 
 `scenarios/save.json`:

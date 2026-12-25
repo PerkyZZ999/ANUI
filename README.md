@@ -6,7 +6,7 @@ ANUI helps coding agents build interfaces they can prove work. It renders an app
 
 It runs locally. It needs no AI service, adds no runtime to your application, and leaves plain source in your project.
 
-> **Status: early development.** On all three targets, agents can find and install twelve components, generate a settings application from one specification, verify it, and hand the evidence to a person. An MCP server and skills are included. The benchmark is still to come. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
+> **Status: early development.** On all three targets, agents can find and install twelve components, generate a settings application from one specification, verify it, and hand the evidence to a person. An MCP server and skills are included. Whether they help an agent is not known yet: the benchmark has only had a pilot of two runs. See the [roadmap](docs/project/ROADMAP.md) and [changelog](CHANGELOGS.md).
 
 ## Try it
 

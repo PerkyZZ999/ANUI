@@ -83,6 +83,9 @@ impl<'a> Job<'a> {
                 .fix("run `anui doctor`")
         })?;
 
+        #[cfg(unix)]
+        let watcher = watch(child.id());
+
         let deadline = Instant::now() + self.timeout;
         let mut peak = None;
         let status = loop {
@@ -95,6 +98,11 @@ impl<'a> Job<'a> {
             }
             std::thread::sleep(Duration::from_millis(5));
         };
+        #[cfg(unix)]
+        if let Some(mut w) = watcher {
+            let _ = w.kill();
+            let _ = w.wait();
+        }
         // Also after a normal exit: a driver must not leave helpers behind.
         kill_group(&mut child);
         match status {
@@ -110,6 +118,17 @@ impl<'a> Job<'a> {
             .into()),
         }
     }
+}
+
+/// A driver has a group of its own, so Ctrl-C does not reach it, and an ANUI that was killed cannot
+/// stop it. This helper can: its input closes when ANUI ends, for whatever reason.
+#[cfg(unix)]
+fn watch(group: u32) -> Option<Child> {
+    let mut cmd = Command::new("/bin/sh");
+    cmd.args(["-c", &format!("read _; kill -9 -{group}")]).env_clear();
+    cmd.stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null());
+    std::os::unix::process::CommandExt::process_group(&mut cmd, 0);
+    cmd.spawn().ok()
 }
 
 #[cfg(unix)]
@@ -145,6 +164,43 @@ fn tail(log: &Path) -> String {
 mod tests {
     use super::*;
 
+    /// The grandchild is reaped by init, so allow a moment.
+    fn ends(pid: i32) -> bool {
+        (0..100).any(|_| {
+            std::thread::sleep(Duration::from_millis(10));
+            rustix::process::test_kill_process(rustix::process::Pid::from_raw(pid).expect("a process ID is not 0"))
+                .is_err()
+        })
+    }
+
+    /// Not a test: the process that the next test kills.
+    #[test]
+    #[ignore = "helper of a_driver_dies_with_anui"]
+    fn helper_runs_a_driver() {
+        let Some(dir) = std::env::var_os("ANUI_TEST_DIR").map(PathBuf::from) else { return };
+        let script = "echo $$ > pid.new && mv pid.new pid && exec sleep 60";
+        let _ = Job::new("sh", &dir, dir.join("log")).args(["-c", script]).run();
+    }
+
+    #[test]
+    fn a_driver_dies_with_anui() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut anui = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "--ignored", "verify::process::tests::helper_runs_a_driver"])
+            .env("ANUI_TEST_DIR", dir.path())
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap();
+        let pid = (0..500).find_map(|_| {
+            std::thread::sleep(Duration::from_millis(10));
+            std::fs::read_to_string(dir.path().join("pid")).ok()
+        });
+        anui.kill().unwrap();
+        anui.wait().unwrap();
+        let pid = pid.expect("the driver started").trim().parse().unwrap();
+        assert!(ends(pid), "driver {pid} survived");
+    }
+
     #[test]
     fn a_hanging_driver_dies_with_its_children() {
         let dir = tempfile::tempdir().unwrap();
@@ -158,12 +214,7 @@ mod tests {
         assert!(started.elapsed() < Duration::from_secs(5));
 
         let pid: i32 = std::fs::read_to_string(pid_file).unwrap().trim().parse().unwrap();
-        // The grandchild is reaped by init, so allow a moment.
-        let gone = (0..100).any(|_| {
-            std::thread::sleep(Duration::from_millis(10));
-            rustix::process::test_kill_process(rustix::process::Pid::from_raw(pid).unwrap()).is_err()
-        });
-        assert!(gone, "child {pid} survived");
+        assert!(ends(pid), "child {pid} survived");
     }
 
     #[test]

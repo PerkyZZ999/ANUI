@@ -28,7 +28,7 @@ Assets: user source and local edits, secrets in the environment, integrity of ev
 | T-07 | Mutation without intent | Code Mode can only create plans. `apply` is a separate tool that needs the plan digest | W-115 |
 | T-08 | Plan is stale at apply | Digest covers the registry, every target file hash and the policy | W-041 |
 | T-09 | Crash leaves a half-written project | Staging, journal, recovery on next start | W-042 |
-| T-10 | Dependency scripts run | ANUI edits dependency files only with `--allow-deps` and never runs a package manager. Our own Bun installs use `--ignore-scripts` | W-040 |
+| T-10 | Dependency scripts run | ANUI edits dependency files only with `--allow-deps` and never runs a package manager. Our own Bun installs use `--ignore-scripts`, which `bunfig.toml` also sets, and refuse packages younger than three days | W-040 |
 | T-11 | Registry causes command execution | Manifests have no command, script or hook fields; unknown fields are rejected | W-036 |
 | T-12 | Verification runs project code | Inherent. Only adapter-defined commands run, listed by `--dry-run`, with a minimal environment and process-group kill on timeout | W-013 |
 | T-13 | Report executes hostile content | Escape all text, no scripts, strict CSP, no remote resources | W-105 |
