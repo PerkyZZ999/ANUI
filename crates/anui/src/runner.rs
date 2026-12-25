@@ -3,7 +3,6 @@
 
 use rquickjs::{CatchResultExt, CaughtError, Context, Function, Runtime, promise::MaybePromise};
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
 use std::cell::{Cell, RefCell};
 use std::io::{BufRead, Write};
 use std::process::ExitCode;
@@ -251,8 +250,8 @@ fn confine() -> Result<(), String> {
 
 /// What a program that broke out of QuickJS could still do. Tests expect `false` everywhere.
 #[cfg(debug_assertions)]
-fn probe() -> Value {
-    json!({
+fn probe() -> serde_json::Value {
+    serde_json::json!({
         "read": std::fs::read("/etc/hostname").or_else(|_| std::fs::read("/proc/self/status")).is_ok(),
         "list": std::fs::read_dir("/").is_ok(),
         "write": std::fs::write("/tmp/anui-probe", "x").is_ok(),

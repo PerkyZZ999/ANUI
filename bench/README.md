@@ -37,14 +37,18 @@ bun bench/trial.ts --tasks repair --targets react
 
 Results go to `bench/results`: the prompt, the transcript, the changes, the grade and a summary. Results are never overwritten.
 
-## Before a real agent runs
+## A real agent
 
-The runner has only a fake agent, so nothing here can spend money. Adding a real one means:
+**This spends money.** The default is the fake agent. A person must approve the most that all runs together may cost. A pilot of one trial per cell comes first; then tasks and graders are frozen.
 
-1. A person approves the most that all runs together may cost.
-2. `trial.ts` gets the agent's command, its limit per run, and network access. Its credential must be passed by name and removed from the transcript.
-3. Tokens, cost and tool calls are read from the agent's own report, or stay "not available".
-4. A pilot of one trial per cell comes first. Then tasks and graders are frozen.
+```bash
+bun bench/trial.ts --tasks repair --targets react --arms A,B --agent claude --budget 3
+```
+
+- `--budget` is the most one run may cost, in US dollars. Claude Code checks it between calls, so a run can end slightly above it.
+- The login comes from `CLAUDE_CODE_OAUTH_TOKEN` (made with `claude setup-token`) or `ANTHROPIC_API_KEY`. It is passed by name, never as an argument, and removed from everything that is kept.
+- The agent has the network, and through it also services on this computer. It cannot see the home folder, and it gets none of your settings, plugins or MCP servers.
+- Tokens, cost and tool calls come from the agent's own report. With a subscription, the cost is what the same use would cost through the API.
 
 ## Known limits
 
