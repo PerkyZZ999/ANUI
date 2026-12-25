@@ -123,3 +123,8 @@
   - Two React warnings: one is a label that does wrap its control, the other is a seeded defect.
 - Known limit: the generated settings view does not adapt to a window 480 px wide. ANUI reports it on all three targets.
 - Not covered: tool tips on QML. The headless window never keeps the pointer over a button long enough. The new one was looked at once by forcing it open.
+
+### 2026-12-24 Narrow windows (W-133, W-134)
+- Result: pass locally
+- Evidence: before the change, `anui validate` found the settings view running out of a 480 px window on every target. Now it finds nothing at 480 and 360 px, and the images were looked at. At 800 px nothing changed.
+- Not covered: short windows, and tool tips on the compact sidebar in QML, which do not appear in a headless window.

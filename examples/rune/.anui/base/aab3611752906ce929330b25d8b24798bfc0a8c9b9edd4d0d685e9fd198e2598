@@ -69,16 +69,17 @@ pub fn view(s: &SettingsState, cx: &mut Cx<SettingsState>) -> El {
     let density = if s.density == "compact" { Density::Compact } else { Density::Comfortable };
     let t = &Tokens::new(theme, density);
     let mut layer: Vec<El> = vec![];
+    let compact = cx.layout_with("settings", |r| r[2] < 640.0).unwrap_or(false);
     let body = row()
         .key("settings")
         .w_full()
         .h_full()
         .fill(t.color_canvas)
-        .child(sidebar(t, "sections", "Settings sections", &SECTIONS_OPTIONS, &s.section, |s: &mut SettingsState, value, _| s.section = value.into()))
+        .child(sidebar(t, "sections", "Settings sections", &SECTIONS_OPTIONS, &s.section, compact, |s: &mut SettingsState, value, _| s.section = value.into()))
         .child(
             col()
                 .key("content")
-                .grow(1.0)
+                .grow(1.0).min_w(0.0)
                 .gap(t.space_lg)
                 .padding(t.space_xl)
                 .child(
@@ -95,7 +96,7 @@ pub fn view(s: &SettingsState, cx: &mut Cx<SettingsState>) -> El {
                                     .justify_between()
                                     .child(label_for(t, "theme-label", "Theme", |_: &mut SettingsState, tx: &mut Tx| tx.focus("theme-trigger", false)))
                                     .child(
-                                        el().w(200.0)
+                                        el().w(200.0).shrink().min_w(0.0)
                                             .child(
                                                 Select::new(t, "theme", "Theme", &THEME_OPTIONS, &s.theme, &s.theme_open, |s: &mut SettingsState| &mut s.theme_open)
                                                     .on_change(|s: &mut SettingsState, value, _| s.theme = value.into())
@@ -110,7 +111,7 @@ pub fn view(s: &SettingsState, cx: &mut Cx<SettingsState>) -> El {
                                     .justify_between()
                                     .child(label_for(t, "density-label", "Density", |_: &mut SettingsState, tx: &mut Tx| tx.focus("density-trigger", false)))
                                     .child(
-                                        el().w(200.0)
+                                        el().w(200.0).shrink().min_w(0.0)
                                             .child(
                                                 Select::new(t, "density", "Density", &DENSITY_OPTIONS, &s.density, &s.density_open, |s: &mut SettingsState| &mut s.density_open)
                                                     .on_change(|s: &mut SettingsState, value, _| s.density = value.into())

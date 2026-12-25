@@ -26,7 +26,7 @@ license: MIT OR Apache-2.0
 
 Steps are `click`, `key`, `type`, `wait`, `snapshot` and `expect`. Check roles and names, and use the keyboard as well as the pointer. If the application has fixtures, choose one with `"fixture"`.
 
-Also cover what real data does: a list or dialog longer than the window, a long message, and text that looks like markup (`<b>Ada</b> & co`). To make the window small, add `"viewport": { "width": 480, "height": 320 }`. A click outside the window fails; scroll there first with the keyboard, for example with `End`.
+Also cover what real data does: a list or dialog longer than the window, a long message, and text that looks like markup (`<b>Ada</b> & co`). To make the window small, add `"viewport": { "width": 360, "height": 560 }`. A click outside the window fails; scroll there first with the keyboard, for example with `End`.
 
 ## Run it
 

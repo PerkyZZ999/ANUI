@@ -12,10 +12,12 @@ Rectangle {
     // List of { value, label, icon }.
     required property var items
     property string value
+    // Show only the icons, for narrow windows.
+    property bool compact: false
 
     signal valueSelected(string value)
 
-    implicitWidth: 192
+    implicitWidth: compact ? Theme.sizeControl + 2 * Theme.spaceSm + 1 : 192
     color: Theme.colorSurface
     Accessible.role: Accessible.PageTabList
     Accessible.name: label
@@ -63,6 +65,11 @@ Rectangle {
                 Accessible.name: text
                 Accessible.selected: current
 
+                Hint {
+                    visible: sidebar.compact && item.hovered
+                    text: item.text
+                }
+
                 Rectangle {
                     anchors.fill: parent
                     radius: Theme.radiusMd
@@ -71,12 +78,13 @@ Rectangle {
                     border.color: Theme.colorFocus
                 }
                 Icon {
-                    x: Theme.spaceSm
+                    x: sidebar.compact ? (item.width - width) / 2 : Theme.spaceSm
                     anchors.verticalCenter: parent.verticalCenter
                     name: item.modelData.icon
                     color: item.current ? Theme.colorText : Theme.colorTextMuted
                 }
                 Text {
+                    visible: !sidebar.compact
                     textFormat: Text.PlainText
                     x: 2 * Theme.spaceSm + Theme.sizeIcon
                     anchors.verticalCenter: parent.verticalCenter

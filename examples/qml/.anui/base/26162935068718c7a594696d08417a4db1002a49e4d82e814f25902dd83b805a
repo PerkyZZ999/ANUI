@@ -3,6 +3,7 @@ Card Card.qml
 Checkbox Checkbox.qml
 Dialog Dialog.qml
 FocusRing FocusRing.qml
+Hint Hint.qml
 Icon Icon.qml
 IconButton IconButton.qml
 Label Label.qml

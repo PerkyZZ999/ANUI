@@ -127,9 +127,15 @@ pub fn show(s: &State, t: &Tokens, cx: &mut Cx<State>, layer: &mut Vec<El>) -> V
                 .grow(1.0)
                 .w_full()
                 .gap(t.space_lg)
-                .child(sidebar(t, "nav", "Settings sections", &SECTIONS, &s.section, |s: &mut State, value, _| {
-                    s.section = value.into()
-                }))
+                .child(sidebar(
+                    t,
+                    "nav",
+                    "Settings sections",
+                    &SECTIONS,
+                    &s.section,
+                    false,
+                    |s: &mut State, value, _| s.section = value.into(),
+                ))
                 .child(
                     col()
                         .child(status(format!("Section {}", s.section)))

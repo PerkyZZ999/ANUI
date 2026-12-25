@@ -98,13 +98,20 @@ pub fn generate(spec: &Spec, dir: &str) -> Composition {
         "impl Default for {ty} {{\n    fn default() -> Self {{\n        {ty} {{\n{defaults}        }}\n    }}\n}}\n\n"
     );
     let mutable = if has("dialog") || has("toast") || has("select") { "mut " } else { "" };
-    let cx = if has("select") { "cx" } else { "_" };
+    let cx = if has("select") || spec.adapts() { "cx" } else { "_" };
     let _ = write!(
         out,
         "pub fn view(s: &{ty}, {cx}: &mut Cx<{ty}>) -> El {{\n    let theme = {};\n    let density = {};\n    let t = &Tokens::new(theme, density);\n    let {mutable}layer: Vec<El> = vec![];\n",
         choose(&spec.theme, "Theme", "light", "Dark"),
         choose(&spec.density, "Density", "compact", "Comfortable"),
     );
+    if spec.adapts() {
+        let _ = writeln!(
+            out,
+            "    let compact = cx.layout_with({:?}, |r| r[2] < {NARROW}.0).unwrap_or(false);",
+            spec.root.id
+        );
+    }
     let _ = write!(
         out,
         "    let body = {};\n{}    rune_headless::root(body, layer)\n}}\n",
@@ -223,7 +230,7 @@ impl Gen<'_> {
         let root = n.id == self.spec.root.id;
         let first = if l.kind == LayoutKind::Row { "row()" } else { "col()" }.to_string();
         let mut calls = vec![format!(".key({:?})", n.id)];
-        calls.push(if n.grow { ".grow(1.0)".into() } else { ".w_full()".into() });
+        calls.push(if n.grow { ".grow(1.0).min_w(0.0)".into() } else { ".w_full()".into() });
         if root {
             calls.push(".h_full()".into());
             calls.push(".fill(t.color_canvas)".into());
@@ -316,8 +323,12 @@ impl Gen<'_> {
             }
             "sidebar" => {
                 let s = bound("value");
+                let compact = match n.props.get("compact") {
+                    Some(v) => v.to_string(),
+                    None => "compact".into(),
+                };
                 format!(
-                    "sidebar(t, {id:?}, {}, &{}, &s.{s}, |s: &mut {ty}, value, _| s.{s} = value.into())",
+                    "sidebar(t, {id:?}, {}, &{}, &s.{s}, {compact}, |s: &mut {ty}, value, _| s.{s} = value.into())",
                     text("label"),
                     constant(n)
                 )
@@ -329,7 +340,7 @@ impl Gen<'_> {
         }
         let out = chain(first, calls);
         match n.width {
-            Some(w) => chain(format!("el().w({w}.0)"), vec![wrap(".child(", &out)]),
+            Some(w) => chain(format!("el().w({w}.0).shrink().min_w(0.0)"), vec![wrap(".child(", &out)]),
             None => out,
         }
     }

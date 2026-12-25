@@ -4,6 +4,17 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### Narrow windows (2026-12-24)
+
+**Added**
+- `compact` on the sidebar shows only the icons. The text stays as accessible name and tool tip.
+- Views from `anui compose` fit windows down to 360 px wide on all targets: the sidebar becomes compact below 640 px, unless the specification sets `compact`.
+- Scenario `settings-narrow`, 360 px wide. It is part of the tests of every target.
+
+**Changed**
+- `width` in a specification is now the width an item has when there is room. Before, it was fixed, and items ran out of narrow windows.
+- **RUNE:** `sidebar(..)` has a new argument `compact` after `value`. Existing calls need `false` there.
+
 ### Review against agent skills (2026-12-24)
 
 The project was checked against about 40 published agent skills for Rust, React, Qt, RUNE, MCP, accessibility, security and CI.

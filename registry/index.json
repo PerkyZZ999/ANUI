@@ -53,10 +53,10 @@
     },
     "icon-button": {
       "version": "0.1.0",
-      "digest": "365ae9052535375b1cdb6619dd490e4568f5a6e05bb045c8d722f500d8c87ef0",
+      "digest": "b0d7b1242c14d49c9413cd2deb6c2ffdeff30fdfe4092b6a48c89f7896a23b66",
       "files": {
         "component.json": "4533e5b533f13040c6339568d37a6ef2122725ac3871104fa549bc355ae8b3af",
-        "qml/IconButton.qml": "ac2f45c43019210fdc6a79200faf7e972bff32db10f76ac0d3d823a968950342",
+        "qml/IconButton.qml": "bbf22df8302cb89e0fbcd4c7e4efdbf9356798f8daf1b7b8cd56b260db09d018",
         "react/icon-button.tsx": "dc8d2566e8f3a2f898b547b43ca771401b6157a9ab16c01d6846aa64a5760581",
         "rune/icon_button.rs": "69d8a47362b12b93c421ddabfd997f1db45624d2d76dbbea75a2215684c0c371"
       }
@@ -92,13 +92,13 @@
       }
     },
     "sidebar": {
-      "version": "0.1.0",
-      "digest": "1566c724afcadb727c1e8a5ea30373df8b8944e684cd01fa22247bb69a3f0b6c",
+      "version": "0.2.0",
+      "digest": "8bd32c27cf0eac5111df7407e06e9256605d78d5f0d70fd30a6d2861e06baf26",
       "files": {
-        "component.json": "fd1a0420ab8d70db131a251d4334dddeb886792d3b768e5e31d77ed6f61f66f3",
-        "qml/Sidebar.qml": "ac135bed7c428dfbe6b9e5d9a81089a0365c072634e9cc78d9e3ad5a37c1135d",
-        "react/sidebar.tsx": "0c04e1046632a943d6d3b865bfb4e37a571ed1fca4116b5e026ce2f28bade74d",
-        "rune/sidebar.rs": "353c62d7d1a1d6508814a39ae1c4dcb8f8bd26899450d5176456045645bf7a71"
+        "component.json": "a9a7423f60aeaf5079dc383c8760e0693aea2b92843d4db4bce05881c94fec7e",
+        "qml/Sidebar.qml": "a6eca26f85af778c698be068e043176c534d14ef856eb524e4882b4fae614115",
+        "react/sidebar.tsx": "b53cb9a8a2993a821c71112f9504c4244dc2e74bf8add88423177fae2445fa3c",
+        "rune/sidebar.rs": "903880e2fd5fec2077dec4cf57a0b87b8089ceb84c7013056ff00a0590de7abc"
       }
     },
     "switch": {

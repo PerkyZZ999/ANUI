@@ -103,8 +103,13 @@ fn size(n: &Node, parent: Parent, fills: bool) -> Vec<String> {
     let mut out = vec![];
     match (parent, n.width) {
         (Parent::View, _) => out.push("anchors.fill: parent".into()),
-        (Parent::Layout, Some(w)) => out.push(format!("Layout.preferredWidth: {w}")),
-        (Parent::Column, Some(w)) => out.push(format!("width: {w}")),
+        (Parent::Layout, Some(w)) => {
+            // At most this width, and less when the row has no room.
+            out.push("Layout.fillWidth: true".into());
+            out.push(format!("Layout.preferredWidth: {w}"));
+            out.push(format!("Layout.maximumWidth: {w}"));
+        }
+        (Parent::Column, Some(w)) => out.push(format!("width: Math.min({w}, parent.width)")),
         (Parent::Layout, None) => {
             if fills || n.grow {
                 out.push("Layout.fillWidth: true".into());
@@ -195,6 +200,9 @@ fn component(spec: &Spec, n: &Node, parent: Parent) -> String {
         lines.extend(size(n, parent, ["text-input", "select", "separator", "card"].contains(&id)));
         if id == "sidebar" {
             lines.push("Layout.fillHeight: true".into());
+        }
+        if follows_width(n) {
+            lines.push(format!("compact: view.width < {NARROW}"));
         }
     }
     if let Some(p) = &n.page {

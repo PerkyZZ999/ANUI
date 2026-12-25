@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "sidebar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "intent": "Switch between the main sections of a view.",
   "aliases": [
     "navigation",
@@ -29,6 +29,11 @@
       "type": "string",
       "required": true,
       "description": "Value of the current section."
+    },
+    {
+      "name": "compact",
+      "type": "boolean",
+      "description": "Show only the icons, for narrow windows. The text stays as accessible name and tool tip."
     }
   ],
   "events": [
@@ -61,7 +66,7 @@
     "Use it for 3 to 10 sections."
   ],
   "limitations": [
-    "One level, without collapsing."
+    "One level."
   ],
   "relationships": [
     {
@@ -87,7 +92,8 @@
         "label": "label",
         "items": "items",
         "value": "value",
-        "change": "onValueChange"
+        "change": "onValueChange",
+        "compact": "compact"
       },
       "example": "<Sidebar id=\"nav\" label=\"Settings sections\" items={sections} value={section} onValueChange={setSection} />",
       "dependencies": [
@@ -106,7 +112,8 @@
         "label": "label",
         "items": "items",
         "value": "value",
-        "change": "onValueSelected"
+        "change": "onValueSelected",
+        "compact": "compact"
       },
       "example": "Anui.Sidebar { objectName: \"nav\"; label: \"Settings sections\"; items: sections; value: section; onValueSelected: v => section = v }"
     },
@@ -119,9 +126,10 @@
         "label": "sidebar(..)",
         "items": "sidebar(..)",
         "value": "sidebar(..)",
-        "change": "sidebar(..)"
+        "change": "sidebar(..)",
+        "compact": "sidebar(..)"
       },
-      "example": "sidebar(t, \"nav\", \"Settings sections\", &SECTIONS, &s.section, |s: &mut App, v, _| s.section = v.into())",
+      "example": "sidebar(t, \"nav\", \"Settings sections\", &SECTIONS, &s.section, false, |s: &mut App, v, _| s.section = v.into())",
       "dependencies": [
         {
           "name": "rune",

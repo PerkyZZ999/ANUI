@@ -21,23 +21,9 @@ Basic.Button {
     Keys.onReturnPressed: click()
     Keys.onEnterPressed: click()
 
-    // The shared tool tip would read the label as rich text.
-    Basic.ToolTip {
+    Hint {
         visible: control.hovered
-        delay: 600
-        padding: Theme.spaceSm
-        contentItem: Text {
-            textFormat: Text.PlainText
-            text: control.label
-            font: Theme.textCaption
-            color: Theme.colorText
-        }
-        background: Rectangle {
-            radius: Theme.radiusSm
-            color: Theme.colorSurfaceRaised
-            border.width: 1
-            border.color: Theme.colorBorder
-        }
+        text: control.label
     }
 
     contentItem: Item {

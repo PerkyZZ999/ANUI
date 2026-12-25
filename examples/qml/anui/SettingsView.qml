@@ -36,6 +36,7 @@ Rectangle {
         Sidebar {
             objectName: "sections"
             Layout.fillHeight: true
+            compact: view.width < 640
             items: [
                 { value: "appearance", label: "Appearance", icon: "palette" },
                 { value: "notifications", label: "Notifications", icon: "bell" },
@@ -83,7 +84,9 @@ Rectangle {
                                 id: themeItem
 
                                 objectName: "theme"
+                                Layout.fillWidth: true
                                 Layout.preferredWidth: 200
+                                Layout.maximumWidth: 200
                                 label: "Theme"
                                 options: [
                                     { value: "dark", label: "Dark" },
@@ -110,7 +113,9 @@ Rectangle {
                                 id: densityItem
 
                                 objectName: "density"
+                                Layout.fillWidth: true
                                 Layout.preferredWidth: 200
+                                Layout.maximumWidth: 200
                                 label: "Density"
                                 options: [
                                     { value: "comfortable", label: "Comfortable" },

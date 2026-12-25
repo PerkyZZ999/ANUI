@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "settings-narrow",
+  "fixture": "settings",
+  "viewport": { "width": 360, "height": 560 },
+  "steps": [
+    {"snapshot": "appearance"},
+    {"expect": {"id": "sections-item-account", "role": "tab", "name": "Account"}},
+    {"click": "theme"},
+    {"key": "ArrowDown"},
+    {"key": "Enter"},
+    {"expect": {"id": "theme", "text": "Light"}},
+    {"click": "sections-item-appearance"},
+    {"key": "ArrowDown"},
+    {"expect": {"id": "notifications", "exists": true}},
+    {"snapshot": "notifications"},
+    {"click": "sections-item-account"},
+    {"click": "reset"},
+    {"expect": {"id": "confirm-reset", "role": "dialog"}},
+    {"snapshot": "dialog"},
+    {"click": "reset-now"},
+    {"expect": {"id": "saved", "text": "Settings reset"}},
+    {"snapshot": "account"}
+  ]
+}

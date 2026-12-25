@@ -19,6 +19,7 @@ pub fn emit(set: &TokenSet, target: Target) -> Vec<FileOutput> {
             FileOutput { path: "Theme.qml", text: qml(set) },
             // Every control draws its focus this way, so it ships with the theme.
             FileOutput { path: "FocusRing.qml", text: include_str!("../../assets/FocusRing.qml").into() },
+            FileOutput { path: "Hint.qml", text: include_str!("../../assets/Hint.qml").into() },
         ],
         Target::Rune => vec![FileOutput { path: "theme.rs", text: rust(set) }],
     }

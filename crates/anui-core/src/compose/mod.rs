@@ -67,7 +67,7 @@ pub struct Node {
     /// Inside `pages`: the state value that shows this child.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub page: Option<String>,
-    /// Fixed width in logical pixels.
+    /// Width in logical pixels. The item gets narrower when there is no room for it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub width: Option<u32>,
     /// Take the free space.
@@ -185,10 +185,19 @@ impl Spec {
         self.nodes().into_iter().filter_map(|n| n.component.clone()).collect()
     }
 
+    /// A sidebar whose `compact` follows the width of the window.
+    fn adapts(&self) -> bool {
+        self.nodes().iter().any(|n| follows_width(n))
+    }
+
     /// The node bound to a state value through this component and prop.
     fn bound_to(&self, state: &str, component: &str, prop: &str) -> Option<&Node> {
         self.nodes().into_iter().find(|n| n.component() == component && n.prop(prop) == Some(Bound::State(state)))
     }
+}
+
+fn follows_width(n: &Node) -> bool {
+    n.component() == "sidebar" && !n.props.contains_key("compact")
 }
 
 /// Components each generator can write. The registry may have more.
@@ -206,6 +215,9 @@ const KNOWN: [&str; 12] = [
     "dialog",
     "toast",
 ];
+
+/// Below this window width a sidebar shows only its icons, unless the specification sets `compact`.
+const NARROW: u32 = 640;
 
 /// Everything wrong with a specification for one target. Nothing is approximated.
 pub fn check(spec: &Spec, registry: &Registry, target: Target) -> Result<()> {

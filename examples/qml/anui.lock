@@ -23,7 +23,7 @@
     },
     "icon-button": {
       "version": "0.1.0",
-      "digest": "365ae9052535375b1cdb6619dd490e4568f5a6e05bb045c8d722f500d8c87ef0"
+      "digest": "b0d7b1242c14d49c9413cd2deb6c2ffdeff30fdfe4092b6a48c89f7896a23b66"
     },
     "label": {
       "version": "0.1.0",
@@ -38,8 +38,8 @@
       "digest": "274858a8f35054b56f9438532cbee43af14f441a943d0da9e91c2e9cb42dfb1d"
     },
     "sidebar": {
-      "version": "0.1.0",
-      "digest": "1566c724afcadb727c1e8a5ea30373df8b8944e684cd01fa22247bb69a3f0b6c"
+      "version": "0.2.0",
+      "digest": "8bd32c27cf0eac5111df7407e06e9256605d78d5f0d70fd30a6d2861e06baf26"
     },
     "switch": {
       "version": "0.1.0",
@@ -60,18 +60,19 @@
     "anui/Checkbox.qml": "d602c61fe879df8ddff945a20dc6fe128ab684a635ecee767138c27bee4000ff",
     "anui/Dialog.qml": "04d6a3eba37383738a106ed2b4257525517094165bc33153612a66e3a11ef21a",
     "anui/FocusRing.qml": "a1fd2d4a096f89c16be14a8d210b021c9671fd2f89ae7fd80bbc4f63d86a1cc1",
+    "anui/Hint.qml": "abdbcfa9712a9306bf16d5b54e49b9f5fd7eb9e46a43396c0e1487677c45d9b3",
     "anui/Icon.qml": "cd239c3731c3ecc9e15ea2a970b4434d6a9935664602ecbdb5c91ccc883614cf",
-    "anui/IconButton.qml": "ac2f45c43019210fdc6a79200faf7e972bff32db10f76ac0d3d823a968950342",
+    "anui/IconButton.qml": "bbf22df8302cb89e0fbcd4c7e4efdbf9356798f8daf1b7b8cd56b260db09d018",
     "anui/Label.qml": "6d2a33eae8ddc7827429c6d8693f36dcec323def4b406bd50e6bbc8175503f82",
     "anui/Select.qml": "f95b604ee22e4b9c0117e698a9993845a7de0e33653df8957c5f7e259da79c0c",
     "anui/Separator.qml": "410a93c2f6e3758319e36d5d019244bfc76a2ea5a31a174164a980c005345c05",
-    "anui/SettingsView.qml": "8acea471360021dea785b6f77c3d4da4561f1916d72252c9fe798b24c643781c",
-    "anui/Sidebar.qml": "ac135bed7c428dfbe6b9e5d9a81089a0365c072634e9cc78d9e3ad5a37c1135d",
+    "anui/SettingsView.qml": "cef48dc2fb41e51effd63b6ecede3219230f85a42edbe5203984ce7c7c5efce8",
+    "anui/Sidebar.qml": "a6eca26f85af778c698be068e043176c534d14ef856eb524e4882b4fae614115",
     "anui/Switch.qml": "174b092673527197dbbccca2aa92b3328887df6cd701db58073ddcc1e3965095",
     "anui/TextField.qml": "1a0ac0cc57c8a2a75d6ad8ba2ce8164b27ef3e75851a745cdf717c6ec8c701e5",
     "anui/Theme.qml": "110aaa13976946133f0d9536d451d6a310e755284ff7dc4aac8b4b29bdb8885a",
     "anui/Toast.qml": "3bab2149f57bfab8ef3b41594ec757e16b1c4f8e47719574451af56dd7bf6945",
-    "anui/qmldir": "5382780a535f432a80cb0d628a2c10cb4f5633d81aac7fffb0e9a102fe2c47b8"
+    "anui/qmldir": "26162935068718c7a594696d08417a4db1002a49e4d82e814f25902dd83b805a"
   },
   "compositions": [
     "settings.ui.json"

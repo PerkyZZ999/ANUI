@@ -104,7 +104,7 @@ fn validate_target(target: Target) {
     }
 
     // Long content must scroll or wrap, and must not look like a fault while it does.
-    let sound = ["settings", "select-long", "dialog-long", "toast-long", "plain-text"].map(scenario);
+    let sound = ["settings", "settings-narrow", "select-long", "dialog-long", "toast-long", "plain-text"].map(scenario);
     let clean = validate(&project, &sound, true).unwrap();
     assert!(clean.findings.is_empty(), "{target}: {:#?}", clean.findings);
     let gaps: Vec<_> = clean.checks.iter().filter(|c| c.status != Status::Pass).map(|c| c.check).collect();

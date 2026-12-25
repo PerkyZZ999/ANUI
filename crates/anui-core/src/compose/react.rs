@@ -15,8 +15,14 @@ pub fn generate(spec: &Spec, dir: &str) -> Composition {
     }
 
     let mut out = format!("// {NOTE}\n");
-    if !effects.is_empty() {
-        out += "import { useEffect } from 'react'\n";
+    let adapts = spec.adapts();
+    let hooks: Vec<_> = [("useEffect", !effects.is_empty()), ("useSyncExternalStore", adapts)]
+        .iter()
+        .filter(|h| h.1)
+        .map(|h| h.0)
+        .collect();
+    if !hooks.is_empty() {
+        out += &format!("import {{ {} }} from 'react'\n", hooks.join(", "));
     }
     for c in spec.components() {
         out += &format!("import {{ {} }} from './{c}.tsx'\n", pascal(&c));
@@ -37,8 +43,16 @@ pub fn generate(spec: &Spec, dir: &str) -> Composition {
     out += &format!(
         "}}\n\nexport type {name}ViewProps = {{ state: {name}State; update: {name}Update; handlers: {name}Handlers }}\n\n"
     );
+    if adapts {
+        out += &format!(
+            "const narrow = window.matchMedia('(width < {NARROW}px)')\nconst onNarrow = (changed: () => void) => {{\n  narrow.addEventListener('change', changed)\n  return () => narrow.removeEventListener('change', changed)\n}}\n\n"
+        );
+    }
     let handlers = if spec.handlers.is_empty() { "" } else { ", handlers" };
     out += &format!("export function {name}View({{ state, update{handlers} }}: {name}ViewProps) {{\n");
+    if adapts {
+        out += "  const compact = useSyncExternalStore(onNarrow, () => narrow.matches)\n";
+    }
     for (what, s) in effects {
         out += &format!(
             "  useEffect(() => {{\n    document.documentElement.dataset.{what} = state.{s}\n  }}, [state.{s}])\n"
@@ -199,6 +213,9 @@ fn component(spec: &Spec, n: &Node) -> String {
             _ => attrs.push(format!("{name}={{{v}}}")),
         }
     }
+    if follows_width(n) {
+        attrs.push("compact={compact}".into());
+    }
     if let Some(list) = n.on.get("press") {
         attrs.push(format!("onClick={{{}}}", actions(list)));
     }
@@ -214,7 +231,7 @@ fn component(spec: &Spec, n: &Node) -> String {
     inner += &n.children.iter().map(|c| element(spec, c) + "\n").collect::<String>();
     let out = tag(&pascal(id), &attrs, &inner);
     match n.width {
-        Some(w) => format!("<div className=\"w-[{w}px] shrink-0\">\n{}</div>", indent(&out, 2)),
+        Some(w) => format!("<div className=\"w-[{w}px] min-w-0\">\n{}</div>", indent(&out, 2)),
         None => out,
     }
 }

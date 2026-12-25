@@ -76,6 +76,25 @@ fn text_from_a_specification_stays_text() {
 }
 
 #[test]
+fn a_sidebar_follows_the_window_unless_told_otherwise() {
+    let source = |compact: Option<bool>, t| {
+        let mut r = recipe();
+        if let Some(c) = compact {
+            r["root"]["children"][0]["props"]["compact"] = c.into();
+        }
+        generate(&Spec::parse(&r.to_string(), "demo").unwrap(), t, "src/anui").view.1
+    };
+    for (t, follows, fixed) in [
+        (Target::React, "compact={compact}", "compact={true}"),
+        (Target::Qml, "compact: view.width < 640", "compact: true"),
+        (Target::Rune, "&s.section, compact,", "&s.section, true,"),
+    ] {
+        assert!(source(None, t).contains(follows) && !source(None, t).contains(fixed), "{t}");
+        assert!(source(Some(true), t).contains(fixed) && !source(Some(true), t).contains("640"), "{t}");
+    }
+}
+
+#[test]
 fn regenerating_keeps_handlers_and_reports_edited_views() {
     let registry = open_registry().unwrap();
     for (target, view, own) in [

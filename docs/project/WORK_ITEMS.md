@@ -150,6 +150,8 @@ Status: approved 2026-12-24. Slices and acceptance criteria are in [ROADMAP.md](
 - [x] W-130 Test: QML text is never read as markup; catches injected formatting and remote images (R-015)
 - [x] W-131 Report layers that leave the window, and tell scrolling from cutting (R-010)
 - [x] W-132 Audit JavaScript packages in CI and refuse `unwrap()` outside tests (R-015)
+- [x] W-133 Make composed views fit narrow windows on three targets (R-007)
+- [x] W-134 Test: settings work at 360 px without a fault; catches fixed widths and a sidebar that never gives way (R-010)
 
 ## S11 Measure against ordinary workflows
 - [x] W-123 Write task definitions and hidden graders that do not use ANUI validation (R-014)
