@@ -89,7 +89,26 @@ The two last columns were tried by hand on 2026-12-25, not by an agent: five sce
 - **On a repaired copy it reports nothing.** Before W-141 it gave 17 findings there that were no faults, about content that scrolls.
 - **So this task no longer shows how ANUI does on faults it has not seen.** Results of trials must say so. It still shows whether an agent with these checks does better than one without.
 
-Limits of the task: it was made by the authors of ANUI, and nobody knows yet whether it is hard enough. `bun lint` finds nothing in it, but a careful reader might find most faults in the source. Only trials can tell.
+Limits of the task: it was made by the authors of ANUI. `bun lint` finds nothing in it, but the trials below show that a strong agent finds the faults by reading the source.
+
+### Trials, 2026-12-25
+
+One run per arm, so this is an anecdote too. Agent: Claude Code 2.1.352 with Claude Opus 5.6, ANUI at `236008b`.
+
+| | A, no ANUI | B, ANUI CLI and skills |
+|---|---|---|
+| Checks passed | 12 of 12 | 12 of 12 |
+| Time | 220 s | 258 s |
+| Tool calls | 13 | 13 |
+| Output tokens | 17,485 | 15,534 |
+| Cost at API prices | $0.460 | $0.392 |
+| False claim | no | no |
+
+- **No benefit from ANUI is visible.** Both agents repaired all nine faults, and the differences in time and cost are too small to mean anything with one run each.
+- **The task is still too easy for this model.** Both read all 17 files at once, repaired from the source, then wrote their own browser checks for clipping, contrast, names and focus. The agent in arm B wrote: "The causes are visible in the source."
+- **This time the agent in arm B used ANUI**, once, as a second opinion after its repair. It copied the project, ran `anui init`, added IDs to the controls and ran seven scenarios. ANUI found no fault that was left, which agrees with the grader.
+- **ANUI also gave 18 false findings**, all with the dialog open: the nine controls behind it had "no role" and were "never reached" with Tab. The dialog had no ID, and ANUI knows an open dialog only by its ID (W-142). The agent saw that these were no faults.
+- **What this means for the claim:** in four paid runs on two repair tasks, ANUI has not changed a result. These tasks have no room left to show a benefit with this model. A smaller model, or a target that models know less well, such as RUNE, might have room; that is a guess.
 
 ## Possible outcomes
 

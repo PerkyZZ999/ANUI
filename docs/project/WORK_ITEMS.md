@@ -165,4 +165,5 @@ Status: approved 2026-12-24. Slices and acceptance criteria are in [ROADMAP.md](
 - [x] W-139 Keep the token check quiet in projects that do not use ANUI's theme (R-010)
 - [x] W-140 Report a message that covers a control (R-010)
 - [x] W-141 Do not report content as leaving the window when a scrolling area without an ID holds it (R-010)
+- [ ] W-142 Notice an open dialog that has no ID, so that the controls behind it are not reported by `name` and `focus_order` (R-010)
 - [ ] W-127 Run the approved trials and publish raw results with limitations (R-014)

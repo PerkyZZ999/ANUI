@@ -30,7 +30,7 @@ Run `anui init`. Then give each element that you want to click or check an ID of
 
 Steps are `click`, `key`, `type`, `wait`, `snapshot` and `expect`. Check roles and names, and use the keyboard as well as the pointer. If the application has fixtures, choose one with `"fixture"`.
 
-Write one scenario per view or dialog, and end it there: `validate` presses Tab through the view a scenario ends in, and through the first one. Views in between are not walked. End with the message on screen if a view shows one, so that a message on top of a button is found.
+Give every dialog an ID, or the controls behind it are reported while it is open. Write one scenario per view or dialog, and end it there: `validate` presses Tab through the view a scenario ends in, and through the first one. Views in between are not walked. End with the message on screen if a view shows one, so that a message on top of a button is found.
 
 Also cover what real data does: a list or dialog longer than the window, a long message, and text that looks like markup (`<b>Ada</b> & co`). To make the window small, add `"viewport": { "width": 360, "height": 560 }`. A click outside the window fails; scroll there first with the keyboard, for example with `End`.
 

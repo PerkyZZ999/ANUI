@@ -162,3 +162,11 @@
 - Evidence: two new sound screens and one new seeded fault per target. The build before this change gives false alarms on the screen with a scrolling area on every target, and misses the seeded fault on QML.
 - Tried on the audit task: no findings on the repaired copy (before: 17), and none when its page scrolls as a whole (before: 16). On the untouched task still 7 of 9 faults with IDs on controls, and 9 of 9 with IDs on texts too.
 - Known limits: in an area that scrolls, a message or popup that stays in place and leaves the window at the top or bottom is not reported.
+
+### 2026-12-25 Trials of the audit task (W-127, in part)
+- Result: two paid runs, both 12 of 12. No benefit from ANUI is visible.
+- Evidence: grades, transcripts and changes of both runs were read. The run without ANUI never called it; the other ran `anui validate` on seven scenarios after its repair.
+- The transcripts were searched for tokens, the home folder and the person's address: none found. They stay local and are not published.
+- Found on the way: false findings behind a dialog without an ID (W-142). Reproduced on a repaired copy: 18 findings without an ID on the dialog, none with one. The earlier try by hand missed this because its dialog had an ID. Seen on React; QML and RUNE were not tried.
+- Checks after this change: core only, because only documents and one skill changed.
+- Known limits: one run per arm, one model, one task that ANUI was improved with.

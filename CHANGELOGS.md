@@ -4,6 +4,14 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### Audit task with a real agent (2026-12-25)
+
+**Measured**
+- Two runs with Claude Opus 5.6, one without ANUI and one with it. Both repaired all nine faults and passed 12 of 12 checks. No benefit from ANUI is visible, and the task is too easy for this model. Numbers and limits are in the [benchmark notes](docs/project/BENCHMARK.md).
+
+**Known gaps**
+- `anui validate` reports the controls behind an open dialog as faults if the dialog has no ID. Until that is repaired, give dialogs an ID.
+
 ### No false alarms about content that scrolls (2026-12-25)
 
 **Fixed**
