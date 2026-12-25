@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "scroll-area",
+  "fixture": "scroll-area",
+  "steps": [
+    {"expect": {"id": "first", "role": "button", "name": "First"}},
+    {"expect": {"id": "line-12", "text": "Line 12"}},
+    {"snapshot": "start"}
+  ]
+}

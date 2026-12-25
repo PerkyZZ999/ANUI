@@ -250,7 +250,7 @@ fn inspect(tree: &Tree, palette: &Palette) -> Vec<Raw> {
     let window = [0.0, 0.0, f64::from(tree.viewport.width), f64::from(tree.viewport.height)];
     let roots = front(tree);
     for root in &roots {
-        let top = Around { container: None, clip: None, background: None };
+        let top = Around { container: None, clip: None, moved: false, background: None };
         visit(root, top, window, palette, &mut out);
     }
     overlaps(&roots, &mut out);
@@ -267,9 +267,12 @@ fn front(tree: &Tree) -> Vec<&Node> {
 
 #[derive(Clone, Copy)]
 struct Around<'a> {
-    container: Option<&'a Node>,
-    /// Nearest ancestor that hides what sticks out.
-    clip: Option<&'a Node>,
+    /// Name and bounds of what should hold the element, and whether it scrolls.
+    container: Option<(&'a str, [f64; 4], bool)>,
+    /// Bounds of the nearest ancestor that hides what sticks out.
+    clip: Option<[f64; 4]>,
+    /// Something around it scrolls or clips, so a layer in it may be out of the window for now.
+    moved: bool,
     background: Option<Rgba>,
 }
 
@@ -277,23 +280,33 @@ fn visit<'a>(n: &'a Node, mut around: Around<'a>, window: [f64; 4], palette: &Pa
     if !n.visible {
         return;
     }
+    if let Some(area) = n.scroll_area {
+        // A page that scrolls as a whole is as large as the window, and nothing else cuts it off.
+        let page = area == window;
+        around.container = Some((if page { "the window" } else { "the scrolling area around it" }, area, true));
+        around.clip = (!page).then_some(area).or(around.clip);
+        around.moved = true;
+    }
     // What a clipping element does not show cannot stick out.
     // Above and below, text is measured with its line spacing, which is empty.
     let leading = 0.25 * n.font_size.unwrap_or(0.0);
-    let ink = n.ink.filter(|_| !n.clips).map(|[x, y, w, h]| [x, y + leading, w, (h - 2.0 * leading).max(1.0)]);
+    let ink = n.ink.filter(|_| !n.clips).map(|[x, y, w, h]| {
+        let leading = leading.min(h / 2.0);
+        [x, y + leading, w, (h - 2.0 * leading).max(1.0)]
+    });
     let shown = ink.map_or(n.bounds, |ink| union(n.bounds, ink));
     // Layers leave their container on purpose, but not the window.
     let container = around.container.filter(|_| !is_layer(n));
-    let inside = container.map_or(("the window", window), |c| (c.id.as_str(), c.bounds));
+    let inside = container.map_or(("the window", window), |(name, bounds, _)| (name, bounds));
     let mut beyond = excess(shown, inside.1);
     // What scrolls can be reached. A layer inside a clipping element may be scrolled out of the window.
-    if container.is_some_and(|c| c.scrolls) || is_layer(n) && around.clip.is_some() {
+    if container.is_some_and(|(.., scrolls)| scrolls) || is_layer(n) && around.moved {
         (beyond[1], beyond[3]) = (0.0, 0.0);
     }
     let own_ink = ink.map_or([0.0; 4], |ink| excess(ink, n.bounds));
     if let Some((side, by)) = worst(beyond) {
         let message = format!("`{}` extends {by:.0} px beyond the {side} of `{}`", n.id, inside.0);
-        if around.clip.is_some_and(|c| excess(shown, c.bounds).iter().any(|e| *e > SLACK)) {
+        if around.clip.is_some_and(|c| excess(shown, c).iter().any(|e| *e > SLACK)) {
             out.push((
                 Check::Clipping,
                 n.id.clone(),
@@ -393,9 +406,9 @@ fn visit<'a>(n: &'a Node, mut around: Around<'a>, window: [f64; 4], palette: &Pa
         }
     }
 
-    around.container = Some(n);
+    around.container = Some((&n.id, n.bounds, n.scrolls));
     if n.clips {
-        around.clip = Some(n);
+        (around.clip, around.moved) = (Some(n.bounds), true);
     }
     for c in &n.children {
         visit(c, around, window, palette, out);
@@ -435,6 +448,8 @@ fn overlaps(roots: &[&Node], out: &mut Vec<Raw>) {
             return;
         }
         path.push(&n.id);
+        let within = |b: [f64; 4]| clip.map_or(b, |c| common(b, c));
+        let clip = n.scroll_area.map(within).or(clip);
         if n.focusable || n.text.is_some() {
             // Text only takes the space it paints; its box may be much wider.
             let area = if n.focusable { n.bounds } else { n.ink.unwrap_or(n.bounds) };
@@ -913,6 +928,25 @@ mod tests {
         // It covers nothing while it is scrolled out of sight.
         assert_eq!(found(page(vec![list(true), button])), []);
         assert_eq!(found(page(vec![list(false)])), [(Check::Clipping, "a".into())]);
+
+        // The same with a scrolling area that has no ID. Sideways it still cuts things off.
+        let area = Some([0.0, 0.0, 100.0, 50.0]);
+        let inside = |n: Node| Node { scroll_area: area, ..n };
+        let button = text("b", [0.0, 60.0, 100.0, 20.0], [0.0, 60.0, 50.0, 20.0]);
+        let far = text("a", [0.0, 300.0, 100.0, 20.0], [0.0, 300.0, 50.0, 20.0]);
+        assert_eq!(found(page(vec![inside(far), button])), []);
+        let wide = text("a", [0.0, 0.0, 100.0, 20.0], [0.0, 0.0, 150.0, 20.0]);
+        assert_eq!(found(page(vec![inside(wide)])), [(Check::Clipping, "a".into())]);
+
+        // A page that scrolls as a whole, with a message at its end. Too wide is still a fault.
+        let status = Node { role: "status".into(), ..node("s", [0.0, 380.0, 50.0, 20.0]) };
+        let long = |w: f64| Node {
+            scroll_area: Some([0.0, 0.0, 200.0, 100.0]),
+            children: vec![status.clone()],
+            ..node("root", [0.0, 0.0, w, 400.0])
+        };
+        assert_eq!(found(vec![long(200.0)]), []);
+        assert_eq!(found(vec![long(260.0)]), [(Check::Overflow, "root".into())]);
     }
 
     #[test]

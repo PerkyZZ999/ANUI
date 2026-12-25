@@ -99,5 +99,6 @@ Add a line to `SDK` in `sdk.rs`. It must build an existing `Command`, so the CLI
 - RUNE's `Select` fixes its trigger key to `<key>-trigger`, so the ID goes into `test_id`.
 - The runner may not write to regular files, not even as stdout. Pipe its output when you try it by hand.
 - RUNE needs no `[patch.crates-io]` entries at our revision. Older guides, including some agent skills, say otherwise.
+- A RUNE scrolling area without a key has no path in the accessibility tree. The adapter finds it by its bounds.
 - RUNE clamps `inkBounds` to the element. Spilled text appears only in the tree's `warnings`.
 - RUNE's script calls Space `" "` and exits with code 2 on unknown keys. Default capture scale is 2; ANUI passes `--scale 1`.

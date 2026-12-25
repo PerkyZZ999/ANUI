@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "defect-scroll-wide",
+  "fixture": "defect-scroll-wide",
+  "steps": [
+    {
+      "snapshot": "seeded"
+    }
+  ]
+}

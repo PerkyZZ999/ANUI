@@ -93,6 +93,7 @@ fn validate_target(target: Target) {
         ("focus-visible", Check::FocusVisible),
         ("message", Check::Overlap),
         ("tokens", Check::Tokens),
+        ("scroll-wide", Check::Clipping),
     ];
     let scenarios: Vec<_> = seeded.iter().map(|(n, _)| scenario(&format!("defects/{n}"))).collect();
     let v = validate(&project, &scenarios, false).unwrap();
@@ -113,7 +114,17 @@ fn validate_target(target: Target) {
     assert!(v.checks.iter().any(|c| c.check == Check::Tokens && c.status == Status::NotRun));
 
     // Long content must scroll or wrap, and must not look like a fault while it does.
-    let sound = ["settings", "settings-narrow", "select-long", "dialog-long", "toast-long", "plain-text"].map(scenario);
+    let sound = [
+        "settings",
+        "settings-narrow",
+        "select-long",
+        "dialog-long",
+        "toast-long",
+        "plain-text",
+        "scroll-area",
+        "scroll-page",
+    ]
+    .map(scenario);
     let clean = validate(&project, &sound, true).unwrap();
     assert!(clean.findings.is_empty(), "{target}: {:#?}", clean.findings);
     let gaps: Vec<_> = clean.checks.iter().filter(|c| c.status != Status::Pass).map(|c| c.check).collect();

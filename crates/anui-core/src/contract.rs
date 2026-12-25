@@ -302,6 +302,10 @@ pub struct Node {
     /// The element scrolls up and down, so children above or below its bounds can be reached.
     #[serde(default)]
     pub scrolls: bool,
+    /// Bounds of the closest scrolling area around the element, if that area is inside the parent
+    /// and has no ID of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scroll_area: Option<[f64; 4]>,
     /// The element's text was shortened with an ellipsis or cut.
     #[serde(default)]
     pub truncated: bool,

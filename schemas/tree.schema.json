@@ -134,6 +134,19 @@
           "type": "boolean",
           "default": false
         },
+        "scrollArea": {
+          "description": "Bounds of the closest scrolling area around the element, if that area is inside the parent\nand has no ID of its own.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
         "truncated": {
           "description": "The element's text was shortened with an ellipsis or cut.",
           "type": "boolean",

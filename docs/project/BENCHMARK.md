@@ -86,6 +86,7 @@ The two last columns were tried by hand on 2026-12-25, not by an agent: five sce
 
 - **At first it found 4 of 9 when prepared as the skill says, and 6 of 9 with IDs on all texts.** The task was not changed to raise these numbers.
 - **Then ANUI was improved because of this list** (W-138 to W-140), and finds 7 and 9 of 9. The token check, which had 27 and 126 findings that were no faults, is now quiet here.
+- **On a repaired copy it reports nothing.** Before W-141 it gave 17 findings there that were no faults, about content that scrolls.
 - **So this task no longer shows how ANUI does on faults it has not seen.** Results of trials must say so. It still shows whether an agent with these checks does better than one without.
 
 Limits of the task: it was made by the authors of ANUI, and nobody knows yet whether it is hard enough. `bun lint` finds nothing in it, but a careful reader might find most faults in the source. Only trials can tell.

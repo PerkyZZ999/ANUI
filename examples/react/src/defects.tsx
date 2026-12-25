@@ -51,5 +51,11 @@ export const defects: Record<string, () => ReactNode> = {
       <p data-anui-id="culprit" role="status" className="absolute top-anui-md left-anui-md rounded-anui-md bg-anui-surface-raised p-anui-sm">Saved</p>
     </div>
   ),
+  // The scrolling area has no ID. The end of the line is lost beside it.
+  'defect-scroll-wide': () => (
+    <div role="group" aria-label="Section" tabIndex={0} className="h-15 w-40 overflow-x-hidden overflow-y-auto">
+      <p data-anui-id="culprit" className="h-50 whitespace-nowrap">Connected accounts and privacy settings</p>
+    </div>
+  ),
   'defect-tokens': () => <p data-anui-id="culprit" className="text-[15px] text-[#ffc0cb]">Off the palette</p>,
 }

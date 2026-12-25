@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "scroll-page",
+  "fixture": "scroll-page",
+  "steps": [
+    {"expect": {"id": "line-30", "text": "Line 30"}},
+    {"expect": {"id": "status", "role": "status", "text": "Saved"}},
+    {"snapshot": "start"}
+  ]
+}

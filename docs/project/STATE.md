@@ -15,4 +15,4 @@
 - W-127 runs paid agents. It needs the human's approval of a spending limit.
 
 ## Next action
-- Ask the human: run the audit task with a real agent (W-127, needs approval), or first remove the false alarm of W-141. See [BENCHMARK](BENCHMARK.md).
+- Ask the human: run the audit task with a real agent (W-127, needs approval), or stop measuring. See [BENCHMARK](BENCHMARK.md).

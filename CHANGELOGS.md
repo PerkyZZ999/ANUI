@@ -4,6 +4,18 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### No false alarms about content that scrolls (2026-12-25)
+
+**Fixed**
+- `anui validate` reported content below the edge of a scrolling area as leaving the window, unless that area had an ID. Now it also knows areas without one, and web pages that scroll as a whole. The same content is no longer reported as covering what stands below the area.
+- **QML:** text that a scrolling area without an ID cuts off at the side was not reported.
+
+**Changed**
+- Elements in a tree have a new optional field, `scrollArea`: the bounds of the closest scrolling area without an ID.
+
+**Known gaps**
+- In an area that scrolls, a message or popup beyond the top or bottom of the window is taken for scrolled content, even if it stays in place when the area scrolls.
+
 ### Three gaps in `anui validate` (2026-12-25)
 
 **Changed**
@@ -19,7 +31,6 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 **Known gaps**
 - Layouts that read from right to left would be reported for going left.
-- Content in a scrolling area without an ID is reported as leaving the window.
 
 ### A harder benchmark task (2026-12-25)
 

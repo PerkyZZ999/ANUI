@@ -5,7 +5,7 @@ use crate::anui::button::Button;
 use crate::anui::card::card;
 use crate::anui::theme::Tokens;
 use rune::tok::TextStyle;
-use rune::{Color, El, col, el, row, text};
+use rune::{Color, El, ScrollSpec, col, el, row, text};
 
 const LONG: &str = "Unsaved changes in appearance, notifications, keyboard shortcuts, connected accounts and privacy";
 
@@ -61,6 +61,11 @@ pub fn show(s: &State, t: &Tokens) -> Option<El> {
             let words = text("Saved").font(t.text_body).color(t.color_text);
             col().h(60.0).child(button("save", "Save changes")).child(message.child(words).absolute(12.0, 12.0))
         }
+        // The scrolling area has no ID. The end of the line is lost beside it.
+        "defect-scroll-wide" => col()
+            .size(160.0, 60.0)
+            .scroll(ScrollSpec::default())
+            .child(body("Connected accounts and privacy settings").nowrap().h(200.0)),
         "defect-tokens" => {
             body("Off the palette").font(TextStyle::new(15.0, 400.0).lh(20.0)).color(Color::srgb(0xFFC0CB))
         }

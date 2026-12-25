@@ -5,7 +5,7 @@ import type { Page } from 'playwright'
 export interface Node {
   id: string; role: string; name: string; text?: string; value?: string
   bounds: number[]; ink?: number[]; states: string[]
-  visible: boolean; focusable: boolean; focused: boolean; clips: boolean; scrolls: boolean; truncated: boolean
+  visible: boolean; focusable: boolean; focused: boolean; clips: boolean; scrolls: boolean; scrollArea?: number[]; truncated: boolean
   color?: string; background?: string; fontSize?: number; children: Node[]
 }
 interface Ax {
@@ -72,33 +72,44 @@ function walk(): Node[] {
     return '#' + [...canvas.getImageData(0, 0, 1, 1).data].map((v) => v.toString(16).padStart(2, '0')).join('')
   }
   const roots: Node[] = []
-  const visit = (el: Element, owner?: Node) => {
+  // The page itself may scroll. Its overflow is that of `html`, or of `body` if `html` sets none.
+  const page = document.documentElement
+  const set = [page, document.body].map((e) => getComputedStyle(e).overflowY).find((o) => o !== 'visible')
+  const pageScrolls = !/hidden|clip/.test(set ?? '') && page.scrollHeight > innerHeight
+  const viewOf = (a: Element) => (a === page ? new DOMRect(0, 0, innerWidth, innerHeight) : a.getBoundingClientRect())
+  // `area` is the closest scrolling element without an ID between `el` and its owner.
+  const visit = (el: Element, owner?: Node, area?: Element) => {
     const style = getComputedStyle(el)
     // Closed popups may stay in the DOM without being rendered. They do not exist for a person.
     if (style.display === 'none') return
     const id = el.getAttribute('data-anui-id')
+    const html = el as HTMLElement
+    // What is positioned against something further out does not scroll along.
+    if (/absolute|fixed/.test(style.position) && !area?.contains(html.offsetParent)) area = undefined
+    const view = area && viewOf(area)
+    const scrolls = /auto|scroll/.test(style.overflowY)
     const fill = hex(style.backgroundColor)
     if (id !== null) {
       const r = el.getBoundingClientRect()
       const clips = style.overflowX !== 'visible' || style.overflowY !== 'visible'
-      const html = el as HTMLElement
       const node: Node = {
         id, role: 'none', name: '', states: [], bounds: [r.x, r.y, r.width, r.height].map(round),
         visible: el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && r.width > 0 && r.height > 0,
         focusable: html.tabIndex >= 0 && !el.matches(':disabled'),
         focused: document.activeElement === el,
-        clips, scrolls: /auto|scroll/.test(style.overflowY), truncated: false, children: [],
+        clips, scrolls, scrollArea: view && [view.x, view.y, view.width, view.height].map(round), truncated: false, children: [],
       }
       ;(owner?.children ?? roots).push(node)
       owner = node
-    }
+      area = undefined
+    } else if (scrolls && el !== document.body) area = el
     if (owner && !owner.background && !fill.endsWith('00')) {
       // An inner shape, such as the box of a checkbox, is not what the text stands on.
       const r = el.getBoundingClientRect()
       if (r.width * r.height >= 0.8 * owner.bounds[2]! * owner.bounds[3]!) owner.background = fill
     }
     for (const child of el.childNodes) {
-      if (child instanceof Element) visit(child, owner)
+      if (child instanceof Element) visit(child, owner, area)
       else if (child instanceof Text && child.data.trim() && owner && style.visibility !== 'hidden') {
         const range = document.createRange()
         range.selectNodeContents(child)
@@ -107,14 +118,17 @@ function walk(): Node[] {
         owner.text = owner.text ? `${owner.text} ${child.data.trim()}` : child.data.trim()
         owner.color = hex(style.color)
         owner.fontSize = parseFloat(style.fontSize)
-        const html = el as HTMLElement
         owner.truncated ||= style.overflowX !== 'visible' && html.scrollWidth > html.clientWidth
-        const [x, y, w, h] = owner.ink ?? [r.x, r.y, r.width, r.height]
-        const left = Math.min(x!, r.x), top = Math.min(y!, r.y)
-        owner.ink = [left, top, Math.max(x! + w!, r.right) - left, Math.max(y! + h!, r.bottom) - top].map(round)
+        // Lines that are scrolled out of sight are not painted.
+        const seen = area ? viewOf(area) : r
+        const from = Math.max(r.top, seen.top), to = Math.min(r.bottom, seen.bottom)
+        if (from >= to) continue
+        const [x, y, w, h] = owner.ink ?? [r.x, from, r.width, to - from]
+        const left = Math.min(x!, r.x), top = Math.min(y!, from)
+        owner.ink = [left, top, Math.max(x! + w!, r.right) - left, Math.max(y! + h!, to) - top].map(round)
       }
     }
   }
-  visit(document.body)
+  visit(document.body, undefined, pageScrolls ? page : undefined)
   return roots
 }

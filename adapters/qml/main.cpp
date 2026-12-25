@@ -68,17 +68,27 @@ QString painted(QQuickItem *item)
     }
 }
 
+QRectF inScene(const QQuickItem *item)
+{
+    return item->mapRectToScene({0, 0, item->width(), item->height()});
+}
+
+bool scrolls(const QQuickItem *item)
+{
+    return item->inherits("QQuickFlickable") && item->property("interactive").toBool();
+}
+
 QJsonObject describe(QQuickItem *item)
 {
     QJsonObject n{
         {u"id"_s, item->objectName()},
         {u"role"_s, u"none"_s},
-        {u"bounds"_s, rect(item->mapRectToScene({0, 0, item->width(), item->height()}))},
+        {u"bounds"_s, rect(inScene(item))},
         {u"visible"_s, item->isVisible() && item->opacity() > 0},
         {u"focusable"_s, item->activeFocusOnTab() && item->isEnabled()},
         {u"focused"_s, item->hasActiveFocus() && item->window()->activeFocusItem() == item},
         {u"clips"_s, item->clip()},
-        {u"scrolls"_s, item->inherits("QQuickFlickable") && item->property("interactive").toBool()},
+        {u"scrolls"_s, scrolls(item)},
         {u"native"_s, QJsonObject{{u"type"_s, QString::fromLatin1(item->metaObject()->className()).section(u"_QML"_s, 0, 0)}}},
     };
     if (auto *a = QAccessible::queryAccessibleInterface(item)) {
@@ -102,7 +112,7 @@ QJsonObject describe(QQuickItem *item)
 }
 
 // Items without an objectName add their text and color to the nearest named ancestor.
-void addPaint(QJsonObject &n, QQuickItem *item)
+void addPaint(QJsonObject &n, QQuickItem *item, const QQuickItem *area)
 {
     const auto color = item->property("color");
     // An inner shape, such as the box of a checkbox, is not what the text stands on.
@@ -124,6 +134,14 @@ void addPaint(QJsonObject &n, QQuickItem *item)
         n[u"truncated"_s] = true;
     // boundingRect() is the painted text; the item itself may be larger or smaller.
     QRectF ink = item->mapRectToScene(item->boundingRect());
+    if (area) {
+        // Lines that are scrolled out of sight are not painted.
+        const auto seen = inScene(area);
+        ink.setTop(std::max(ink.top(), seen.top()));
+        ink.setBottom(std::min(ink.bottom(), seen.bottom()));
+        if (ink.height() <= 0)
+            return;
+    }
     if (n.contains(u"ink"_s)) {
         const auto o = n[u"ink"_s].toArray();
         ink |= QRectF(o[0].toDouble(), o[1].toDouble(), o[2].toDouble(), o[3].toDouble());
@@ -131,22 +149,29 @@ void addPaint(QJsonObject &n, QQuickItem *item)
     n[u"ink"_s] = rect(ink);
 }
 
-void walk(QQuickItem *item, QJsonObject *owner, QJsonArray &out)
+// `area` is the closest scrolling item without an objectName between the item and its owner.
+void walk(QQuickItem *item, QJsonObject *owner, QJsonArray &out, const QQuickItem *area = nullptr)
 {
     if (!item->isVisible())
         return;
     QJsonObject own;
     QJsonArray children;
     const bool named = !item->objectName().isEmpty();
-    if (named)
+    if (named) {
         own = describe(item);
+        if (area)
+            own[u"scrollArea"_s] = rect(inScene(area));
+        area = nullptr;
+    } else if (scrolls(item)) {
+        area = item;
+    }
     QJsonObject *target = named ? &own : owner;
     if (target)
-        addPaint(*target, item);
+        addPaint(*target, item, area);
     auto items = item->childItems();
     std::stable_sort(items.begin(), items.end(), [](auto *a, auto *b) { return a->z() < b->z(); });
     for (auto *child : std::as_const(items))
-        walk(child, target, named ? children : out);
+        walk(child, target, named ? children : out, area);
     if (named) {
         if (!children.isEmpty())
             own[u"children"_s] = children;

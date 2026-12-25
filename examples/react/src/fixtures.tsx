@@ -257,7 +257,26 @@ export const fixtures: Record<string, () => ReactNode> = {
   dialog: () => <DialogFixture />,
   'dialog-long': () => <DialogLongFixture />,
   'plain-text': () => <PlainTextFixture />,
+  // The scrolling area has no ID, and neither has half of its text.
+  'scroll-area': () => (
+    <>
+      <div className="h-[100px] w-60 overflow-y-auto">
+        <Button id="first">First</Button>
+        {Array.from({ length: 12 }, (_, i) => <p key={i} data-anui-id={`line-${i + 1}`}>{`Line ${i + 1}`}</p>)}
+        {Array.from({ length: 12 }, (_, i) => <p key={i}>More</p>)}
+      </div>
+      <Button id="after">After</Button>
+    </>
+  ),
   toast: () => <ToastFixture />,
+  // The page itself scrolls.
+  'scroll-page': () => (
+    <main data-anui-id="root" className="min-h-screen bg-anui-canvas font-anui-sans text-anui-body text-anui-text">
+      <Button id="first">First</Button>
+      {Array.from({ length: 30 }, (_, i) => <p key={i} data-anui-id={`line-${i + 1}`}>{`Line ${i + 1}`}</p>)}
+      <Status>Saved</Status>
+    </main>
+  ),
   // Wider than the window without a line break.
   'toast-long': () => <ToastFixture text={'Your settings are saved on this device. '.repeat(4).trim()} />,
   settings: () => <Settings />,

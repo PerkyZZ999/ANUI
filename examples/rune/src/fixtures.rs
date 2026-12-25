@@ -13,7 +13,7 @@ use crate::anui::switch::Switch;
 use crate::anui::text_input::TextInput;
 use crate::anui::theme::{Theme, Tokens};
 use crate::anui::toast::{Kind, toast};
-use rune::{Cx, El, Tx, col, row, text};
+use rune::{Cx, El, ScrollSpec, Tx, col, row, text};
 
 const LANGUAGES: [(&str, &str); 3] = [("en", "English"), ("fr", "French"), ("de", "German")];
 
@@ -193,6 +193,24 @@ pub fn show(s: &State, t: &Tokens, cx: &mut Cx<State>, layer: &mut Vec<El>) -> V
                     Checkbox::new(t, "box", MARKUP, s.on).on_toggle(flip).build(),
                 ],
             )]
+        }
+        // The scrolling area has no ID, and neither has half of its text.
+        "scroll-area" => {
+            let line = |s: String| text(s).font(t.text_body).color(t.color_text);
+            let area = col().size(240.0, 100.0).scroll(ScrollSpec::default());
+            let area = area.child(Button::new(t, "first", "First").on_press(|_: &mut State| {}).build());
+            let area = (1..=12).fold(area, |a, i| a.child(line(format!("Line {i}")).key(format!("line-{i}"))));
+            vec![
+                (1..=12).fold(area, |a, _| a.child(line("More".into()))),
+                Button::new(t, "after", "After").on_press(|_: &mut State| {}).build(),
+            ]
+        }
+        // The page itself scrolls.
+        "scroll-page" => {
+            let page = col().w_full().shrink().min_h(0.0).scroll(ScrollSpec::default());
+            let page = page.child(Button::new(t, "first", "First").on_press(|_: &mut State| {}).build());
+            let line = |i: i32| text(format!("Line {i}")).key(format!("line-{i}")).font(t.text_body);
+            vec![(1..=30).fold(page, |p, i| p.child(line(i).color(t.color_text))).child(status("Saved".into()))]
         }
         // The long text is wider than the window without a line break.
         "toast" | "toast-long" => {

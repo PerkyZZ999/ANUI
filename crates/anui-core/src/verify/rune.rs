@@ -237,7 +237,12 @@ fn union(a: Option<[f64; 4]>, b: [f64; 4]) -> [f64; 4] {
 fn normalize(tree: &Value) -> Vec<Node> {
     let mut a11y = BTreeMap::new();
     let mut stack = vec![&tree["accessibility"]];
+    // A scrolling area without a key has no path here, only its bounds.
+    let mut views = vec![];
     while let Some(v) = stack.pop() {
+        if v["role"] == "scroll-view" {
+            views.extend(rect(&v["bounds"]));
+        }
         if let Some(k) = v["key"].as_str() {
             a11y.insert(k, v);
         }
@@ -258,6 +263,8 @@ fn normalize(tree: &Value) -> Vec<Node> {
 
     // (path, parent, node) in document order.
     let mut nodes: Vec<(String, Option<usize>, Node)> = vec![];
+    // Scrolling areas without an ID, in the same order.
+    let mut areas: Vec<(&str, [f64; 4])> = vec![];
     for e in tree["elements"].as_array().into_iter().flatten() {
         let path = e["path"].as_str().unwrap_or_default();
         let owner = nodes
@@ -266,6 +273,10 @@ fn normalize(tree: &Value) -> Vec<Node> {
             .filter(|(_, (p, ..))| path.strip_prefix(p.as_str()).is_some_and(|r| r.starts_with('/')))
             .max_by_key(|(_, (p, ..))| p.len())
             .map(|(i, _)| i);
+        let within = |p: &str| path.strip_prefix(p).is_some_and(|r| r.starts_with('/'));
+        // Areas around the owner itself do not count.
+        let depth = owner.map_or(0, |i| nodes[i].0.len());
+        let area = areas.iter().rev().find(|(p, _)| p.len() > depth && within(p)).map(|a| a.1);
         let text = e["text"].as_str().filter(|t| !t.is_empty());
         let fill = e["fill"].as_str().filter(|c| !c.ends_with("00")).map(String::from);
         let index = if let Some(id) = identity(e) {
@@ -287,22 +298,20 @@ fn normalize(tree: &Value) -> Vec<Node> {
                     focused: e["focused"] == true,
                     clips: e["clips"] == true,
                     scrolls: a["role"] == "scroll-view",
+                    scroll_area: area,
                     native: json!({ "path": path }),
                     ..Default::default()
                 },
             ));
             Some(nodes.len() - 1)
         } else {
+            let same = |r: &[f64; 4], v: &[f64; 4]| r.iter().zip(v).all(|(a, b)| (a - b).abs() <= 1.0);
+            if let Some(r) = rect(&e["rect"]).filter(|r| e["clips"] == true && views.iter().any(|v| same(r, v))) {
+                areas.push((path, r));
+            }
             owner
         };
         let Some(node) = index.map(|i| &mut nodes[i].2) else { continue };
-        // The rows of a select scroll in an element of their own, which has no ID.
-        if e["clips"] == true
-            && a11y.get(e["key"].as_str().unwrap_or_default()).is_some_and(|a| a["role"] == "scroll-view")
-            && covers(rect(&e["rect"]).unwrap_or_default(), node.bounds)
-        {
-            (node.clips, node.scrolls) = (true, true);
-        }
         // An inner shape, such as the box of a checkbox, is not what the text stands on.
         if node.background.is_none() && covers(rect(&e["rect"]).unwrap_or_default(), node.bounds) {
             node.background = fill;
@@ -314,7 +323,14 @@ fn normalize(tree: &Value) -> Vec<Node> {
             node.truncated |= e["textCut"] == true;
             if let Some(mut r) = rect(&e["inkBounds"]) {
                 r[2] += spill.get(path).unwrap_or(&0.0);
-                node.ink = Some(union(node.ink, r));
+                // Lines that are scrolled out of sight are not painted.
+                if let Some([_, y, _, h]) = area.filter(|_| identity(e).is_none()) {
+                    let top = r[1].max(y);
+                    (r[1], r[3]) = (top, (r[1] + r[3]).min(y + h) - top);
+                }
+                if r[3] > 0.0 {
+                    node.ink = Some(union(node.ink, r));
+                }
             }
         }
     }
@@ -372,6 +388,27 @@ mod tests {
         );
         let t = |i: usize| s.events[i]["t"].as_f64().unwrap();
         assert!(t(0) < s.captures[0].1 && s.captures[0].1 < t(1) && t(1) + 0.05 < s.captures[1].1);
+    }
+
+    #[test]
+    fn a_scrolling_area_without_a_key_is_told_by_its_bounds() {
+        let line = |path: &str, y: f64| json!({ "path": path, "rect": [0.0, y, 50.0, 20.0], "text": "x", "inkBounds": [0.0, y, 50.0, 20.0] });
+        let mut below = line("root/#0/a", 90.0);
+        below["key"] = "a".into();
+        let tree = json!({
+            "elements": [
+                { "path": "root", "key": "root", "rect": [0, 0, 100, 100] },
+                { "path": "root/#0", "rect": [0, 10, 100, 50], "clips": true },
+                below, line("root/#0/#1", 50.0), line("root/#0/#2", 110.0),
+                { "path": "root/b", "key": "b", "rect": [0, 60, 50, 20] }
+            ],
+            "accessibility": { "children": [{ "role": "scroll-view", "bounds": [0, 10, 100, 50] }] }
+        });
+        let root = &normalize(&tree)[0];
+        let areas: Vec<_> = root.children.iter().map(|n| n.scroll_area).collect();
+        assert_eq!(areas, [Some([0.0, 10.0, 100.0, 50.0]), None]);
+        // Half of the first line shows, and nothing of the second.
+        assert_eq!(root.ink, Some([0.0, 50.0, 50.0, 10.0]));
     }
 
     #[test]

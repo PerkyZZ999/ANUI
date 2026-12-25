@@ -155,4 +155,10 @@
 - Evidence: two new seeded faults per target, a Tab order that is wrong only behind a click and a message on top of a button. The build before this change finds neither on any target; the new one finds both. A project without the theme gets `not_run` for `tokens` and no findings, on every target.
 - Tried on the audit task: 7 of 9 faults with IDs on controls (before: 4), 9 of 9 with IDs on texts too (before: 6). On a repaired copy the keyboard and overlap checks report nothing.
 - Found on the way: the QML toast could not be dismissed with the keyboard, shown by hand before and after the fix. Two races in the React driver.
-- Known limits: views in the middle of a scenario are not walked. The repaired copy gets false alarms about content below the window, because its scrolling area has no ID (W-141).
+- Known limits: views in the middle of a scenario are not walked. The repaired copy got false alarms about content below the window, because its scrolling area has no ID (W-141, fixed below).
+
+### 2026-12-25 Content that scrolls (W-141)
+- Result: pass locally: core, three targets and three grader self-tests
+- Evidence: two new sound screens and one new seeded fault per target. The build before this change gives false alarms on the screen with a scrolling area on every target, and misses the seeded fault on QML.
+- Tried on the audit task: no findings on the repaired copy (before: 17), and none when its page scrolls as a whole (before: 16). On the untouched task still 7 of 9 faults with IDs on controls, and 9 of 9 with IDs on texts too.
+- Known limits: in an area that scrolls, a message or popup that stays in place and leaves the window at the top or bottom is not reported.
