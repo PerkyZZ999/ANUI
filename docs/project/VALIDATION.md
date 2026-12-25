@@ -143,3 +143,9 @@
   - `bun test`, `Bun.Image`, `Bun.diff`, `Bun.Archive`: the Rust code and its tests already do this work.
   - `bun build` instead of Vite in the example: projects that use ANUI have Vite.
 - Trap: `bun check` skips a `.d.ts` file and still succeeds, unless `--skipLibCheck false` is given.
+
+### 2026-12-25 Audit task (W-137)
+- Result: pass locally: grader self-tests on three targets. No agent has tried the task.
+- Evidence: the untouched project fails exactly the nine seeded checks and passes the three others. Two solutions that repair the faults in different ways pass all twelve; their images were looked at. The fake agent ran through the sandbox: 3 of 12 without a change, 12 of 12 with a solution.
+- Found on the way: three gaps in `anui validate`, now W-138 to W-140.
+- Known limits: there is no version for QML and RUNE, and the runner says so. The grader accepts dates that need sideways scrolling. It looks for the seeded faults, not for new ones of another kind.

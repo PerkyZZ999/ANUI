@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { Target } from './drivers/app.ts'
+import { audit } from './reference/audit.ts'
 import { repair } from './reference/repair.ts'
 
 const HERE = import.meta.dirname
@@ -47,6 +48,7 @@ export function prepare(task: string, target: Target, project: string, options: 
   overlay(join(HERE, 'start', task, target))
 
   if (options.solved && task === 'repair') replace(join(project, repair[target].file), repair[target].edits)
+  if (options.solved && task === 'audit') for (const { file, edits } of audit[options.solved]) replace(join(project, file), edits)
   if (options.solved && task === 'restyle') {
     const file = join(project, THEME[target])
     writeFileSync(file, readFileSync(file, 'utf8').replaceAll('4169e1', '0f766e'))

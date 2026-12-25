@@ -26,8 +26,8 @@ export interface App {
   type(text: string): Promise<void>
   wait(ms: number): Promise<void>
   image(): Promise<Image>
-  /** Texts that cannot be read in full: cut off, or outside the window. */
-  lostText(): Promise<string[]>
+  /** Texts that cannot be read in full: cut off, or outside the window. With `down`, also above and below; React only. */
+  lostText(down?: boolean): Promise<string[]>
   close(): Promise<void>
 }
 

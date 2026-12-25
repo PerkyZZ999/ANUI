@@ -11,7 +11,7 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import type { Target } from './drivers/app.ts'
 import { buildProgram } from './drivers/qml.ts'
-import { TASKS } from './grade.ts'
+import { exists, TASKS } from './grade.ts'
 import { prepare } from './prepare.ts'
 
 const HERE = import.meta.dirname
@@ -228,8 +228,9 @@ async function trial(r: Run, anui: string, program: string) {
 
 const pick = <T extends string>(text: string, known: readonly T[]) => text.split(',').map((x) => (known.includes(x as T) ? (x as T) : stop(`unknown: ${x}`)))
 const [tasks, targets, arms] = [pick(o.tasks, Object.keys(TASKS)), pick(o.targets, ['react', 'qml', 'rune'] as const), pick(o.arms, ['A', 'B', 'C'] as const)]
+for (const task of tasks) for (const target of targets) if (!exists(task, target)) console.log(`${task} does not exist for ${target}: not run`)
 const runs = shuffle(
-  tasks.flatMap((task) => targets.flatMap((target) => arms.flatMap((arm) => Array.from({ length: Number(o.trials) }, (_, i) => ({ task, target, arm, trial: i + 1 }))))),
+  tasks.flatMap((task) => targets.filter((target) => exists(task, target)).flatMap((target) => arms.flatMap((arm) => Array.from({ length: Number(o.trials) }, (_, i) => ({ task, target, arm, trial: i + 1 }))))),
   Number(o.seed),
 )
 if (!runs.length) stop('nothing to run')

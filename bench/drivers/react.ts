@@ -72,8 +72,8 @@ async function start(dist: string): Promise<App> {
     },
     wait: (ms) => page.waitForTimeout(ms),
     image: async () => Image.decode(await page.screenshot()),
-    lostText: () =>
-      page.evaluate(() => {
+    lostText: (down = false) =>
+      page.evaluate((down) => {
         const out: string[] = []
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
         while (walker.nextNode()) {
@@ -90,10 +90,20 @@ async function start(dist: string): Promise<App> {
             if (b.width <= 1) { lost = false; break }
             if (['hidden', 'clip'].includes(getComputedStyle(e).overflowX)) lost = r.right > b.right + 1 || r.left < b.left - 1
           }
+          // Up and down, a person can scroll, but not in what only hides the rest.
+          for (let e: HTMLElement | null = parent; down && e && !lost; e = e.parentElement) {
+            const [b, style] = [e.getBoundingClientRect(), getComputedStyle(e)]
+            if (['auto', 'scroll'].includes(style.overflowY)) break
+            if (['hidden', 'clip'].includes(style.overflowY)) lost = r.bottom > b.bottom + 1 || r.top < b.top - 1
+            if (style.position === 'fixed') {
+              lost ||= r.bottom > innerHeight + 1 || r.top < -1
+              break
+            }
+          }
           if (lost) out.push(text)
         }
         return out
-      }),
+      }, down),
     close: () => browser.close(),
   }
 }

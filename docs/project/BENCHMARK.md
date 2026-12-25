@@ -14,7 +14,7 @@ With the same agent, model and budget, does ANUI produce correct UI more often, 
 | Arm B, ANUI | Same, plus the ANUI CLI and skills |
 | Arm C, ANUI with MCP | Same as B, through Code Mode |
 | Target | React, QML, RUNE |
-| Tasks | 1. Settings screen from a brief. 2. Repair a seeded defect. 3. Restyle an edited project without losing the edit |
+| Tasks | 1. Settings screen from a brief. 2. Repair a seeded defect. 3. Restyle an edited project without losing the edit. 4. Audit a larger application; React only so far |
 | Trials | Pilot of 1 per cell, then at least 5. Fewer than 5 is reported as anecdote |
 
 Three arms, three targets, three tasks and five trials make 135 runs. The pilot decides whether to cut arms or tasks before spending more.
@@ -64,7 +64,32 @@ One run per arm, so this is an anecdote. Task: repair the React profile screen. 
 - **The task is too easy.** Both agents saw all four faults by reading 35 lines of source, and their changes are the same. A task that everybody solves cannot tell the arms apart.
 - **The agent in arm B did not use ANUI.** It read two skills and `anui --help`, then wrote its own browser script, and said so. The extra cost is mostly that reading and a failed first script.
 - One likely reason: `anui-verify` did not say that a project without ANUI first needs `anui init` and IDs. It does now. That this was the reason is a guess. With that preparation, `anui validate` finds all four seeded faults and names their lines; that was tried by hand, not by the agent.
-- Before more is spent, the repair task needs faults that cannot be seen in the source, in a larger project.
+- Before more is spent, the repair task needs faults that cannot be seen in the source, in a larger project. The audit task below is the answer.
+
+## The audit task
+
+An application with four views, a dialog and messages, in 17 files. The brief says that people have trouble, and what a good result is, but not where the faults are or how many. Nine faults are seeded. Most come from parts that are fine by themselves:
+
+| Fault | Where it comes from | Found by ANUI, IDs on controls | Found by ANUI, IDs on texts too |
+|---|---|---|---|
+| Dates are cut off | The widths of four columns add up to more than the panel has | no | yes |
+| An address covers the next column | One long value in the data | no | yes |
+| A suspended person is too faint | Muted text in a row with opacity | yes | yes |
+| Notes on usage are too faint | Muted text on a tinted panel | yes | yes |
+| A button has no name | One status in the data has no entry in a table | yes | yes |
+| Tab goes backward | The main action is first in the source and last on the screen | no | no |
+| Focus cannot be seen | The ring has the color of the panel around the button | no | no |
+| Buttons of the dialog are out of reach | A long list, and a dialog that hides what does not fit | yes | yes |
+| A message covers "Save changes" | Both stand in the same corner | no | no |
+
+The two last columns were tried by hand on 2026-12-25, not by an agent: five scenarios, one per view plus the dialog and the message. They show what ANUI can and cannot do here:
+
+- **It finds 4 of 9 when prepared as the skill says, and 6 of 9 with IDs on all texts.** The task was not changed to raise these numbers. A fair benchmark contains faults that ANUI misses.
+- The keyboard checks start a scenario from its beginning and leave out its steps. They never see a view that needs a click first (W-138).
+- In a project without ANUI's theme, the token check reports every color: 27 and 126 findings that are no faults, between the real ones (W-139).
+- A message on top of a control is not reported (W-140).
+
+Limits of the task: it was made by the authors of ANUI, and nobody knows yet whether it is hard enough. `bun lint` finds nothing in it, but a careful reader might find most faults in the source. Only trials can tell. If ANUI is improved because of this list, the task no longer shows how it does on faults it has not seen, and results must say so.
 
 ## Possible outcomes
 

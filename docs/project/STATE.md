@@ -4,7 +4,7 @@
 - **Status:** active
 - **Goal / success signal:** An agent builds a settings application on React, QML and RUNE without human UI code, repairs a seeded defect, and a human approves from the review bundle.
 - **Current slice:** S11 Measure agent experience
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-25
 
 ## Open loops
 - The human has not tried the review prompt yet: `anui review create`, then `anui review approve` in a terminal.
@@ -15,4 +15,4 @@
 - W-127 runs paid agents. It needs the human's approval of a spending limit.
 
 ## Next action
-- W-137: make the repair task harder, then ask for approval of W-127. Pilot results are in [BENCHMARK](BENCHMARK.md).
+- Ask the human: first close the gaps that the audit task showed in ANUI (W-138 to W-140), or first run the audit task with a real agent (W-127, needs approval). See [BENCHMARK](BENCHMARK.md).

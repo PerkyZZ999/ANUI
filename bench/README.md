@@ -4,7 +4,7 @@ Tasks, graders and a runner for the question in [BENCHMARK](../docs/project/BENC
 
 | Part | Content |
 |---|---|
-| `tasks` | The briefs an agent gets. `common.md` and one file per target are added to each |
+| `tasks` | The briefs an agent gets: `settings`, `repair`, `restyle`, and `audit`, the hard one. `common.md` and one file per target are added to each |
 | `start` | The project an agent starts with |
 | `grade.ts`, `drivers` | The graders. They use nothing from ANUI: elements are found by role and visible name, clicks go to coordinates, colors come from pixels |
 | `reference` | Finished solutions, some built without ANUI, to test the graders with |
@@ -53,5 +53,6 @@ bun bench/trial.ts --tasks repair --targets react --arms A,B --agent claude --bu
 ## Known limits
 
 - The graders were tested against a solution without ANUI for React and QML, but not for RUNE. A correct RUNE program with an unusual structure might be graded too low.
-- The tasks were chosen by the authors of ANUI. The settings task matches a recipe that ANUI ships, which favors ANUI. The repair task uses no ANUI component.
+- The tasks were chosen by the authors of ANUI. The settings task matches a recipe that ANUI ships, which favors ANUI. The repair and audit tasks use no ANUI component.
+- The audit task exists for React only.
 - "Legible" and "visible focus" are judged from pixels. That catches the seeded faults, not every possible one.

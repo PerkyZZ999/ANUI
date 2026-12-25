@@ -4,6 +4,14 @@ Newest first. Each entry is one slice of the [roadmap](docs/project/ROADMAP.md).
 
 ## Unreleased
 
+### A harder benchmark task (2026-12-25)
+
+**Added**
+- Benchmark task `audit`, React only: a larger application with nine faults that come from how its parts work together. The brief does not say where they are. Its grader is tested with the untouched project and with two different solutions.
+
+**Known gaps**
+- `anui validate` finds four to six of the nine faults. It does not walk the focus in views behind a click, reports colors in projects without ANUI's theme, and does not see a message on top of a control. See [BENCHMARK](docs/project/BENCHMARK.md).
+
 ### Bun 1.5 and the pilot (2026-12-24)
 
 **Added**
